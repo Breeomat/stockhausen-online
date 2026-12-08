@@ -1,6 +1,5 @@
 ---
 import Basis from '../../layouts/Basis.astro';
-import { url } from '../../lib/site';
 ---
 <Basis titel="Datenschutz">
   <section class="huelle seitenkopf">
@@ -9,22 +8,40 @@ import { url } from '../../lib/site';
   </section>
   <section class="huelle fliesstext" style="padding-bottom: 5rem">
     <h2>Verantwortlicher</h2>
-    <p>Verantwortlich für die Datenverarbeitung auf dieser Webseite ist die im <a href={url('impressum/')}>Impressum</a> genannte Person.</p>
+    <p>Marc Ahne, Mühlweg 11a, 36358 Herbstein-Stockhausen, E-Mail: <a href="mailto:marc@ahne.de">marc@ahne.de</a></p>
 
     <h2>Hosting bei GitHub Pages</h2>
     <p>Diese Webseite wird bei GitHub Pages gehostet, einem Dienst der GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. Beim Aufruf der Seite verarbeitet GitHub technisch notwendige Daten, insbesondere die IP-Adresse, Datum und Uhrzeit des Abrufs sowie Angaben zu Browser und Betriebssystem. Dies dient der sicheren und stabilen Auslieferung der Seite (Art. 6 Abs. 1 lit. f DSGVO).</p>
     <p>GitHub ist nach dem EU-US Data Privacy Framework zertifiziert. Weitere Informationen: <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
+    <p>Wie lange GitHub diese Daten speichert, liegt nicht in meiner Hand; ich selbst erhalte keine Zugriffsprotokolle.</p>
 
     <h2>Keine Cookies, kein Tracking</h2>
     <p>Es werden keine Cookies gesetzt und keine Besucherstatistiken erhoben. Schriftarten werden direkt von diesem Server geladen; es findet keine Verbindung zu Google oder anderen Drittanbietern statt.</p>
 
+    <h2>Speicher im Browser</h2>
+    <p>Auf der Seite „Drohnenflug“ merkt sich der Browser, ob Sie die Ansicht „Echt“ oder „Karte“ gewählt haben (localStorage). Diese Angabe bleibt auf Ihrem Gerät, wird nicht übertragen und lässt sich über die Browser-Einstellungen löschen. Sie ist für die von Ihnen gewählte Funktion erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).</p>
+    <p>Die Suche und die Videos laufen ebenfalls nur auf diesem Server bzw. im Browser.</p>
+
     <h2>Kalender-Abo</h2>
     <p>Wer den Terminkalender abonniert, ruft die Kalenderdatei regelmäßig von diesem Server ab. Dabei fallen dieselben technischen Daten an wie beim Besuch der Webseite.</p>
+    <p>Abonnieren Sie den Kalender über einen Dienst wie Google Kalender oder Apple iCloud, ruft dieser Dienst die Datei ab; dafür gelten dessen Datenschutzbestimmungen.</p>
 
     <h2>Fotos</h2>
     <p>Fotos, auf denen einzelne Personen erkennbar sind, werden nur mit deren Einverständnis veröffentlicht. Wer auf einem Bild zu sehen ist und die Entfernung wünscht, meldet sich bitte über die Kontaktdaten im Impressum.</p>
+    <p>Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), bei Übersichts- und Gruppenbildern von öffentlichen Veranstaltungen das berechtigte Interesse an der Berichterstattung über das Dorfleben (Art. 6 Abs. 1 lit. f DSGVO).</p>
+
+    <h2>Angaben zu Vereinen, Betrieben und Ansprechpartnern</h2>
+    <p>Auf den Seiten zu Vereinen, Ortsbeirat und „Wer macht was“ stehen Namen, Funktionen und teils Telefonnummern von Ansprechpartnern. Die Angaben stammen von den Vereinen und Betrieben selbst oder aus deren öffentlichen Quellen und werden veröffentlicht, damit man im Dorf die richtige Stelle findet (Art. 6 Abs. 1 lit. a bzw. f DSGVO). Wer nicht genannt werden möchte oder eine Änderung wünscht, meldet sich bitte per E-Mail; der Eintrag wird dann zeitnah angepasst oder entfernt.</p>
+
+    <h2>Tagesnotiz „Was steht heute an?“</h2>
+    <p>Die Tagesnotiz schreibt jede Nacht die KI Claude (Anthropic) aus Wetterdaten von Open-Meteo.com und den Terminen dieser Seite. Daten von Besucherinnen und Besuchern werden dabei nicht übermittelt.</p>
+
+    <h2>Kontakt per E-Mail</h2>
+    <p>Wer mir eine E-Mail schreibt, dessen Angaben (Name, E-Mail-Adresse, Inhalt) verwende ich nur, um die Anfrage zu beantworten (Art. 6 Abs. 1 lit. f DSGVO). Ich lösche die E-Mails, wenn die Anfrage erledigt ist und keine gesetzlichen Aufbewahrungspflichten bestehen.</p>
 
     <h2>Ihre Rechte</h2>
-    <p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung Ihrer Daten sowie ein Widerspruchsrecht (Art. 15–21 DSGVO). Außerdem können Sie sich bei einer Datenschutz-Aufsichtsbehörde beschweren, in Hessen beim Hessischen Beauftragten für Datenschutz und Informationsfreiheit.</p>
+    <p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit (Art. 15–20 DSGVO). Eine Einwilligung können Sie jederzeit für die Zukunft widerrufen.</p>
+    <p><strong>Widerspruchsrecht:</strong> Soweit eine Verarbeitung auf Art. 6 Abs. 1 lit. f DSGVO beruht, können Sie ihr aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO).</p>
+    <p>Sie können sich bei einer Datenschutz-Aufsichtsbehörde beschweren, in Hessen beim Hessischen Beauftragten für Datenschutz und Informationsfreiheit (<a href="https://datenschutz.hessen.de" rel="noopener">datenschutz.hessen.de</a>).</p>
   </section>
 </Basis>

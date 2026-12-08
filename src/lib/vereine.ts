@@ -93,7 +93,7 @@ export const vereinsseiten = [
     seit: 'seit 1894',
     text: 'Gemischter Chor und Männerchor unter Chorleiter Kai Mertin – die CD des Männerchors gibt es beim Verein.',
     href: 'vereine/gesangverein/',
-    bild: { src: gesangFoto, alt: 'Weinflasche, Heidekraut im Topf und eine Karte „Sing & Drink beim Dämmerschoppen“ auf einem Tisch', nachweis: 'Foto: Instagram', position: '50% 85%' },
+    bild: { src: gesangFoto, alt: 'Weinflasche, Heidekraut im Topf und eine Karte „Sing & Drink beim Dämmerschoppen“ auf einem Tisch', nachweis: 'Foto: Renate Eurich', position: '50% 85%' },
   },
   {
     name: 'Kirmesburschen Stockhausen',
