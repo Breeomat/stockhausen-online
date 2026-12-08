@@ -7,7 +7,7 @@ import { url } from '../../lib/site';
 // Ärzte, Zahn- und Tierärzte, weiterführende Schulen, Friedhof, Altfellhalle (Mietpreise, Buchung): Angaben des Betreibers (Oktober 2026); Arzt- und Apothekenverzeichnisse (arzt-auskunft.de, apotheke-herbstein-app.de), Schuldatenbank Hessen
 const tel = (nummer: string) => 'tel:+49' + nummer.replace(/\D/g, '').replace(/^0/, '');
 ---
-<Basis titel="Neu im Dorf" beschreibung="Neu in Stockhausen? Anmeldung, Müllabfuhr, Bus, Schule, Ärzte, Einkaufen und Vereine – alles Wichtige auf einen Blick.">
+<Basis titel="Neu im Dorf" titelVoll="Neu in Stockhausen (Herbstein)? Alles Wichtige" beschreibung="Neu in Stockhausen bei Herbstein? Anmeldung, Müllabfuhr, Bus, Schule, Ärzte, Einkaufen, Vereine und Altfellhalle auf einen Blick.">
   <section class="huelle seitenkopf">
     <span class="kicker">Willkommen</span>
     <h1>Neu in Stockhausen?</h1>
@@ -77,7 +77,7 @@ const tel = (nummer: string) => 'tel:+49' + nummer.replace(/\D/g, '').replace(/^
       <dl class="liste">
         <div><dt>Vereine</dt><dd><a href={url('vereine/')}>Alle Vereine in Stockhausen</a></dd></div>
         <div><dt>Termine</dt><dd><a href={url('termine/')}>Was ist los im Dorf</a> – auch als Kalender-Abo fürs Handy</dd></div>
-        <div><dt>Altfellhalle mieten (Mehrzweckhalle)</dt><dd><span class="eintrag"><span class="eintrag__name">Buchung: Jürgen Kurz</span><span class="eintrag__info">Bleichstraße 19 · barrierefrei · bis 150 Personen</span><span class="eintrag__tel">Tel. <a href={tel('06647 919007')}>06647 919007</a></span><span class="eintrag__tel">Mobil <a href={tel('0171 5578478')}>0171 55 78 478</a></span><span class="eintrag__zusatz"><a href="#altfellhalle">Ausstattung und Mietpreise ↓</a></span></span></dd></div>
+        <div><dt>Altfellhalle mieten (Mehrzweckhalle)</dt><dd><span class="eintrag"><span class="eintrag__name">Buchung: Jürgen Kurz</span><span class="eintrag__info">Bleichstraße 19 · barrierefrei · bis 150 Personen</span><span class="eintrag__tel">Tel. <a href={tel('06647 919007')}>06647 919007</a></span><span class="eintrag__tel">Mobil <a href={tel('0171 5578478')}>0171 55 78 478</a></span><span class="eintrag__zusatz"><a href={url('altfellhalle/')}>Ausstattung und Mietpreise →</a></span></span></dd></div>
         <div><dt>Friedhof und Bestattungen</dt><dd><span class="eintrag"><span class="eintrag__name">Dominik Frech</span><span class="eintrag__info">Magistrat der Stadt Herbstein, Marktplatz 7, Herbstein</span><span class="eintrag__tel">Tel. <a href={tel('06643 9600-24')}>06643 9600-24</a></span><span class="eintrag__tel"><a href="mailto:buergerbuero@herbstein.de">buergerbuero@herbstein.de</a></span></span></dd></div>
       </dl>
     </div>
@@ -95,6 +95,7 @@ const tel = (nummer: string) => 'tel:+49' + nummer.replace(/\D/g, '').replace(/^
           <tr><td>Kleiner Saal</td><td>43,00 €</td><td>71,00 €</td></tr>
         </tbody>
       </table>
+      <p class="klein-text"><a href={url('altfellhalle/')}>Alles zur Altfellhalle auf einer eigenen Seite →</a></p>
       <p class="klein-text">Zuzüglich Nebenkosten nach Aufwand gemäß Gebührenordnung der Stadt Herbstein für „Haus des Gastes“, Mehrzweckhallen und Dorfgemeinschaftshäuser. Auch Übungsstunden, Spiele und Wettkämpfe örtlicher Vereine, Verbände, Parteien und Organisationen sind gebührenpflichtig.</p>
       <dl class="liste">
         <div><dt>Buchung</dt><dd><span class="eintrag"><span class="eintrag__name">Jürgen Kurz</span><span class="eintrag__info">Am Weinberg 12, Stockhausen</span><span class="eintrag__tel">Tel. <a href={tel('06647 919007')}>06647 919007</a></span><span class="eintrag__tel">Mobil <a href={tel('0171 5578478')}>0171 55 78 478</a></span><span class="eintrag__info">Fax 06647 919008</span></span></dd></div>

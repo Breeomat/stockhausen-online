@@ -1,0 +1,94 @@
+---
+import { Image } from 'astro:assets';
+import Basis from '../../../layouts/Basis.astro';
+import schlossFoto from '../../../assets/fotos/stockhausen-schloss.jpg';
+import parkFoto from '../../../assets/fotos/schloss-stockhausen-park.jpg';
+import { url } from '../../../lib/site';
+
+// Quellen: Inhalte von „Unser Dorf“ (Sehenswert), Ortschronik (Hans-Jürgen Döll) und Seite Gemeinschaft Altenschlirf
+const geschichte = [
+  { jahr: '1558–1563', text: 'Adolf Hermann Riedesel erbaut die Hermannsburg im „Sumpf zu Stoghusen“ – ein nicht sehr großes, zum Teil aus Holz gebautes „Schlösschen“ im heutigen oberen Schlossgarten. Erhalten ist davon nur noch ein Kellergewölbe.' },
+  { jahr: '1634', text: 'Im Dreißigjährigen Krieg plündern Kroaten und Bewaffnete aus dem Fuldischen das Dorf und die Hermannsburg.' },
+  { jahr: '1790', text: 'Baubeginn des barocken Schlosses auf den Mauern der Hermannsburg, unter Baumeister Georg Koch für Friedrich Georg Riedesel.' },
+  { jahr: '1801–1807', text: 'Das Schloss wird mit weiteren Umbauten fertiggestellt.' },
+  { jahr: '1810', text: 'Im Schlosspark wird das große Gewächshaus gebaut.' },
+  { jahr: 'Heute', text: 'Eigentümerin von Schloss und Park ist die Gemeinschaft Altenschlirf. Seit 2009 sitzt am Campus am Park die Fachschule für Heilerziehungspflege.' },
+];
+---
+<Basis bild={schlossFoto} titel="Schloss Stockhausen" titelVoll="Schloss Stockhausen mit Rokoko-Garten – Herbstein" beschreibung="Schloss Stockhausen bei Herbstein im Vogelsberg: Barockschloss der Riedesel (1790–1807) mit öffentlich zugänglichem Rokoko-Landschaftsgarten.">
+  <section class="sl-held">
+    <Image class="sl-held__bild" src={schlossFoto} alt="Schloss Stockhausen: langgestreckter Barockbau mit Torbogen und Uhrturm hinter einer Rasenfläche mit Teich" widths={[640, 1024, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
+    <div class="huelle sl-kopf">
+      <a class="zurueck" href={url('dorf/')}>← Unser Dorf</a>
+      <span class="kicker">Sehenswert · Müser Straße 1</span>
+      <h1>Schloss Stockhausen</h1>
+      <p>Das dreiflügelige Barockschloss der Freiherren Riedesel prägt Stockhausen, den größten Ortsteil von Herbstein im Vogelsberg. Es entstand ab 1790 auf den Mauern der Hermannsburg und wurde 1807 vollendet.</p>
+    </div>
+    <span class="sl-held__foto">Foto: Marc Ahne</span>
+  </section>
+
+  <section class="huelle sl">
+    <div class="spalten">
+      <div>
+        <h2>Der Rokoko-Landschaftsgarten</h2>
+        <p>Zum Schloss gehört ein gepflegter Rokoko-Landschaftsgarten, der öffentlich zugänglich ist und von Menschen mit Beeinträchtigung gepflegt wird. Einige der Baumriesen im Park stammen noch aus Samen, die General Riedesel aus dem Nordamerikanischen Unabhängigkeitskrieg mitbrachte.</p>
+        <h2>Schloss und Park heute</h2>
+        <p>Eigentümerin von Schloss und Park ist heute die <a href={url('dorf/gemeinschaft-altenschlirf/')}>Gemeinschaft Altenschlirf</a>. Auf dem Gelände wird gelernt, gewebt, gegärtnert und gefeiert: mit dem Campus am Park, Werkstätten, dem Demeter-Hofladen im Gutshof und jedes Jahr am Wochenende um Johanni dem Johannimarkt im Schlosspark.</p>
+      </div>
+      <aside class="karte kasten">
+        <h3>Gut zu wissen</h3>
+        <dl class="liste">
+          <div><dt>Adresse</dt><dd>Müser Straße 1, 36358 Herbstein-Stockhausen</dd></div>
+          <div><dt>Park</dt><dd>öffentlich zugänglich</dd></div>
+          <div><dt>Lage</dt><dd><a href={url('dorf/karte/#ort-schloss')}>Auf der Dorfkarte zeigen</a></dd></div>
+        </dl>
+      </aside>
+    </div>
+
+    <figure class="sl-park">
+      <Image src={parkFoto} alt="Schloss Stockhausen von der Parkseite: langgestreckter Bau mit Mittelrisalit, Dachreiter und Veranda, davor eine große Rasenfläche" widths={[640, 1024, 1600]} sizes="(max-width: 1192px) calc(100vw - 32px), 1160px" />
+      <figcaption>Schloss Stockhausen von der Parkseite · Foto: Gemeinschaft Altenschlirf</figcaption>
+    </figure>
+
+    <div>
+      <h2>Geschichte</h2>
+      <ol class="zeitstrahl">
+        {geschichte.map(({ jahr, text }) => <li><span class="zeitstrahl__jahr">{jahr}</span><p>{text}</p></li>)}
+      </ol>
+      <p class="mehr">Mehr in der <a href={url('dorf/chronik/')}>Ortschronik</a>.</p>
+    </div>
+  </section>
+</Basis>
+
+<style>
+  .sl-held { position: relative; isolation: isolate; overflow: hidden; margin-bottom: 2.5rem; color: #fff; }
+  .sl-held__bild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; z-index: -2; }
+  .sl-held::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(12 18 24 / 0.8) 0%, rgb(12 18 24 / 0.5) 55%, rgb(12 18 24 / 0.15) 100%); }
+  .sl-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.75rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
+  .sl-kopf { padding-block: clamp(3rem, 7vw, 5.5rem); }
+  .sl-kopf h1 { color: #fff; text-shadow: 0 2px 20px rgb(0 0 0 / 0.35); }
+  .sl-kopf p { font-size: 1.15rem; max-width: 60ch; color: #eef3f6; text-shadow: 0 1px 10px rgb(0 0 0 / 0.4); }
+  .sl-kopf .kicker { color: var(--gold); }
+  .zurueck { display: block; width: fit-content; margin-bottom: 1.25rem; font-size: 0.9rem; text-decoration: none; color: #fff; }
+  .sl { padding-block: 0 5rem; display: grid; gap: 3rem; }
+  .spalten { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 2.5rem; align-items: start; }
+  @media (max-width: 860px) { .spalten { grid-template-columns: 1fr; } }
+  .spalten p { max-width: 68ch; line-height: 1.7; }
+  .spalten h2 { font-size: 1.5rem; }
+  .kasten { padding: 1.5rem; }
+  .kasten h3 { margin: 0 0 0.75rem; }
+  .liste { margin: 0; display: grid; }
+  .liste div { padding: 0.45rem 0; border-bottom: 1px solid var(--linie); }
+  .liste div:last-child { border-bottom: 0; }
+  .liste dt { font-size: 0.8rem; color: var(--text-leise); }
+  .liste dd { margin: 0; font-weight: 600; }
+  .sl-park { margin: 0; }
+  .sl-park img { display: block; width: 100%; height: auto; border-radius: var(--radius, 12px); }
+  .sl-park figcaption { margin-top: 0.5rem; font-size: 0.8rem; color: var(--text-leise); }
+  .zeitstrahl { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; gap: 0.9rem; max-width: 760px; }
+  .zeitstrahl li { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--linie); }
+  .zeitstrahl p { margin: 0; line-height: 1.6; }
+  .zeitstrahl__jahr { font-weight: 700; color: var(--ziegel); }
+  @media (max-width: 520px) { .zeitstrahl li { grid-template-columns: 1fr; gap: 0.2rem; } }
+  .mehr { margin-top: 1.25rem; }
+</style>

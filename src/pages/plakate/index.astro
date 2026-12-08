@@ -6,10 +6,10 @@ import { BREITE, HOEHE } from './vorschau.jpg';
 
 const { aktuell, archiv } = await plakate();
 ---
-<Basis vorschaubild={{ pfad: 'plakate/vorschau.jpg', breite: BREITE, hoehe: HOEHE }} titel="Plakatwand" beschreibung="Aktuelle Plakate der Vereine aus Stockhausen.">
+<Basis vorschaubild={{ pfad: 'plakate/vorschau.jpg', breite: BREITE, hoehe: HOEHE }} titel="Plakatwand" titelVoll="Plakatwand – Aushänge der Vereine in Stockhausen" beschreibung="Aktuelle Plakate der Vereine aus Stockhausen bei Herbstein: Konzerte, Feste und Treffen. Ältere Aushänge stehen im Archiv.">
   <section class="huelle seitenkopf">
     <span class="kicker">Plakatwand</span>
-    <h1>Aktuell ausgehängt</h1>
+    <h1>Aktuell ausgehängt in Stockhausen</h1>
     <p>Die Plakate der Vereine – zum Vergrößern antippen. Nach der Veranstaltung wandern sie ins Archiv.</p>
   </section>
 
@@ -25,7 +25,7 @@ const { aktuell, archiv } = await plakate();
 
     {archiv.length > 0 && (
       <details class="archiv">
-        <summary>Archiv ({archiv.length})</summary>
+        <summary><h2 class="archiv-titel">Archiv ({archiv.length})</h2></summary>
         <PlakatRaster liste={archiv} archiv />
       </details>
     )}
@@ -35,6 +35,7 @@ const { aktuell, archiv } = await plakate();
 <style>
   .plakat-seite { padding-block: 1rem 5rem; }
   .archiv { margin-top: 4rem; }
+  .archiv-titel { display: inline; font: inherit; color: inherit; margin: 0; }
   .archiv summary {
     cursor: pointer;
     font-family: var(--serif);

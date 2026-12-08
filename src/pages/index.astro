@@ -43,7 +43,7 @@ const bereiche = (Object.keys(bereichNamen) as (keyof typeof bereichNamen)[])
   .map((k) => ({ k, anzahl: verzeichnis.filter((e) => e.data.kategorie === k).length }))
   .filter((b) => b.anzahl > 0);
 ---
-<Basis strukturiert={webseite}>
+<Basis strukturiert={webseite} beschreibung="Termine, Vereine, Plakate und Neuigkeiten aus Stockhausen, größter Ortsteil von Herbstein im Vogelsberg. Private Dorfinfo, keine Seite der Stadt.">
   <section class="held">
     <Image class="held__bild" src={luftbild} alt="Stockhausen von oben, Blick von Norden nach Süden: das Dorf mit roten Dächern zwischen Feldern, Wiesen und Waldstreifen" widths={[640, 1024, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
     <HeldStimmung />

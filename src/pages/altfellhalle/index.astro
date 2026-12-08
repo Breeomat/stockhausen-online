@@ -1,0 +1,80 @@
+---
+import { Image } from 'astro:assets';
+import Basis from '../../layouts/Basis.astro';
+import halleFoto from '../../assets/fotos/kirmes-2026-halle.jpg';
+import { url } from '../../lib/site';
+
+// Quelle: Angaben des Betreibers zu Altfellhalle, Mietpreisen und Buchung (Oktober 2026), wie auf „Neu im Dorf“
+const tel = (nummer: string) => 'tel:+49' + nummer.replace(/\D/g, '').replace(/^0/, '');
+const preise = [
+  ['Alle Räume', '128,00 €', '185,00 €'],
+  ['Großer Saal', '85,00 €', '143,00 €'],
+  ['Teil des großen Saals', '64,00 €', '93,00 €'],
+  ['Kleiner Saal', '43,00 €', '71,00 €'],
+];
+---
+<Basis bild={halleFoto} titel="Altfellhalle" titelVoll="Altfellhalle Stockhausen mieten – Preise und Kontakt" beschreibung="Altfellhalle in Stockhausen bei Herbstein mieten: Mehrzweckhalle am Sportplatz für bis zu 150 Personen, mit Bühne und Küche – Mietpreise und Buchung.">
+  <section class="huelle seitenkopf">
+    <span class="kicker">Mehrzweckhalle · Bleichstraße 19, am Sportplatz</span>
+    <h1>Altfellhalle Stockhausen mieten</h1>
+    <p>Die Altfellhalle ist die Mehrzweckhalle von Stockhausen, Ortsteil von Herbstein. Sie gehört der Stadt Herbstein und kann für Feiern gemietet werden. Im Dorf heißt sie auch Mehrzweckhalle, Turnhalle oder DGH.</p>
+  </section>
+
+  <section class="huelle halle">
+    <figure class="halle__bild">
+      <Image src={halleFoto} alt="Die Altfellhalle in Stockhausen voll besetzt: Bierbänke mit blauen Tischdecken und viele Gäste bei der Kirmes" widths={[640, 1024, 1600]} sizes="(max-width: 1000px) calc(100vw - 32px), 960px" loading="eager" />
+      <figcaption>Volles Haus bei der Kirmes 2026 · Foto: Marc Ahne</figcaption>
+    </figure>
+
+    <div class="spalten">
+      <div>
+        <h2>Ausstattung</h2>
+        <ul class="ausstattung">
+          <li>Großer Saal mit 289 m², Vereinsraum mit 43 m²</li>
+          <li>Höchstens 150 Personen</li>
+          <li>Bühne</li>
+          <li>Küche mit Küchenzeile, Thekenanlage und Kühlung</li>
+          <li>Barrierefrei</li>
+        </ul>
+
+        <h2>Mietpreise</h2>
+        <table class="preise">
+          <thead><tr><th>Raum</th><th>bis 4 Std.</th><th>über 4 Std.</th></tr></thead>
+          <tbody>{preise.map(([raum, kurz, lang]) => <tr><td>{raum}</td><td>{kurz}</td><td>{lang}</td></tr>)}</tbody>
+        </table>
+        <p class="klein">Zuzüglich Nebenkosten nach Aufwand gemäß Gebührenordnung der Stadt Herbstein für „Haus des Gastes“, Mehrzweckhallen und Dorfgemeinschaftshäuser. Auch Übungsstunden, Spiele und Wettkämpfe örtlicher Vereine, Verbände, Parteien und Organisationen sind gebührenpflichtig.</p>
+      </div>
+
+      <aside class="karte kasten">
+        <h2>Buchung</h2>
+        <p><strong>Jürgen Kurz</strong><br />Am Weinberg 12, Stockhausen</p>
+        <p>Tel. <a href={tel('06647 919007')}>06647 919007</a><br />Mobil <a href={tel('0171 5578478')}>0171 55 78 478</a><br />Fax 06647 919008</p>
+        <h3>Lage</h3>
+        <p>Bleichstraße 19, 36358 Herbstein-Stockhausen, direkt am Sportplatz. <a href={url('dorf/karte/#ort-altfellhalle')}>Auf der Dorfkarte zeigen</a></p>
+      </aside>
+    </div>
+
+    <p class="hinweis">Was sonst in der Altfellhalle los ist, steht unter <a href={url('termine/')}>Termine</a>. Weitere Infos für Neubürger auf <a href={url('neu-im-dorf/')}>Neu im Dorf</a>.</p>
+  </section>
+</Basis>
+
+<style>
+  .halle { padding-block: 1rem 5rem; display: grid; gap: 2.5rem; max-width: 1000px; }
+  .halle__bild { margin: 0; }
+  .halle__bild img { display: block; width: 100%; height: auto; border-radius: var(--radius, 12px); }
+  .halle__bild figcaption { margin-top: 0.5rem; font-size: 0.8rem; color: var(--text-leise); }
+  .spalten { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 2.5rem; align-items: start; }
+  @media (max-width: 860px) { .spalten { grid-template-columns: 1fr; } }
+  .spalten h2 { font-size: 1.5rem; }
+  .ausstattung { padding-left: 1.2rem; line-height: 1.8; margin: 0 0 2rem; }
+  .preise { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .preise th, .preise td { padding: 0.55rem 0.5rem; border-bottom: 1px solid var(--linie); text-align: left; }
+  .preise th:not(:first-child), .preise td:not(:first-child) { text-align: right; white-space: nowrap; }
+  .preise th { font-size: 0.85rem; color: var(--text-leise); font-weight: 500; }
+  .klein { font-size: 0.85rem; color: var(--text-leise); margin-top: 0.75rem; }
+  .kasten { padding: 1.5rem; }
+  .kasten h2 { margin: 0 0 0.75rem; font-size: 1.4rem; }
+  .kasten h3 { margin: 1.25rem 0 0.4rem; font-size: 1.05rem; }
+  .kasten p { margin: 0 0 0.75rem; line-height: 1.6; }
+  .hinweis { color: var(--text-leise); margin: 0; }
+</style>

@@ -18,7 +18,7 @@ const plakatBilder = new Map(
 const feed = new URL(url('termine.ics'), Astro.site);
 const webcal = feed.href.replace(/^https?:/, 'webcal:');
 ---
-<Basis strukturiert={veranstaltungen(termine, (id) => (id ? plakatBilder.get(id) : undefined))} titel="Termine" beschreibung="Alle Termine der Vereine in Stockhausen – mit Kalender-Abo fürs Handy.">
+<Basis strukturiert={veranstaltungen(termine, (id) => (id ? plakatBilder.get(id) : undefined))} titel="Termine" titelVoll="Termine in Stockhausen (Herbstein) – Veranstaltungen" beschreibung="Was ist los in Stockhausen? Konzerte, Feste und Vereinstermine im Herbsteiner Ortsteil, mit Kalender-Abo fürs Handy.">
   <section class="huelle seitenkopf">
     <span class="kicker">Termine</span>
     <h1>Was ist los in Stockhausen?</h1>

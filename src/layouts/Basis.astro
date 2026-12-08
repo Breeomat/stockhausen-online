@@ -9,6 +9,8 @@ import { stand, standText } from '../lib/stand';
 
 interface Props {
   titel?: string;
+  // vollständiger Seitentitel (title-Tag), falls er vom Muster „{titel} – Stockhausen (Herbstein)“ abweichen soll
+  titelVoll?: string;
   beschreibung?: string;
   // Strukturierte Daten (JSON-LD) für Suchmaschinen, siehe src/lib/strukturiert.ts
   strukturiert?: object;
@@ -18,14 +20,18 @@ interface Props {
   vorschaubild?: { pfad: string; breite: number; hoehe: number };
 }
 
-const { titel, strukturiert, bild = standardBild, vorschaubild, beschreibung = 'Neuigkeiten, Termine, Plakate und Geschichten aus Stockhausen, Ortsteil von Herbstein im Vogelsberg.' } = Astro.props;
-const seitentitel = titel ? `${titel} · Stockhausen` : 'Stockhausen · Ortsteil von Herbstein';
+const { titel, titelVoll, strukturiert, bild = standardBild, vorschaubild, beschreibung = 'Neuigkeiten, Termine, Plakate und Geschichten aus Stockhausen, Ortsteil von Herbstein im Vogelsberg.' } = Astro.props;
+// Seitentitel mit Ortsbezug: „Stockhausen“ allein findet man kaum (Namensvettern, Komponist Karlheinz Stockhausen)
+const seitentitel =
+  titelVoll ?? (titel ? (titel.includes('Stockhausen') ? `${titel} (Herbstein)` : `${titel} – Stockhausen (Herbstein)`) : 'Stockhausen in 36358 Herbstein (Hessen) – Dorfinfo');
 const aktuell = Astro.url.pathname;
 const kanonisch = new URL(aktuell, Astro.site).href;
 const standSeite = stand[aktuell.replace(url(''), '')];
 // Suche (Pagefind): diese Seiten nicht in den Suchindex aufnehmen
 const suchbar = !['suche/', 'qr-code/', '404'].some((pfad) => aktuell.startsWith(url(pfad)));
 const fehlerseite = aktuell.startsWith(url('404'));
+// Suche und QR-Code-Seite nicht in Suchmaschinen
+const nichtIndexieren = fehlerseite || ['suche/', 'qr-code/'].some((pfad) => aktuell.startsWith(url(pfad)));
 const vorschau = vorschaubild
   ? { src: url(vorschaubild.pfad), attributes: { width: vorschaubild.breite, height: vorschaubild.hoehe } }
   : await getImage({ src: bild, width: Math.min(bild.width, 1200), format: 'jpg' });
@@ -57,7 +63,7 @@ const istAktiv = (href: string) => (href === '' ? aktuell === url('') : aktuell.
     <meta property="og:image:width" content={String(vorschau.attributes.width)} />
     <meta property="og:image:height" content={String(vorschau.attributes.height)} />
     <meta name="twitter:card" content="summary_large_image" />
-    {fehlerseite ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={kanonisch} />}
+    {nichtIndexieren ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={kanonisch} />}
     {strukturiert && <script type="application/ld+json" set:html={JSON.stringify(strukturiert)} />}
   </head>
   <body>
@@ -103,11 +109,11 @@ const istAktiv = (href: string) => (href === '' ? aktuell === url('') : aktuell.
           <p class="fuss__text">Die Dorfseite für Stockhausen im Vogelsberg – mit Terminen aller Vereine, Plakaten und Geschichten aus dem Ort.</p>
         </div>
         <nav aria-label="Seiten">
-          <h2>Seiten</h2>
+          <p class="fuss__titel">Seiten</p>
           {navigation.map(({ href, label }) => <a href={url(href)}>{label}</a>)}
         </nav>
         <nav aria-label="Service">
-          <h2>Service</h2>
+          <p class="fuss__titel">Service</p>
           <a href={url('neu-im-dorf/')}>Neu im Dorf</a>
           <a href={url('dorf/karte/')}>Dorfkarte</a>
           <a href={url('termine/#abo')}>Kalender abonnieren</a>
@@ -246,7 +252,7 @@ const istAktiv = (href: string) => (href === '' ? aktuell === url('') : aktuell.
   }
   .fuss__text { margin-top: 1rem; max-width: 38ch; color: #b7cbd8; font-size: 0.95rem; }
   .fuss nav { display: flex; flex-direction: column; gap: 0.45rem; }
-  .fuss h2 { font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.4rem; }
+  .fuss__titel { font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin: 0 0 0.4rem; font-weight: 600; }
   .fuss nav a { color: #e6eef3; text-decoration: none; }
   .fuss nav a:hover { color: #fff; text-decoration: underline; }
   .fuss__zeile {

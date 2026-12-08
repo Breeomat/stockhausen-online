@@ -33,7 +33,7 @@ export const orte: Ort[] = [
   { id: 'gefrierhaus', name: 'Gefrierhaus', gruppe: 'treffpunkt', lat: 50.562209, lon: 9.448704, zusatz: 'Altefeldstraße 10', href: 'vereine/gefriergemeinschaft/', namen: ['Gefrierhaus'] },
   { id: 'schuetzenhaus', name: 'Schützenhaus', gruppe: 'treffpunkt', lat: 50.56569, lon: 9.44053, zusatz: 'am Weinberg', href: 'vereine/schuetzenverein/', namen: ['Schützenhaus'] },
   { id: 'kirche', name: 'Evangelische Kirche', gruppe: 'kirche', lat: 50.56427, lon: 9.445357, zusatz: 'Am Bockelberg 4', href: 'vereine/kirchengemeinde/', namen: ['Kirche'] },
-  { id: 'schloss', name: 'Schloss Stockhausen', gruppe: 'kirche', lat: 50.563582, lon: 9.444021, zusatz: 'Müser Straße 1', href: 'dorf/' },
+  { id: 'schloss', name: 'Schloss Stockhausen', gruppe: 'kirche', lat: 50.563582, lon: 9.444021, zusatz: 'Müser Straße 1', href: 'dorf/schloss/' },
   { id: 'friedhof', name: 'Friedhof', gruppe: 'kirche', lat: 50.56536, lon: 9.44649 },
   { id: 'riedesel-kapelle', name: 'Riedesel-Kapelle', gruppe: 'kirche', lat: 50.561508, lon: 9.434697, zusatz: 'mit Familienfriedhof; weiter im Wäldchen liegt die Conrads-Ruhe', href: 'dorf/', pfeil: { text: 'Conrads-Ruhe', dx: -78, dy: 26 } },
   { id: 'spielplatz', name: 'Spielplatz', gruppe: 'familie', lat: 50.5621818, lon: 9.4490361 },

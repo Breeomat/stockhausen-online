@@ -63,6 +63,10 @@ Dorfseite für 36358 Herbstein-Stockhausen. Astro 5, statisch, Hosting über Git
 - Vor dem Push: `npm run build` muss fehlerfrei laufen.
 - Suchmaschinen: Sitemap automatisch (@astrojs/sitemap), `public/robots.txt`, canonical im Layout; strukturierte Daten
   (schema.org) in `src/lib/strukturiert.ts` (Startseite: Ort, Termine: Veranstaltungen, Vereine: Organisationen).
+- Seitentitel: Muster „{titel} – Stockhausen (Herbstein)“ (bzw. „{titel} (Herbstein)“, wenn der Titel schon „Stockhausen“ enthält)
+  im Layout; eigener Titel über `titelVoll`. Beschreibungen nennen Ort und Herbstein (Ziel: „Stockhausen Herbstein“, nicht nur
+  „Stockhausen“). Einwohnerzahl in Texten als „rund 820“. Suche und QR-Code-Seite: noindex, nicht in der Sitemap.
+- Eigene Seiten Altfellhalle (`/altfellhalle/`, Mietpreise wie auf „Neu im Dorf“ – bei Änderungen beide pflegen) und Schloss (`/dorf/schloss/`).
 - Suche: Pagefind (lokal, kein externer Dienst), Index entsteht in `npm run build`; durchsucht wird `<main>` (Layout),
   ausgenommen `suche/` und `qr-code/`. Seite `src/pages/suche/`, Lupe im Seitenkopf.
 
