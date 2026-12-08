@@ -32,7 +32,7 @@ const team = [
   <section class="kg-held">
     <Image class="kg-held__bild" src={innenFoto} alt="Gottesdienst in einer hellen Kirche mit Tonnengewölbe: Gemeinde in Holzbänken, dahinter Empore mit Orgel und Herrnhuter Stern" widths={[640, 1024, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
     <div class="huelle kg-kopf">
-      <a class="zurueck" href={url('vereine/')}>← Alle Vereine</a>
+      <a class="zurueck zurueck--hell" href={url('vereine/')}>← Alle Vereine</a>
       <span class="kicker">Evangelische Kirche in Hessen und Nassau · Dekanat Vogelsberg</span>
       <h1>Ev. Kirchengemeinde Stockhausen-Rixfeld</h1>
       <p>Gemeinschaft im Glauben – mitten im Hohen Vogelsberg. Die beiden Kirchen in Stockhausen und Rixfeld sind Orte des Gebets, der Besinnung und der Begegnung.</p>
@@ -125,12 +125,11 @@ const team = [
   .kg-held { position: relative; isolation: isolate; overflow: hidden; margin-bottom: 2.5rem; color: #fff; }
   .kg-held__bild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; z-index: -2; }
   .kg-held::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(12 18 24 / 0.85) 0%, rgb(12 18 24 / 0.6) 55%, rgb(12 18 24 / 0.25) 100%); }
-  .kg-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.75rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
+  .kg-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.875rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
   .kg-kopf { padding-block: clamp(3rem, 7vw, 5.5rem); }
   .kg-kopf h1 { color: #fff; max-width: 20ch; text-shadow: 0 2px 20px rgb(0 0 0 / 0.35); }
   .kg-kopf p { font-size: 1.15rem; max-width: 60ch; color: #eef3f6; text-shadow: 0 1px 10px rgb(0 0 0 / 0.4); }
   .kg-kopf .kicker { color: var(--gold); }
-  .zurueck { display: block; width: fit-content; margin-bottom: 1.25rem; font-size: 0.9rem; text-decoration: none; color: #fff; }
 
   .kg { padding-block: 0 5rem; display: grid; gap: 3.5rem; }
   .spalten { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 3rem; align-items: start; }

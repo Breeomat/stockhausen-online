@@ -22,7 +22,7 @@ const jahreslauf = [
   <section class="ogv-held">
     <Image class="ogv-held__bild" src={maibaumFoto} alt="Ein geschmückter Maibaum wird mit einem grünen Teleskoplader aufgestellt, ringsum Zuschauer" widths={[640, 1024, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
     <div class="huelle ogv-kopf">
-    <a class="zurueck" href={url('vereine/')}>← Alle Vereine</a>
+    <a class="zurueck zurueck--hell" href={url('vereine/')}>← Alle Vereine</a>
     <span class="kicker">Verein · seit 1889</span>
     <h1>Obst- und Gartenbauverein Stockhausen 1889</h1>
     <p>Frisches Obst von heimischen Wiesen, artenreiche Hausgärten und ein grünes Dorfbild: Ob Obstbaumschnitt, Tipps für den Gemüsegarten oder gemeinsames Keltern zur Erntezeit – hier packen Jung und Alt gemeinsam an.</p>
@@ -70,19 +70,18 @@ const jahreslauf = [
   .ogv-held { position: relative; isolation: isolate; overflow: hidden; margin-bottom: 2.5rem; color: #fff; }
   .ogv-held__bild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; z-index: -2; }
   .ogv-held::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(12 18 24 / 0.82) 0%, rgb(12 18 24 / 0.55) 55%, rgb(12 18 24 / 0.2) 100%); }
-  .ogv-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.75rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
+  .ogv-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.875rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
   .ogv-kopf { padding-block: clamp(3rem, 7vw, 5.5rem); }
   .ogv-kopf h1 { color: #fff; max-width: 20ch; text-shadow: 0 2px 20px rgb(0 0 0 / 0.35); }
   .ogv-kopf p { font-size: 1.15rem; max-width: 60ch; color: #eef3f6; text-shadow: 0 1px 10px rgb(0 0 0 / 0.4); }
   .ogv-kopf .kicker { color: var(--gold); }
-  .zurueck { display: block; width: fit-content; margin-bottom: 1.25rem; font-size: 0.9rem; text-decoration: none; color: #fff; }
   .ogv { padding-block: 0 5rem; display: grid; gap: 3.5rem; }
   .text p { max-width: 68ch; }
   .jahreslauf { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1rem; }
   .jahreslauf li { padding: 1.25rem 1.5rem; border-top: 4px solid var(--ziegel); }
   .jahreslauf h3 { margin: 0.3rem 0 0.4rem; font-size: 1.2rem; }
   .jahreslauf p { margin: 0; color: var(--text-leise); }
-  .jahreslauf__zeit { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ziegel); }
+  .jahreslauf__zeit { font-size: 0.875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ziegel); }
   .aufruf { padding: clamp(1.75rem, 4vw, 2.5rem); background: var(--ziegel-hell); border-color: color-mix(in srgb, var(--ziegel) 25%, transparent); }
   .aufruf h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
   .aufruf p { margin: 0; max-width: 60ch; }

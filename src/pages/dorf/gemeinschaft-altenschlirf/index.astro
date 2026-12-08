@@ -43,7 +43,7 @@ const johannimarkt = [
   <section class="ga-held">
     <Image class="ga-held__bild" src={schlossFoto} alt="Schloss Stockhausen in der Abendsonne hinter einer Sandsteinmauer mit Steinfiguren" widths={[640, 1024, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
     <div class="huelle ga-kopf">
-      <a class="zurueck" href={url('dorf/')}>← Unser Dorf</a>
+      <a class="zurueck zurueck--hell" href={url('dorf/')}>← Unser Dorf</a>
       <span class="kicker">Lebens- und Arbeitsgemeinschaft · Schloss Stockhausen</span>
       <h1>Gemeinschaft Altenschlirf &amp; Campus am Park</h1>
       <p>Inklusion, ökologische Landwirtschaft und Kultur mitten in Stockhausen. Hier leben, lernen und arbeiten Menschen mit und ohne Hilfebedarf auf Augenhöhe zusammen.</p>
@@ -137,12 +137,11 @@ const johannimarkt = [
   .ga-held { position: relative; isolation: isolate; overflow: hidden; margin-bottom: 2.5rem; color: #fff; }
   .ga-held__bild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; z-index: -2; }
   .ga-held::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(12 18 24 / 0.82) 0%, rgb(12 18 24 / 0.55) 55%, rgb(12 18 24 / 0.2) 100%); }
-  .ga-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.75rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
+  .ga-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.875rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
   .ga-kopf { padding-block: clamp(3rem, 7vw, 5.5rem); }
   .ga-kopf h1 { color: #fff; max-width: 20ch; text-shadow: 0 2px 20px rgb(0 0 0 / 0.35); }
   .ga-kopf p { font-size: 1.15rem; max-width: 60ch; color: #eef3f6; text-shadow: 0 1px 10px rgb(0 0 0 / 0.4); }
   .ga-kopf .kicker { color: var(--gold); }
-  .zurueck { display: block; width: fit-content; margin-bottom: 1.25rem; font-size: 0.9rem; text-decoration: none; color: #fff; }
 
   .ga { padding-block: 0 5rem; display: grid; gap: 3.5rem; }
   .spalten { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 3rem; align-items: start; }

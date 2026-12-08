@@ -48,7 +48,7 @@ const themen = ['Dorfchronik', 'Historisches Bildarchiv', 'Hofgeschichten', 'Aus
   <section class="ak-held">
     <Image class="ak-held__bild" src={titelFoto} alt="Altes koloriertes Foto aus Stockhausen: ein Junge an einem Holzzaun vor Fachwerkhäusern an einer gepflasterten Dorfstraße, daneben Leiterwagen" widths={[640, 730]} sizes="100vw" loading="eager" fetchpriority="high" />
     <div class="huelle ak-kopf">
-      <a class="zurueck" href={url('vereine/')}>← Alle Vereine</a>
+      <a class="zurueck zurueck--hell" href={url('vereine/')}>← Alle Vereine</a>
       <span class="kicker">Heimatforschung · Chronik · Bildarchiv</span>
       <h1>Arbeitskreis Dorfgeschichte Stockhausen</h1>
       <p>Wer die Zukunft des Dorfes gestalten will, muss seine Wurzeln kennen. Der Arbeitskreis erforscht, sammelt und bewahrt die Geschichte von Herbstein-Stockhausen.</p>
@@ -162,12 +162,11 @@ const themen = ['Dorfchronik', 'Historisches Bildarchiv', 'Hofgeschichten', 'Aus
     z-index: -1;
     background: linear-gradient(90deg, rgb(12 18 24 / 0.82) 0%, rgb(12 18 24 / 0.55) 55%, rgb(12 18 24 / 0.2) 100%);
   }
-  .ak-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.75rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
+  .ak-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.875rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
   .ak-kopf { padding-block: clamp(3rem, 7vw, 5.5rem); }
   .ak-kopf h1 { color: #fff; max-width: 18ch; text-shadow: 0 2px 20px rgb(0 0 0 / 0.35); }
   .ak-kopf p { font-size: 1.15rem; max-width: 60ch; color: #eef3f6; text-shadow: 0 1px 10px rgb(0 0 0 / 0.4); }
   .ak-kopf .kicker { color: var(--gold); }
-  .zurueck { display: block; width: fit-content; margin-bottom: 1.25rem; font-size: 0.9rem; text-decoration: none; color: #fff; }
 
   .ak { padding-block: 0 5rem; display: grid; gap: 3.5rem; }
   .spalten { display: grid; grid-template-columns: 1fr 320px; gap: 3rem; align-items: start; }
@@ -201,7 +200,7 @@ const themen = ['Dorfchronik', 'Historisches Bildarchiv', 'Hofgeschichten', 'Aus
   .buch-karte { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
   .buch-karte img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 0.95; object-fit: cover; }
   .buch-karte__text { padding: 1.1rem 1.25rem 1.25rem; }
-  .buch-karte__jahr { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; color: var(--ziegel); }
+  .buch-karte__jahr { font-size: 0.875rem; font-weight: 700; letter-spacing: 0.08em; color: var(--ziegel); }
   .buch-karte h3 { margin: 0.2rem 0 0.25rem; font-size: 1.25rem; }
   .buch-karte__unter { margin: 0 0 0.75rem; color: var(--text-leise); font-size: 0.92rem; }
 

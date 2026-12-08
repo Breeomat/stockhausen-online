@@ -34,7 +34,7 @@ const disziplinen = [
     <Image class="sch-held__bild" src={luftbild} alt="Das Schützenhaus aus der Luft, umgeben von Bäumen, mit Zufahrt und Parkplatz" widths={[640, 1024, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
     <div class="huelle sch-kopf">
     <div>
-      <a class="zurueck" href={url('vereine/')}>← Alle Vereine</a>
+      <a class="zurueck zurueck--hell" href={url('vereine/')}>← Alle Vereine</a>
       <span class="kicker">Verein · 1926/68 · Schützenbezirk 25 Vogelsberg</span>
       <h1>KK Schützenverein 1926/68 e.V. Stockhausen</h1>
       <p>Sportlicher Ehrgeiz und dörfliche Gemeinschaft: Im Schützenverein stehen Konzentration, Zielsicherheit und Fairness an erster Stelle – für Jugendliche ebenso wie für die Seniorenmannschaften.</p>
@@ -100,12 +100,11 @@ const disziplinen = [
   .sch-held { position: relative; isolation: isolate; overflow: hidden; margin-bottom: 2.5rem; color: #fff; }
   .sch-held__bild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; z-index: -2; }
   .sch-held::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(12 18 24 / 0.85) 0%, rgb(12 18 24 / 0.6) 55%, rgb(12 18 24 / 0.2) 100%); }
-  .sch-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.75rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
+  .sch-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.875rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
   .sch-kopf { padding-block: clamp(3rem, 7vw, 5.5rem); }
   .sch-kopf h1 { color: #fff; text-shadow: 0 2px 20px rgb(0 0 0 / 0.35); }
   .sch-kopf p { font-size: 1.15rem; max-width: 60ch; color: #eef3f6; text-shadow: 0 1px 10px rgb(0 0 0 / 0.4); }
   .sch-kopf .kicker { color: var(--gold); }
-  .zurueck { display: block; width: fit-content; margin-bottom: 1.25rem; font-size: 0.9rem; text-decoration: none; color: #fff; }
   .sch { padding-block: 0 5rem; display: grid; gap: 3.5rem; }
   .text p { max-width: 68ch; }
 
@@ -113,7 +112,7 @@ const disziplinen = [
   .disziplinen li { padding: 1.25rem 1.5rem; border-top: 4px solid var(--ziegel); }
   .disziplinen h3 { margin: 0.3rem 0 0.4rem; font-size: 1.2rem; }
   .disziplinen p { margin: 0; color: var(--text-leise); }
-  .disziplinen__ebene { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ziegel); }
+  .disziplinen__ebene { font-size: 0.875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ziegel); }
 
   .aufruf { padding: clamp(1.75rem, 4vw, 2.5rem); background: var(--ziegel-hell); border-color: color-mix(in srgb, var(--ziegel) 25%, transparent); }
   .aufruf h2 { font-size: clamp(1.5rem, 3vw, 2rem); }

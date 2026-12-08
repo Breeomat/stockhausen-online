@@ -11,7 +11,7 @@
   --meer: #1d4e6e;
   --lagune: #1f6e92;
   --aprikose: #eab489;
-  --ziegel: #c0522b;
+  --ziegel: #a3441f; /* dunkler als früher #c0522b: Kontrast für kleine Schrift (WCAG AA) */
   --ziegel-hell: #f9dfd2;
   --gold: #e9ad3f;
   --warnung: #fff4cc;
@@ -92,9 +92,9 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 
 .kicker {
   display: inline-block;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ziegel);
   margin-bottom: 0.75rem;
@@ -126,6 +126,7 @@ p { margin: 0 0 1em; text-wrap: pretty; }
   transition: transform 0.15s ease, background 0.15s ease;
 }
 .knopf:hover { background: var(--ziegel); color: #fff; transform: translateY(-1px); }
+@media (prefers-color-scheme: dark) { .knopf:hover { color: var(--bg); } }
 .knopf--leise { background: transparent; color: var(--meer); box-shadow: inset 0 0 0 1.5px var(--linie); }
 .knopf--leise:hover { background: var(--flaeche); color: var(--ziegel); }
 
@@ -162,7 +163,24 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .fliesstext h2 { font-size: 1.6rem; margin-top: 2.2rem; }
 .fliesstext h3 { margin-top: 1.6rem; }
 
-:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+/* Sprungziele nicht unter dem festen Seitenkopf verstecken */
+html { scroll-padding-top: 6rem; }
+
+/* Tastatur-Fokus: hell dunkelblau, dunkel und im Fußbereich gold */
+:focus-visible { outline: 3px solid var(--meer); outline-offset: 3px; border-radius: 4px; }
+@media (prefers-color-scheme: dark) { :focus-visible { outline-color: var(--gold); } }
+.fuss :focus-visible { outline-color: var(--gold); }
+
+/* Nur für Screenreader */
+.sr {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* Zurück-Links („← Alle Vereine“ …), mit ausreichender Tippfläche; auf dunklen Titelbildern mit .zurueck--hell */
+.zurueck { display: block; width: fit-content; padding: 0.6rem 0; margin-bottom: 0.75rem; font-size: 1rem; text-decoration: none; }
+.zurueck--hell { color: #fff; }
+.zurueck--hell:hover { color: #fff; text-decoration: underline; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

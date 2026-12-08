@@ -19,7 +19,7 @@ const geschichte = [
   <section class="sl-held">
     <Image class="sl-held__bild" src={schlossFoto} alt="Schloss Stockhausen: langgestreckter Barockbau mit Torbogen und Uhrturm hinter einer Rasenfläche mit Teich" widths={[640, 1024, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
     <div class="huelle sl-kopf">
-      <a class="zurueck" href={url('dorf/')}>← Unser Dorf</a>
+      <a class="zurueck zurueck--hell" href={url('dorf/')}>← Unser Dorf</a>
       <span class="kicker">Sehenswert · Müser Straße 1</span>
       <h1>Schloss Stockhausen</h1>
       <p>Das dreiflügelige Barockschloss der Freiherren Riedesel prägt Stockhausen, den größten Ortsteil von Herbstein im Vogelsberg. Es entstand ab 1790 auf den Mauern der Hermannsburg und wurde 1807 vollendet.</p>
@@ -64,12 +64,11 @@ const geschichte = [
   .sl-held { position: relative; isolation: isolate; overflow: hidden; margin-bottom: 2.5rem; color: #fff; }
   .sl-held__bild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; z-index: -2; }
   .sl-held::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(12 18 24 / 0.8) 0%, rgb(12 18 24 / 0.5) 55%, rgb(12 18 24 / 0.15) 100%); }
-  .sl-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.75rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
+  .sl-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.875rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
   .sl-kopf { padding-block: clamp(3rem, 7vw, 5.5rem); }
   .sl-kopf h1 { color: #fff; text-shadow: 0 2px 20px rgb(0 0 0 / 0.35); }
   .sl-kopf p { font-size: 1.15rem; max-width: 60ch; color: #eef3f6; text-shadow: 0 1px 10px rgb(0 0 0 / 0.4); }
   .sl-kopf .kicker { color: var(--gold); }
-  .zurueck { display: block; width: fit-content; margin-bottom: 1.25rem; font-size: 0.9rem; text-decoration: none; color: #fff; }
   .sl { padding-block: 0 5rem; display: grid; gap: 3rem; }
   .spalten { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 2.5rem; align-items: start; }
   @media (max-width: 860px) { .spalten { grid-template-columns: 1fr; } }

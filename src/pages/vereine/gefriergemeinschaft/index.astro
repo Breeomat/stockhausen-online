@@ -37,7 +37,7 @@ const vorstand = [
   <section class="gg-held">
     <Image class="gg-held__bild" src={festFoto} alt="Viele Gäste stehen auf der Straße vor dem weiß verputzten Gefrierhaus in der Abendsonne" widths={[640, 1024, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
     <div class="huelle gg-kopf">
-    <a class="zurueck" href={url('vereine/')}>← Alle Vereine</a>
+    <a class="zurueck zurueck--hell" href={url('vereine/')}>← Alle Vereine</a>
     <span class="kicker">Verein · seit 1963</span>
     <h1>Gefriergemeinschaft Stockhausen e.&nbsp;V.</h1>
     <p>Als Tiefkühlkost noch Luxus war, taten sich die Stockhäuser zusammen und bauten ein gemeinsames Gefrierhaus. Über 60 Jahre später ist die Anlage noch immer in Betrieb – und fast voll belegt.</p>
@@ -116,12 +116,11 @@ const vorstand = [
   .gg-held { position: relative; isolation: isolate; overflow: hidden; margin-bottom: 2.5rem; color: #fff; }
   .gg-held__bild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; z-index: -2; }
   .gg-held::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(12 18 24 / 0.82) 0%, rgb(12 18 24 / 0.6) 55%, rgb(12 18 24 / 0.25) 100%); }
-  .gg-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.75rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
+  .gg-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.875rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
   .gg-kopf { padding-block: clamp(3rem, 7vw, 5.5rem); }
   .gg-kopf h1 { color: #fff; text-shadow: 0 2px 20px rgb(0 0 0 / 0.35); }
   .gg-kopf p { font-size: 1.15rem; max-width: 60ch; color: #eef3f6; text-shadow: 0 1px 10px rgb(0 0 0 / 0.4); }
   .gg-kopf .kicker { color: var(--gold); }
-  .zurueck { display: block; width: fit-content; margin-bottom: 1.25rem; font-size: 0.9rem; text-decoration: none; color: #fff; }
   .gg { padding-block: 0 5rem; display: grid; gap: 3.5rem; }
   .zahlen { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
   .zahlen li { padding: 1.5rem; display: flex; flex-direction: column; }

@@ -32,7 +32,7 @@ const besetzung = [
   <section class="do-held">
     <Image class="do-held__bild" src={bandFoto} alt="Die sieben Bandmitglieder vor weißem Hintergrund mit Gitarren, Bass, Keyboard und Drumsticks" widths={[640, 1024, 1170]} sizes="100vw" loading="eager" fetchpriority="high" />
     <div class="huelle do-kopf">
-      <a class="zurueck" href={url('wer-macht-was/')}>← Wer macht was</a>
+      <a class="zurueck zurueck--hell" href={url('wer-macht-was/')}>← Wer macht was</a>
       <span class="kicker">Rockband · seit 2004</span>
       <h1>Desert Oak</h1>
       <p>Rock aus Stockhausen mit ordentlich Dampf: handgemachte Musik, jede Menge Spielfreude und eine bunte Mischung aus Rockklassikern und neueren Songs.</p>
@@ -41,6 +41,7 @@ const besetzung = [
   </section>
 
   <section class="huelle do">
+    <h2 class="sr">Steckbrief</h2>
     <ul class="kacheln">
       {kacheln.map(({ titel, text }) => <li class="karte"><h3>{titel}</h3><p>{text}</p></li>)}
     </ul>
@@ -86,12 +87,11 @@ const besetzung = [
   .do-held { position: relative; isolation: isolate; overflow: hidden; margin-bottom: 2.5rem; color: #fff; }
   .do-held__bild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; z-index: -2; }
   .do-held::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(12 18 24 / 0.88) 0%, rgb(12 18 24 / 0.65) 50%, rgb(12 18 24 / 0.15) 100%); }
-  .do-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.75rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
+  .do-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.875rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
   .do-kopf { padding-block: clamp(3rem, 7vw, 5.5rem); }
   .do-kopf h1 { color: #fff; text-shadow: 0 2px 20px rgb(0 0 0 / 0.35); }
   .do-kopf p { font-size: 1.15rem; max-width: 52ch; color: #eef3f6; text-shadow: 0 1px 10px rgb(0 0 0 / 0.4); }
   .do-kopf .kicker { color: var(--gold); }
-  .zurueck { display: block; width: fit-content; margin-bottom: 1.25rem; font-size: 0.9rem; text-decoration: none; color: #fff; }
   .do { padding-block: 0 5rem; display: grid; gap: 3.5rem; }
   .kacheln { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1rem; }
   .kacheln li { padding: 1.25rem 1.5rem; border-top: 4px solid var(--ziegel); }

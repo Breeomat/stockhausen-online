@@ -136,6 +136,14 @@ const istAktiv = (href: string) => (href === '' ? aktuell === url('') : aktuell.
         knopf.setAttribute('aria-expanded', String(!offen));
         menue?.classList.toggle('offen', !offen);
       });
+      // Esc schließt das Handy-Menü, der Fokus springt zurück auf den Menüknopf
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && knopf?.getAttribute('aria-expanded') === 'true') {
+          knopf.setAttribute('aria-expanded', 'false');
+          menue?.classList.remove('offen');
+          knopf.focus();
+        }
+      });
     </script>
   </body>
 </html>
@@ -152,7 +160,6 @@ const istAktiv = (href: string) => (href === '' ? aktuell === url('') : aktuell.
     z-index: 100;
   }
   .springen:focus { left: 1rem; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
   .kopf {
     position: sticky;
@@ -252,7 +259,7 @@ const istAktiv = (href: string) => (href === '' ? aktuell === url('') : aktuell.
   }
   .fuss__text { margin-top: 1rem; max-width: 38ch; color: #b7cbd8; font-size: 0.95rem; }
   .fuss nav { display: flex; flex-direction: column; gap: 0.45rem; }
-  .fuss__titel { font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin: 0 0 0.4rem; font-weight: 600; }
+  .fuss__titel { font-family: var(--sans); font-size: 0.875rem; letter-spacing: 0.14em; text-transform: uppercase; color: #f3c96f; margin: 0 0 0.4rem; font-weight: 600; }
   .fuss nav a { color: #e6eef3; text-decoration: none; }
   .fuss nav a:hover { color: #fff; text-decoration: underline; }
   .fuss__zeile {
@@ -263,7 +270,7 @@ const istAktiv = (href: string) => (href === '' ? aktuell === url('') : aktuell.
     padding-block: 1.25rem 2rem;
     border-top: 1px solid rgb(255 255 255 / 0.12);
     font-size: 0.85rem;
-    color: #9db6c6;
+    color: #b7cbd8;
   }
   @media (max-width: 760px) { .fuss__innen { grid-template-columns: 1fr 1fr; } .fuss__innen > div { grid-column: 1 / -1; } }
 </style>

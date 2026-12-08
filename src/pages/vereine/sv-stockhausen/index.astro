@@ -53,7 +53,7 @@ const erweitert = [
     <Image class="sv-held__bild" src={sportplatzFoto} alt="Der Sportplatz aus der Luft: Rasenplatz mit roter Laufbahn, daneben die Altfellhalle mit rotem Dach" widths={[640, 1024, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
     <div class="huelle sv-kopf">
     <div>
-      <a class="zurueck" href={url('vereine/')}>← Alle Vereine</a>
+      <a class="zurueck zurueck--hell" href={url('vereine/')}>← Alle Vereine</a>
       <span class="kicker">Verein · seit 1946</span>
       <h1>Sportverein Stockhausen 1946 e.&nbsp;V.</h1>
       <p>Sport verbindet, hält fit und macht in der Gemeinschaft am meisten Spaß. Der größte Sportverein im Ort bietet Kindern, Jugendlichen und Erwachsenen eine sportliche Heimat – auf dem Sportgelände an der Bleichstraße und in der Altfellhalle. Vereinsfarben: Weiß und Rot.</p>
@@ -166,7 +166,6 @@ const erweitert = [
 </Basis>
 
 <style>
-  .zurueck { display: block; width: fit-content; margin-bottom: 1.25rem; font-size: 0.9rem; text-decoration: none; }
   .sv-held { position: relative; isolation: isolate; overflow: hidden; margin-bottom: 2.5rem; color: #fff; }
   .sv-held__bild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; z-index: -2; }
   .sv-held::before {
@@ -176,12 +175,11 @@ const erweitert = [
     z-index: -1;
     background: linear-gradient(90deg, rgb(12 18 24 / 0.82) 0%, rgb(12 18 24 / 0.55) 55%, rgb(12 18 24 / 0.2) 100%);
   }
-  .sv-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.75rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
+  .sv-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.875rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
   .sv-kopf { display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: center; padding-block: clamp(3rem, 7vw, 5.5rem); }
   .sv-kopf h1 { color: #fff; text-shadow: 0 2px 20px rgb(0 0 0 / 0.35); }
   .sv-kopf p { font-size: 1.15rem; max-width: 60ch; color: #eef3f6; text-shadow: 0 1px 10px rgb(0 0 0 / 0.4); }
   .sv-kopf .kicker { color: var(--gold); }
-  .sv-kopf .zurueck { color: #fff; }
   .sv-kopf__wappen { width: clamp(120px, 18vw, 220px); height: auto; filter: drop-shadow(0 8px 18px rgb(0 0 0 / 0.35)); }
   @media (max-width: 640px) { .sv-kopf { grid-template-columns: 1fr; gap: 1.25rem; } .sv-kopf__wappen { width: 96px; } }
 

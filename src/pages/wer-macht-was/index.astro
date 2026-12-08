@@ -81,7 +81,7 @@ const tel = (nummer: string) => 'tel:+49' + nummer.replace(/\D/g, '').replace(/^
               </dl>
               {e.angebot && e.angebot.bis >= heute() && <a class="knopf knopf--leise eintrag__angebot" href={url(e.angebot.datei)}>{e.angebot.titel} ansehen</a>}
               {e.bestellen && <a class="knopf eintrag__bestellen" href={e.bestellen} rel="noopener">Online bestellen</a>}
-              {e.seite && <a class="eintrag__mehr" href={url(e.seite)}>Mehr erfahren →</a>}
+              {e.seite && <a class="eintrag__mehr" href={url(e.seite)}>Mehr über {e.name} →</a>}
             </li>
           ))}
         </ul>
@@ -142,7 +142,7 @@ const tel = (nummer: string) => 'tel:+49' + nummer.replace(/\D/g, '').replace(/^
   .angaben { margin: 0 0 0.75rem; display: grid; }
   .angaben div { padding: 0.35rem 0; border-bottom: 1px solid var(--linie); }
   .angaben div:last-child { border-bottom: 0; }
-  .angaben dt { font-size: 0.75rem; color: var(--text-leise); }
+  .angaben dt { font-size: 0.875rem; color: var(--text-leise); }
   .angaben dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
   .angaben dd small { font-weight: 400; color: var(--text-leise); }
   .eintrag__mehr { margin-top: auto; font-weight: 600; }

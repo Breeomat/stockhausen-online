@@ -31,7 +31,7 @@ const instrumente = ['Trompete', 'Flügelhorn', 'Posaune', 'Tenorhorn', 'Tuba'];
   <section class="pc-held">
     <Image class="pc-held__bild" src={kircheFoto} alt="Die evangelische Kirche aus der Luft: roter Sandsteinbau mit Turm und Uhr, ringsum Häuser und Bäume" widths={[640, 1024, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
     <div class="huelle pc-kopf">
-      <a class="zurueck" href={url('vereine/')}>← Alle Vereine</a>
+      <a class="zurueck zurueck--hell" href={url('vereine/')}>← Alle Vereine</a>
       <span class="kicker">Verein · seit 1905</span>
       <h1>Evangelischer Posaunenchor Stockhausen</h1>
       <p>Seit 1905 verbindet der Posaunenchor Generationen durch die Freude an der Blechbläsermusik – in festlichen Gottesdiensten in der Dorfkirche, bei Ständchen und bei Dorfveranstaltungen.</p>
@@ -111,12 +111,11 @@ const instrumente = ['Trompete', 'Flügelhorn', 'Posaune', 'Tenorhorn', 'Tuba'];
     z-index: -1;
     background: linear-gradient(90deg, rgb(12 18 24 / 0.82) 0%, rgb(12 18 24 / 0.55) 55%, rgb(12 18 24 / 0.2) 100%);
   }
-  .pc-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.75rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
+  .pc-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.875rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
   .pc-kopf { padding-block: clamp(3rem, 7vw, 5.5rem); }
   .pc-kopf h1 { color: #fff; max-width: 18ch; text-shadow: 0 2px 20px rgb(0 0 0 / 0.35); }
   .pc-kopf p { font-size: 1.15rem; max-width: 60ch; color: #eef3f6; text-shadow: 0 1px 10px rgb(0 0 0 / 0.4); }
   .pc-kopf .kicker { color: var(--gold); }
-  .zurueck { display: block; width: fit-content; margin-bottom: 1.25rem; font-size: 0.9rem; text-decoration: none; color: #fff; }
 
   .pc { padding-block: 0 5rem; display: grid; gap: 3.5rem; }
   .steckbrief { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1rem; }
@@ -145,7 +144,7 @@ const instrumente = ['Trompete', 'Flügelhorn', 'Posaune', 'Tenorhorn', 'Tuba'];
   .einsaetze li { padding: 1.25rem 1.5rem; border-top: 4px solid var(--ziegel); }
   .einsaetze h3 { margin: 0.3rem 0 0.4rem; font-size: 1.2rem; }
   .einsaetze p { margin: 0; color: var(--text-leise); }
-  .einsaetze__ort { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ziegel); }
+  .einsaetze__ort { font-size: 0.875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ziegel); }
 
   .chor-foto { margin: 1.5rem 0 0; }
   .chor-foto img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 45%; border-radius: var(--radius); box-shadow: var(--schatten); }

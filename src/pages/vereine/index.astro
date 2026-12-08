@@ -17,6 +17,7 @@ const alle = [...vereine, ...weitere.map((name) => ({ name }))].sort((a, b) => a
   </section>
 
   <section class="huelle vereine">
+    <h2 class="sr">Alle Vereine von A bis Z</h2>
     {alle.map((v) => 'href' in v ? (
       <VereinKarte name={v.name} kicker={v.seit} text={v.text} href={url(v.href)} linkText="Zur Vereinsseite" bild={v.bild} wappen={v.wappen} />
     ) : (

@@ -35,7 +35,7 @@ const galerie = [
   <section class="sf-held">
     <Image class="sf-held__bild" src={schlepperFoto} alt="Drei alte Traktoren mit eingeschalteten Scheinwerfern vor einer Halle, daneben einige Männer" widths={[640, 1024, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
     <div class="huelle sf-kopf">
-      <a class="zurueck" href={url('vereine/')}>← Alle Vereine</a>
+      <a class="zurueck zurueck--hell" href={url('vereine/')}>← Alle Vereine</a>
       <span class="kicker">Interessengemeinschaft · Oldtimer-Traktoren</span>
       <h1>Schlepperfreunde Stockhausen</h1>
       <p>Ein lockerer Zusammenschluss von Liebhabern historischer Landmaschinen direkt im Ort: Tradition, Technik und Geselligkeit rund um alte Traktoren und Zugmaschinen.</p>
@@ -44,6 +44,7 @@ const galerie = [
   </section>
 
   <section class="huelle sf">
+    <h2 class="sr">Steckbrief</h2>
     <ul class="schwerpunkte">
       {schwerpunkte.map(({ titel, text }) => <li class="karte"><h3>{titel}</h3><p>{text}</p></li>)}
     </ul>
@@ -95,12 +96,11 @@ const galerie = [
   .sf-held { position: relative; isolation: isolate; overflow: hidden; margin-bottom: 2.5rem; color: #fff; }
   .sf-held__bild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; z-index: -2; }
   .sf-held::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(12 18 24 / 0.85) 0%, rgb(12 18 24 / 0.6) 55%, rgb(12 18 24 / 0.2) 100%); }
-  .sf-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.75rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
+  .sf-held__foto { position: absolute; right: 16px; bottom: 10px; font-size: 0.875rem; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
   .sf-kopf { padding-block: clamp(3rem, 7vw, 5.5rem); }
   .sf-kopf h1 { color: #fff; max-width: 20ch; text-shadow: 0 2px 20px rgb(0 0 0 / 0.35); }
   .sf-kopf p { font-size: 1.15rem; max-width: 60ch; color: #eef3f6; text-shadow: 0 1px 10px rgb(0 0 0 / 0.4); }
   .sf-kopf .kicker { color: var(--gold); }
-  .zurueck { display: block; width: fit-content; margin-bottom: 1.25rem; font-size: 0.9rem; text-decoration: none; color: #fff; }
   .sf { padding-block: 0 5rem; display: grid; gap: 3.5rem; }
   .schwerpunkte { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1rem; }
   .schwerpunkte li { padding: 1.25rem 1.5rem; border-top: 4px solid var(--ziegel); }
