@@ -4,11 +4,11 @@ import Basis from '../../../layouts/Basis.astro';
 import schoppenFoto from '../../../assets/fotos/gesangverein-daemmerschoppen.jpg';
 import TerminKarte from '../../../components/TerminKarte.astro';
 import VereinRueckblicke from '../../../components/VereinRueckblicke.astro';
-import { kommendeTermine } from '../../../lib/termine';
+import { kommendeTermine, gehoertZu } from '../../../lib/termine';
 import { url } from '../../../lib/site';
 
 // Quelle: Zeitungsbericht zur Jahreshauptversammlung 2024 (130-jähriges Jubiläum), zusammengefasst
-const termine = (await kommendeTermine()).filter((t) => t.data.verein?.includes('Gesangverein'));
+const termine = (await kommendeTermine()).filter((t) => gehoertZu(t, 'Gesangverein'));
 
 const zahlen = [
   { wert: '1894', text: 'gegründet als Männergesangverein, seit 1900 auch Gemischter Chor' },
