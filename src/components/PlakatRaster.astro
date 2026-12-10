@@ -7,16 +7,18 @@ import { url } from '../lib/site';
 interface Props { liste: Plakat[]; archiv?: boolean; zeigen?: number; fest?: number }
 const { liste, archiv = false, zeigen, fest = 0 } = Astro.props;
 const gross = await Promise.all(liste.map((p) => getImage({ src: p.bild, width: Math.min(p.bild.width, 1400), format: 'webp' })));
+const rueck = await Promise.all(liste.map((p) => p.rueckbild ? getImage({ src: p.rueckbild, width: Math.min(p.rueckbild.width, 1400), format: 'webp' }) : null));
 const bis = (iso: string) => new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long' }).format(new Date(`${iso}T12:00:00`));
 ---
 <ul class:list={['plakate', { 'plakate--archiv': archiv }]} data-zeigen={zeigen} data-fest={zeigen ? fest : undefined}>
   {liste.map((p, i) => (
     <li id={`plakat-${p.id}`} hidden={zeigen !== undefined && i >= zeigen}>
-      <button class="plakat" data-gross={gross[i].src} data-titel={p.data.titel}>
+      <button class="plakat" data-gross={gross[i].src} data-rueck={rueck[i]?.src} data-titel={p.data.titel}>
         <Image src={p.bild} alt={`Plakat: ${p.data.titel}`} widths={[320, 480, 720]} sizes="(max-width: 640px) 50vw, 280px" />
       </button>
       <p class="plakat__unter">
         <strong>{p.data.titel}</strong>
+        {p.rueckbild && <span class="plakat__seiten">2 Seiten – beim Antippen beide</span>}
         <span>{[p.data.verein, archiv ? null : `bis ${bis(p.data.gueltig_bis)}`].filter(Boolean).join(' · ')}</span>
         <a class="plakat__teilen" href={url(`plakate/${p.id}/`)} data-titel={p.data.titel} aria-label={`Plakat „${p.data.titel}“ teilen`}>Teilen</a>
       </p>
@@ -24,12 +26,13 @@ const bis = (iso: string) => new Intl.DateTimeFormat('de-DE', { day: 'numeric', 
   ))}
 </ul>
 
-<p class="plakat-status sr" aria-live="polite"></p>
-
 <dialog class="leuchtkasten" aria-label="Plakat in groß">
   <form method="dialog"><button class="leuchtkasten__zu" aria-label="Schließen">×</button></form>
   <img alt="" />
+  <img alt="" class="leuchtkasten__rueck" hidden />
 </dialog>
+
+<p class="plakat-status sr" aria-live="polite"></p>
 
 <script>
   // Wechselnde Plätze: die ersten `fest` Plakate bleiben, die restlichen Plätze werden zufällig aus den übrigen gefüllt
@@ -49,7 +52,14 @@ const bis = (iso: string) => new Intl.DateTimeFormat('de-DE', { day: 'numeric', 
       if (!kasten || !bild) return;
       bild.src = knopf.dataset.gross ?? '';
       bild.alt = `Plakat: ${knopf.dataset.titel}`;
+      const zweite = kasten.querySelector<HTMLImageElement>('.leuchtkasten__rueck');
+      if (zweite) {
+        zweite.hidden = !knopf.dataset.rueck;
+        zweite.src = knopf.dataset.rueck ?? '';
+        zweite.alt = knopf.dataset.rueck ? `Plakat: ${knopf.dataset.titel}, zweite Seite` : '';
+      }
       kasten.showModal();
+      kasten.scrollTop = 0;
     });
   });
   document.querySelectorAll<HTMLDialogElement>('.leuchtkasten').forEach((kasten) => {
@@ -123,7 +133,10 @@ const bis = (iso: string) => new Intl.DateTimeFormat('de-DE', { day: 'numeric', 
     background: transparent;
     max-width: min(92vw, 820px);
     max-height: 92vh;
+    overflow-y: auto;
   }
+  .leuchtkasten__rueck { margin-top: 1rem; }
+  .plakat__seiten { font-weight: 600; }
   .leuchtkasten::backdrop { background: rgb(20 16 12 / 0.82); backdrop-filter: blur(4px); }
   .leuchtkasten img { max-height: 88vh; width: auto; margin-inline: auto; border-radius: 8px; }
   .leuchtkasten__zu {

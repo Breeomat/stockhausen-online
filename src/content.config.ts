@@ -33,6 +33,8 @@ const plakate = defineCollection({
   schema: z.object({
     titel: z.string(),
     bild: z.string(),
+    // zweite Seite (Rückseite/Innenteil), erscheint im großen Plakat und auf der Plakatseite unter dem ersten Bild
+    rueckseite: z.string().optional(),
     verein: z.string().optional(),
     gueltig_bis: datum,
   }),
