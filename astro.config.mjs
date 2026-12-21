@@ -7,6 +7,8 @@ export default defineConfig({
   site: 'https://stockhausen-online.de',
   base: '/',
   trailingSlash: 'always',
+  // Astro 7 entfernt sonst Leerzeichen zwischen Elementen (Wörter kleben zusammen)
+  compressHTML: true,
   // Suche und QR-Code-Seite stehen auf noindex und nicht in der Sitemap
   integrations: [sitemap({ filter: (seite) => !/\/(suche|qr-code)\//.test(seite) })],
 });

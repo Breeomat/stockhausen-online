@@ -333,7 +333,7 @@ const kompass = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
   .dmarke--foto.aktiv circle { r: 18; }
   .ansicht {
     position: fixed; right: 16px; top: 96px; z-index: 30; display: flex; padding: 3px; border-radius: 999px;
-    background: rgb(5 10 18 / 0.7); border: 1px solid rgb(159 245 220 / 0.35); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    background: rgb(5 10 18 / 0.7); border: 1px solid rgb(159 245 220 / 0.35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   }
   .ansicht button {
     border: 0; border-radius: 999px; padding: 0.4rem 0.95rem; cursor: pointer; background: none; color: #9ff5dc;
@@ -393,7 +393,7 @@ const kompass = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
   .karte-glas {
     width: min(100%, 34rem); padding: 1.4rem 1.6rem; border-radius: 20px;
     background: rgb(8 14 20 / 0.55); border: 1px solid rgb(255 215 106 / 0.35); color: #f2f5f7;
-    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
     box-shadow: 0 20px 50px -25px rgb(0 0 0 / 0.8);
   }
   .karte-glas h1, .karte-glas h2 { color: #fff; margin: 0.2rem 0 0.4rem; }
@@ -430,7 +430,7 @@ const kompass = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
     display: flex; align-items: center; justify-content: space-between; gap: 1rem;
     padding: 0.45rem 0.9rem; border-radius: 999px; white-space: nowrap;
     background: rgb(5 10 18 / 0.65); border: 1px solid rgb(159 245 220 / 0.25);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   }
   .rec { display: inline-flex; align-items: center; gap: 0.4rem; color: #ffd1d6; }
   .rec i { width: 8px; height: 8px; border-radius: 50%; background: #ff4d61; box-shadow: 0 0 8px #ff4d61; animation: blinken 1.2s steps(1) infinite; }

@@ -1,6 +1,6 @@
 # stockhausen-online
 
-Dorfseite für 36358 Herbstein-Stockhausen. Astro 5, statisch, Hosting über GitHub Pages
+Dorfseite für 36358 Herbstein-Stockhausen. Astro 7, statisch, Hosting über GitHub Pages
 (Workflow `.github/workflows/deploy.yml`, baut bei jedem Push auf `main` und täglich nachts neu).
 
 ## Inhalte pflegen
@@ -61,6 +61,8 @@ Dorfseite für 36358 Herbstein-Stockhausen. Astro 5, statisch, Hosting über Git
 - Links immer über `url()` aus `src/lib/site.ts` (Basis-Pfad).
 - Farben/Schriften: Tokens in `src/styles/global.css`, Schriften lokal (Fontsource), keine externen Dienste.
 - Vor dem Push: `npm run build` muss fehlerfrei laufen.
+- Astro 7 (seit Dezember 2026, vorher 5): `compressHTML: true` in `astro.config.mjs` nicht entfernen, sonst kleben Wörter zusammen.
+  Im CSS `-webkit-backdrop-filter` immer VOR `backdrop-filter` schreiben, sonst fällt die Unschärfe beim Verkleinern weg.
 - Suchmaschinen: Sitemap automatisch (@astrojs/sitemap), `public/robots.txt`, canonical im Layout; strukturierte Daten
   (schema.org) in `src/lib/strukturiert.ts` (Startseite: Ort, Termine: Veranstaltungen, Vereine: Organisationen).
 - Seitentitel: Muster „{titel} – Stockhausen (Herbstein)“ (bzw. „{titel} (Herbstein)“, wenn der Titel schon „Stockhausen“ enthält)
