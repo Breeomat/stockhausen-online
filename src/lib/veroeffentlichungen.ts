@@ -4,9 +4,9 @@ export interface Veroeffentlichung { datum: string; betreff: string; href: strin
 
 export const veroeffentlichungen: Veroeffentlichung[] = [
   {
-    datum: '2026-12-24',
+    datum: '2026-12-23',
     betreff: 'Weihnachtsgruß und Dank des Ortsvorstehers',
-    href: 'ortsbeirat/veroeffentlichungen/2026-12-24-weihnachtsgruss/',
+    href: 'ortsbeirat/veroeffentlichungen/2026-12-23-weihnachtsgruss/',
     kurz: 'Organisatorisches zu Haushalt 2027, Jahrholz und Wasserzählern – und ein großes Dankeschön an alle, die sich 2026 für Stockhausen eingesetzt haben.',
   },
   {
