@@ -185,7 +185,7 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
     }
     if (haus && spitze && !h.kahl && !h.ohneKamin) { const t = .25 + R() * .5, x = spitze[0] + (spitze[3] - spitze[0]) * t, z = spitze[2] + (spitze[4] - spitze[2]) * t; wand.quader(x, z, Math.atan2(spitze[4] - spitze[2], spitze[3] - spitze[0]), .32, .32, spitze[1] - 1, spitze[1] + .85, F('#8d5a48')); }
   };
-  const besonders = new Set([100713233, 100713432, 171786935]);
+  const besonders = new Set([100713233, 100713432, 171786935, 189115278]);
   for (const h of D.haeuser) {
     let lo = 1e9, hi = -1e9, mit = 0; for (let i = 0; i < h.p.length; i += 2) { const y = roh(h.p[i], h.p[i + 1]); lo = Math.min(lo, y); hi = Math.max(hi, y); mit += y / (h.p.length / 2); }
     h.y = Math.min(hi, mit + .5); h.lo = lo - .5; if (besonders.has(h.i)) continue; if (h.leer) continue; if (h.v) { amtlich(h); continue; }
@@ -247,8 +247,7 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
     for (const e of ecken(rz[0], rz[1], wq, 6.45, 4.05)) wand.quader(e[0], e[1], wq, .3, .3, h.lo, y + 12.4, sst, false);
     for (const o of [-1, 1]) { const f0 = lage(rz[0], rz[1], wq, o * 6.72, 0); kleb(f0[0], f0[1], dl, 3.2, y - .3, y + 3.7, 'tor'); for (const d of [-2.4, 0, 2.4]) { const p = lage(rz[0], rz[1], wq, o * 6.72, d); kleb(p[0], p[1], dl, 1.35, y + 4.9, y + 6.8, 'stein', true); kleb(p[0], p[1], dl, 1.1, y + 9.2, y + 10.6, 'fenster', false); } } }
 
-  // ---------- Riedesel-Kapelle (nach Foto: weiß, rote Ecksteine, Dachreiter) ----------
-  { const h = D.haeuser.find(q => q.i === 171786935), y = h.y, w = Math.atan2(-1.7, 4.9) + 0, cx = -691.6, cz = -.9, r = F('#8c4a41'), ws = F('#f3efe6'); giebel([cx, cz, w, 2.9, 2.15], h.lo, y + 3.7, 1.05, ws, F('#5a4b45'), .35, r); for (const e of ecken(cx, cz, w, 2.8, 2.05)) wand.quader(e[0], e[1], w, .25, .25, h.lo, y + 3.7, r, false); wand.quader(cx, cz, w, .5, .5, y + 5, y + 7.2, schiefer); dach.stumpf(cx, cz, w, .75, .75, y + 7.2, .05, .05, y + 8.5, schiefer); const p = lage(cx, cz, w, 2.98, 0); kleb(p[0], p[1], w + Math.PI / 2, 1.8, y, y + 2.9, 'bogen'); }
+  // Riedesel-Kapelle: siehe Genau.kapelle
 
   // Fensterbilder
   const teil = (c, i, mal) => { c.save(); c.translate(i * 128, 0); c.beginPath(); c.rect(0, 0, 128, 256); c.clip(); mal(); c.restore(); };
