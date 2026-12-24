@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Stockhausen in 3D</title>
+<meta name="description" content="Stockhausen im Vogelsberg als 3D-Spiel im Browser: das Dorf überfliegen, mit dem Fahrrad durch die Straßen fahren und Stempel an zwölf Orten sammeln.">
+<link rel="canonical" href="https://stockhausen-online.de/stockhausen-3d/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>@font-face{font-family:"Barlow Semi Condensed";font-weight:500;font-display:swap;src:url(barlow-500.woff2) format("woff2")}@font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(barlow-600.woff2) format("woff2")}@font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(barlow-700.woff2) format("woff2")}</style>
+<style>
+:root{color-scheme:light;--gelb:#ffcc00;--ink:#16181a;--weiss:#fffdf7}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#a9c6d8;color:var(--ink);font:500 17px/1.35 "Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas#bild{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;padding:0 14px;touch-action:manipulation}
+button:focus-visible{outline:3px solid #1463c9;outline-offset:2px}
+[hidden]{display:none!important}
+.tafel{position:fixed;left:16px;top:16px;background:var(--gelb);border-radius:9px;padding:5px;box-shadow:0 3px 14px #0005;text-align:center}
+.tafel div{border:3px solid var(--ink);border-radius:6px;padding:5px 20px 8px}
+.tafel h1{margin:0;font-size:34px;line-height:1.05;font-weight:700}.tafel p{margin:2px 0 0;font-size:17px;line-height:1.15}
+.leiste{position:fixed;right:16px;top:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 280px)}
+.gruppe{display:flex;background:var(--weiss);border-radius:9px;overflow:hidden;box-shadow:0 2px 10px #0004}
+.gruppe button[aria-pressed=true]{background:var(--ink);color:#fff}
+#start{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);text-align:center;width:min(560px,calc(100% - 32px))}
+#start p{margin:0 auto 12px;background:#fffdf7ee;border-radius:9px;padding:9px 16px;width:fit-content}
+.knoepfe{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.gross{background:var(--gelb);font-weight:700;font-size:21px;min-height:54px;padding:0 26px;border-radius:9px;box-shadow:0 3px 14px #0005}
+.hell{background:var(--weiss)}
+#tacho{position:fixed;left:16px;bottom:16px;background:#fffdf7ee;border-radius:9px;padding:9px 16px 10px;min-width:150px;box-shadow:0 2px 10px #0004}
+#tacho b{font-size:40px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+#ort{display:block;font-size:18px;font-weight:600}
+#minik{position:fixed;right:16px;bottom:16px;width:168px;height:168px;border-radius:50%;border:4px solid var(--weiss);box-shadow:0 2px 12px #0006;background:#8aa35e}
+#marken button{position:fixed;left:0;top:0;min-height:30px;padding:2px 10px;background:var(--weiss);border-radius:6px;font-size:15px;font-weight:600;white-space:nowrap;box-shadow:0 2px 6px #0005;will-change:transform}
+#marken button::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:14px;background:var(--weiss)}
+#marken button.da{background:var(--gelb)}
+#liste{position:fixed;right:16px;top:72px;width:min(330px,calc(100% - 32px));max-height:calc(100% - 90px);overflow:auto;background:var(--weiss);border-radius:9px;padding:14px 16px;box-shadow:0 4px 22px #0006}
+#liste h2{margin:0 0 2px;font-size:22px}#liste p{margin:0 0 8px;font-size:15px}
+#liste button{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;border-top:1px solid #d9d4c5;padding:6px 0;gap:10px}
+#liste small{display:block;font-size:14px;color:#55534c}#liste i{font-style:normal;font-weight:700;background:var(--gelb);border-radius:5px;padding:1px 8px;font-size:14px}
+#meldung{position:fixed;left:50%;top:24%;transform:translate(-50%,0);background:var(--gelb);border:3px solid var(--ink);border-radius:9px;padding:10px 24px;font-size:23px;font-weight:700;text-align:center;box-shadow:0 4px 22px #0006;opacity:0;transition:opacity .3s;pointer-events:none;max-width:calc(100% - 32px)}
+#meldung.an{opacity:1}#meldung span{display:block;font-size:16px;font-weight:500}
+#knueppel{position:fixed;left:22px;bottom:104px;width:132px;height:132px;border-radius:50%;background:#fffdf766;border:3px solid #fffdf7cc;touch-action:none}
+#knueppel i{position:absolute;left:36px;top:36px;width:54px;height:54px;border-radius:50%;background:var(--gelb);box-shadow:0 2px 8px #0006}
+#klingel{position:fixed;right:26px;bottom:200px;width:62px;height:62px;border-radius:50%;background:var(--weiss);font-weight:600;font-size:14px;padding:0;box-shadow:0 2px 10px #0005}
+#quelle{position:fixed;left:50%;bottom:4px;transform:translateX(-50%);font-size:13px;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000;white-space:nowrap}#quelle a{color:inherit}@media(max-width:480px){#quelle{font-size:11px}}
+#laden{position:fixed;inset:0;background:var(--gelb);display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;z-index:9;transition:opacity .6s}
+#laden strong{font-size:clamp(40px,9vw,76px);line-height:1;font-weight:700}#laden>div{width:min(320px,80vw);height:10px;border:2px solid var(--ink);border-radius:6px}#laden>div i{display:block;height:100%;width:3%;background:var(--ink)}
+@media(max-width:720px){.tafel{left:10px;top:10px;padding:3px}.tafel div{border-width:2px;padding:3px 12px 5px}.tafel h1{font-size:23px}.tafel p{font-size:14px}.leiste{right:10px;top:10px;gap:6px;max-width:calc(100% - 180px)}.gruppe button{padding:0 9px;font-size:15px}#liste{top:112px;right:10px;max-height:calc(100% - 130px)}#minik{width:112px;height:112px;right:10px;bottom:22px}#tacho{left:10px;bottom:22px;padding:6px 12px;min-width:110px}#tacho b{font-size:28px}#ort{font-size:15px}#klingel{right:35px;bottom:146px}#marken button{font-size:13px;padding:1px 7px;min-height:24px}}
+</style>
+</head>
+<body>
+<canvas id="bild" tabindex="0" aria-label="3D-Ansicht von Stockhausen"></canvas>
+<div id="marken"></div>
+<header class="tafel"><div><h1>Stockhausen</h1><p>in 3D</p><a href="/" style="color:inherit;font-size:14px;display:block;padding:4px 0 2px">← stockhausen-online.de</a></div></header>
+<nav class="leiste">
+  <span class="gruppe" id="zeiten"><button id="z-tag" aria-pressed="true">Tag</button><button id="z-abend" aria-pressed="false">Abend</button><button id="z-nacht" aria-pressed="false">Nacht</button></span>
+  <span class="gruppe"><button id="schnee" aria-pressed="false">Schnee</button></span>
+  <span class="gruppe"><button id="orte" aria-expanded="false">Orte <span id="zahl">0/12</span></button></span>
+  <span class="gruppe" id="fliegwahl" hidden><button id="fliegen">Fliegen</button></span>
+</nav>
+<section id="start"><p id="hinweis">Tippe ins Dorf, um dort loszufahren.</p><div class="knoepfe"><button class="gross" id="los">Losfahren</button><button class="gross hell" id="rund">Rundfahrt ansehen</button></div></section>
+<div id="tacho" hidden><span><b id="kmh">0</b> km/h</span><span id="ort"></span></div>
+<canvas id="minik" width="336" height="336" hidden aria-label="Übersichtskarte"></canvas>
+<div id="knueppel" hidden><i></i></div>
+<button id="klingel" hidden>Klingel</button>
+<aside id="liste" hidden><h2>Orte im Dorf</h2><p>Fahr hin und sammle den Stempel. Antippen setzt dich in die Nähe.</p><div id="listeninhalt"></div></aside>
+<div id="meldung" role="status"></div>
+<div id="quelle">Karte © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a> · Gelände, Häuser, Luftbild: <a href="https://hvbg.hessen.de">HVBG</a>, bearbeitet</div>
+<div id="laden"><strong>Stockhausen</strong><span id="schritt">Karte wird geladen</span><div><i id="balken"></i></div></div>
+<script src="three.min.js"></script>
+<script src="genau.js"></script>
+<script src="welt.js"></script>
+<script src="fahrt.js"></script>
+</body>
+</html>

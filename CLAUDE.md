@@ -34,6 +34,9 @@ Dorfseite für 36358 Herbstein-Stockhausen. Astro 7, statisch, Hosting über Git
   `src/assets/fotos/drohnenflug-luftbild.jpg` (Marc Ahne, Blick Nord→Süd, schräg; die Kamera dreht dort nicht).
   Kartenpunkte → Bildpunkte über die affine Abbildung `aufsFoto` (`passpunkte`: Schloss, Kirche, Friedhof, Altfellhalle, Schule, Struthgrund 15, Müser Straße 36 und 49, Blankenauer Straße 4, Kehrweg 21;
   bei neuem Foto neu bestimmen). Orte außerhalb des Fotos (Schützenhaus, Riedesel-Kapelle/Conrads-Ruhe) fliegt die Drohne nicht an (`ausserhalb`). Dazu „Brummi“, die kleine Drohne von ahne.de (`src/components/Brummi.astro`).
+- „Stockhausen in 3D“ (`/stockhausen-3d/`, seit 24.12.2026; Links im Seitenfuß, auf der Dorfkarte und auf /dorf/): fertiges Spiel in
+  `public/stockhausen-3d/`, NICHT hier bearbeiten. Quelle auf dem PC des Betreibers im Ordner `stockhausen-3d`, übertragen mit `python nach-ahne-de.py`
+  dort (gleiche Fassung auch auf ahne.de). Three.js und Schrift liegen mit im Ordner. Hinweis auf OpenStreetMap und HVBG bleibt sichtbar.
 - „Was steht heute an?“ (KI-Tagesnotiz, Startseite über den Aktuelles-Kacheln): `scripts/tagesnotiz.mjs` (übernommen von ahne.de)
   läuft im Workflow vor dem Build (Zeitplan 23:05 UTC), holt Wetter (Open-Meteo) und Termine der nächsten 7 Tage (termine.ics der
   Seite), lässt Claude 2–4 Sätze schreiben → `src/data/tagesnotiz.json` (nicht eingecheckt). Braucht das Repository-Secret
