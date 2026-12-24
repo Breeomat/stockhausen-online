@@ -82,7 +82,19 @@ const Genau = {
     [445.9, -332, { wf: '#f4f2ec', df: '#5c463e' }], [466.1, -332.2, { wf: '#f4f2ec', df: '#6b5548' }], [491.1, -333.2, { wf: '#f0dc92', df: '#6e5546', fs: { pv: [491, -328, 0, 1, .3, .7, .4, .85, 4, 2] } }], [513.7, -333.9, { wf: '#f4f2ec', df: '#7a5a48' }],
     [312.3, 367.3, { wf: '#f1e6ae', df: '#3f5f91' }], [398.5, 106.9, { wf: '#efd9a4', df: '#5b4c49' }],
     // Gewerbe südlich vom Sportplatz
-    [480.5, 158.7, { wf: '#c9cdd0', df: '#5c6b78', nah: 5 }], [471, 227, { wf: '#b9a58c', df: '#7a858e', nah: 5, fs: { pv: [462, 229, -1, 0, .06, .94, .1, .85, 20, 4] } }]],
+    [480.5, 158.7, { wf: '#c9cdd0', df: '#5c6b78', nah: 5 }], [471, 227, { wf: '#b9a58c', df: '#7a858e', nah: 5, fs: { pv: [462, 229, -1, 0, .06, .94, .1, .85, 20, 4] } }],
+    // Westhang und Gutshof (Luftbild vom 24.12.2026, Blick nach Osten)
+    [36.8, -492.9, { wf: '#f1f0ec', df: '#978f89' }], [29.3, -488.9, { wf: '#d8d0c0', df: '#8f3b40', kahl: 1 }], [25.6, -476.1, { wf: '#ebe6d4', df: '#4c3d38', kahl: 1 }],
+    [26.2, -455.5, { wf: '#efede7', df: '#aba398', kahl: 1 }], [24.4, -450, { wf: '#efede7', df: '#4a4240', kahl: 1 }], [62.8, -434, { wf: '#dde4e9', df: '#96614a', kahl: 1 }],
+    [32.8, -417.2, { wf: '#eef0f3', df: '#8c7468' }], [34.6, -423.9, { wf: '#eef0f3', df: '#41383a' }], [45.1, -406.2, { wf: '#dadfe0', df: '#6b6560', kahl: 1 }], [39.6, -397.7, { wf: '#dadfe0', df: '#6b6560', kahl: 1 }],
+    [12.4, -433.1, { wf: '#e6e4e0', df: '#4a3f3e' }], [2.4, -419.1, { wf: '#efece6', df: '#6e5f58' }], [-2.6, -429.5, { wf: '#e6e0d4', df: '#6a5c55' }], [-11.2, -467.2, { wf: '#e8e4da', df: '#5d5355' }],
+    [-3.5, -392.6, { wf: '#d8d4cc', df: '#7b7874', kahl: 1 }], [-1.1, -391.2, { wf: '#d8d4cc', df: '#a8505a', kahl: 1 }], [-27.5, -395.5, { wf: '#5a4034', df: '#7d4638' }],
+    [-46.5, -401.1, { wf: '#6a5548', df: '#6a6866', fs: { pv: [-47, -399, -.5, .86, .2, .8, .35, .92, 4, 3] } }], [-40.1, -422.1, { leer: 1 }], [-26, -418.8, { wf: '#d8d2c6', df: '#77787a', kahl: 1 }],
+    [-33.5, -444.4, { wf: '#8a7664', df: '#5c4a42', kahl: 1 }], [-59, -435.4, { wf: '#4a3c34', df: '#80857f', kahl: 1 }], [-79.5, -438.4, { wf: '#5e2a26', df: '#e4e6e8' }], [-68.8, -479.8, { wf: '#e6e0d4', df: '#5c4b40' }],
+    [-83.1, -519.4, { wf: '#f0efec', df: '#4d4a4b' }], [-72.5, -501.8, { wf: '#d8d0c4', df: '#6b6560', kahl: 1 }],
+    [-37.4, -310.9, { wf: '#9b6a52', df: '#9a4434', kahl: 1 }], [-61, -325.7, { wf: '#9b6a52', df: '#5a3c36', kahl: 1 }], [-59.1, -299.8, { wf: '#9b6a52', df: '#6b4a42', kahl: 1 }], [-36.9, -335.1, { wf: '#9b6a52', df: '#6b4a42', kahl: 1 }],
+    [-29.5, -353.3, { wf: '#5b4539', df: '#ad6558', kahl: 1 }], [-88.1, -324.6, { wf: '#eef0ee', df: '#7d4a44', kahl: 1, fs: { pv: [-92, -321.5, -.6, .8, .03, .97, .05, .95, 8, 5] } }], [-95, -332.9, { wf: '#a5563f', df: '#b9b2a8', kahl: 1 }],
+    [-101, -291.4, { wf: '#4a3a30', df: '#6f6460', kahl: 1 }], [-130.7, -310.1, { wf: '#f0efec', df: '#6b5d57', fs: { pv: [-129, -305, .7, .7, .03, .97, .12, .9, 10, 3] } }], [-120.2, -339.1, { wf: '#5f4c40', df: '#5f4a44', kahl: 1 }]],
   // Löschfahrzeug vor dem Feuerwehrhaus: Ort und Richtung
   lf: [152.3, -135.6, Math.atan2(.196, -.98)],
   // Kiesplatz im Schlosshof: kein Gras
@@ -97,7 +109,9 @@ const Genau = {
     this.vomFoto = (u, v) => [m[2] + a * (v - m[1]) - b * (u - m[0]), m[3] - a * (u - m[0]) - b * (v - m[1])]; this.masse = Math.hypot(a, b); this.rest = P.map(q => { const r = this.vomFoto(q[0], q[1]); return Math.hypot(r[0] - q[2], r[1] - q[3]); }); },
   platz(x, z) { const e = [[400, 470], [1670, 470], [1670, 1290], [400, 1290]].map(q => this.vomFoto(...q)); let i = 0; for (let k = 0, j = 3; k < 4; j = k++) if (e[k][1] > z !== e[j][1] > z && x < (e[j][0] - e[k][0]) * (z - e[k][1]) / (e[j][1] - e[k][1]) + e[k][0]) i ^= 1; return !!i; },
   // Farbe einzelner Herbstbäume (x, z, Farbe)
-  herbst: [[-4, -223, 1.75, 1.35, .5, 7], [45.5, -262.5, 1.75, 1.2, .55], [39.5, -260.5, 1.9, 1.15, .7], [263.5, -71.5, 1.6, 1.3, .6], [249.5, -108.5, 1.15, .42, .95]],
+  herbst: [[-4, -223, 1.75, 1.35, .5, 7], [45.5, -262.5, 1.75, 1.2, .55], [39.5, -260.5, 1.9, 1.15, .7], [263.5, -71.5, 1.6, 1.3, .6], [249.5, -108.5, 1.15, .42, .95], [-122.5, -201.5, 1.05, .4, .9]],
+  // feste Hindernisse von Hand: x, z, Richtung, halbe Länge, halbe Breite (Silo, Mähdrescher, Traktor, Anhänger, Brunnen)
+  klotz: [[-79.6, -303.4, 0, 1.4, 1.4], [-90, -309.8, -1.014, 4.4, 1.7], [-112.6, -302.6, 2.4, 3.6, 1.3], [-121.6, -296.8, 2.4, 2.2, 1.1], [-129.2, -291.6, 2.4, 3.8, 1.35], [-105, -196.8, 0, 4.4, 4.4]],
   baumfarbe(x, z, f) { for (const h of this.herbst) if (Math.hypot(h[0] - x, h[1] - z) < (h[5] || 1)) f.setRGB(h[2], h[3], h[4]); },
   // vor dem Bau: Angaben an die Häuser hängen
   fas: [],
@@ -105,6 +119,7 @@ const Genau = {
     this.offen = this.liste.filter(([x, z, a]) => { let b = null, bd = a.nah || 2; for (const h of D.haeuser) { let mx = 0, mz = 0; const n = h.p.length / 2; for (let i = 0; i < h.p.length; i += 2) { mx += h.p[i] / n; mz += h.p[i + 1] / n; } const d = Math.hypot(mx - x, mz - z); if (d < bd) { bd = d; b = h; } } if (!b) return true; Object.assign(b, a); if (a.bau) b.k = [a.bau]; if (a.merk) this[a.merk] = b; if (a.fs) this.fas.push(b); return false; });
     D.haeuser = D.haeuser.filter(h => !h.weg);
     { const [x, z, w] = this.lf, p = ecken(x, z, w, 2.9, 1).flat(); D.haeuser.push({ leer: 1, t: 'auto', g: 1, k: [], p, s: [p] }); }
+    for (const [x, z, w, a, b] of this.klotz) { const p = ecken(x, z, w, a, b).flat(); D.haeuser.push({ leer: 1, t: 'auto', g: 1, k: [], p, s: [p] }); }
     for (const [x, z, w] of this.autos) { const p = ecken(x, z, w, 2.1, .9).flat(); D.haeuser.push({ leer: 1, t: 'auto', g: 1, k: [], p, s: [p] }); }
     this.passe(); const b = [], weg = [[77.5, -289.5], [74.5, -297.5], [59.5, -291.5], [49.5, -285.5], [67.5, -284.5], [494.5, 6.5], [495.5, -2.5], [494.5, 1.5], [558.5, 59.5], [23.5, -261.5], [321.5, -104.5]]; for (let i = 0; i < D.baeume.length; i += 4) { const x = D.baeume[i] / 10, z = D.baeume[i + 1] / 10; if (weg.some(w => Math.hypot(w[0] - x, w[1] - z) < .8) || this.platz(x, z) || this.pappel(x, z) || Math.hypot(x - 382.5, z + 98.5) < 1) continue; const ufer = x > 236 && x < 356 && z < -115 && z > -128; b.push(D.baeume[i], D.baeume[i + 1], ufer ? 0 : D.baeume[i + 2], x === 249.5 && z === -108.5 ? 58 : D.baeume[i + 3]); }
     b.push(170, -2595, 1, 62, 205, -2585, 1, 70); D.baeume = b;
@@ -190,7 +205,7 @@ const Genau = {
     // ===== Neues Haus nebenan: flacher Anbau mit Kiesdach =====
     { const y = roh(229.6, -101); box(228.3, 230.8, y - .8, y + 2.9, -103.5, -99, c.weiss); box(228.2, 230.8, y + 2.9, y + 3.05, -103.6, -98.9, c.hellgrau); }
 
-    this.kirchplatz({ wand, dach, kleb, roh, F, blob, G, box, c }); this.sport({ wand, dach, roh, F, G, box, c }); this.ort({ wand, dach, kleb, roh, F, blob, G, box, c }); this.mitte({ wand, dach, kleb, roh, F, blob, G, box, c }); this.luft({ wand, dach, kleb, roh, F, G, box, c, blob }); this.sportheim({ wand, kleb, roh, F, c }); this.muehlweg({ wand, dach, kleb, roh, F, c, blob, szene }); this.kasse({ wand, dach, kleb, roh, F, c, G, blob, szene }); if (this.schild) szene.add(this.schild);
+    this.kirchplatz({ wand, dach, kleb, roh, F, blob, G, box, c }); this.sport({ wand, dach, roh, F, G, box, c }); this.ort({ wand, dach, kleb, roh, F, blob, G, box, c }); this.mitte({ wand, dach, kleb, roh, F, blob, G, box, c }); this.luft({ wand, dach, kleb, roh, F, G, box, c, blob }); this.sportheim({ wand, kleb, roh, F, c }); this.muehlweg({ wand, dach, kleb, roh, F, c, blob, szene }); this.kasse({ wand, dach, kleb, roh, F, c, G, blob, szene }); this.westhang({ wand, dach, roh, F, G, c, blob }); if (this.schild) szene.add(this.schild);
     const bm = stoff({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }, 2, .72), n = new THREE.Mesh(boden.geo(), bm); n.receiveShadow = true; szene.add(n);
   },
 
@@ -363,6 +378,35 @@ const Genau = {
     { G.platte([[301.2, 33.9], [319.5, 35.6], [319.2, 40], [300.6, 39.6]], .07, F('#8a6e66')); const y = roh(317.6, 36); wand.quader(317.6, 35.9, .11, .6, .45, y, y + 1.15, F('#2c4f9c')); wand.stumpf(317.6, 35.9, .11, .62, .47, y + 1.15, .55, .2, y + 1.4, F('#2c4f9c')); const t = roh(305, 34.2); wand.stumpf(305, 34.2, 0, .2, .2, t, .32, .32, t + .55, F('#a8623f')); }
   },
 
+  // Westhang und Gutshof nach Luftbild: Hof mit Silo und Maschinen, Haus mit Dachfenstern, Schlosspark
+  westhang({ wand, dach, roh, F, G, c, blob }) {
+    const beid = (N, a, b, d, e, f) => { N.viereck(a, b, d, e, f); N.viereck(e, d, b, a, f); }, rund = (x, z, r, y0, y1, f, r1 = r) => { for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, b = (i + 1) / 14 * TAU, P = (t, q, y) => [x + Math.cos(t) * q, y, z + Math.sin(t) * q]; wand.viereck(P(b, r, y0), P(a, r, y0), P(a, r1, y1), P(b, r1, y1), f); wand.dreieck([x, y1, z], P(b, r1, y1), P(a, r1, y1), f); } };
+    const teil = (x, z, w) => { const y = roh(x, z); return { y, T: (u0, u1, v0, v1, a, e, f) => { const p = lage(x, z, w, (u0 + u1) / 2, (v0 + v1) / 2); wand.quader(p[0], p[1], w, (u1 - u0) / 2, (v1 - v0) / 2, y + a, y + e, F(f)); } }; };
+    const rad = (T, u, b, r) => { for (const s of [-1, 1]) { T(u - r, u + r, s * b - .18, s * b + .18, r * .35, r * 1.65, '#1c1e20'); T(u - r * .65, u + r * .65, s * b - .18, s * b + .18, .02, r * 2, '#1c1e20'); } };
+    const hecke = (P, b, h) => { for (let i = 1; i < P.length; i++) { const [a, d] = [P[i - 1], P[i]], l = Math.hypot(d[0] - a[0], d[1] - a[1]), w = Math.atan2(d[1] - a[1], d[0] - a[0]), n = Math.ceil(l / 1.6); for (let k = 0; k < n; k++) { const t = (k + .5) / n, x = a[0] + (d[0] - a[0]) * t, z = a[1] + (d[1] - a[1]) * t; if (Welt.weg(x, z)?.rand < b + .4 || Welt.imHaus(x, z)) continue; const y = roh(x, z), g = h + (k * 7 % 5) * .04; wand.stumpf(x, z, w, l / n / 2 + .05, b, y - .3, l / n / 2, b * .8, y + g, F(['#3f5a2c', '#46622f', '#3a5429'][k % 3])); wand.quader(x, z, w, l / n / 2, b * .8, y + g - .05, y + g, F('#4d6b34')); } } };
+    // ----- Gutshof: Hofflächen, Gaube, Silo -----
+    G.platte([[-82, -300], [-83, -313], [-107, -310], [-103, -298.5]], .06, F('#b3a796')); G.platte([[-103, -298.5], [-107, -310], [-133, -289], [-124, -283]], .06, F('#85827e')); G.platte([[-53, -299], [-34.5, -327], [-47, -335], [-65, -309]], .06, F('#b0a99e'));
+    { const u = [.529, -.849], n = [-.849, -.529], P = (a, d, y) => [-49.5 + u[0] * a + n[0] * d, y, -288.4 + u[1] * a + n[1] * d], w = Math.atan2(u[1], u[0]), m = P(24.6, 3.4, 0); wand.quader(m[0], m[2], w, 1.9, 1.7, 316.5, 319.1, F('#6b4a3a')); beid(dach, P(22.4, .5, 320.95), P(26.8, .5, 320.95), P(26.8, 5.5, 318.95), P(22.4, 5.5, 318.95), F('#c4602f')); }
+    { const x = -79.6, z = -303.4, y = roh(x, z); rund(x, z, 1.3, y - .3, y + 4, F('#8f8a82')); rund(x, z, 1.25, y + 4, y + 7.2, F('#e6e4de')); rund(x, z, 1.25, y + 7.2, y + 7.9, F('#d6d3cc'), .3); }
+    // ----- Mähdrescher, roter Anhänger, Traktor, grüner Kipper (ohne Firmenzeichen) -----
+    { const { T } = teil(-90, -309.8, -1.014), g = '#d9b52c'; T(-3, 2.4, -1.3, 1.3, 1.1, 2.9, g); T(-3.9, -3, -1.1, 1.1, 1.3, 2.4, '#c5a326'); T(-1.6, .9, -1.1, 1.1, 2.9, 3.4, '#5b5a55'); T(2.4, 3.7, -1, 1, 1.5, 3.3, '#2a3036'); T(2.3, 3.8, -1.05, 1.05, 3.3, 3.42, g); T(3.6, 4.4, -1.6, 1.6, .3, 1, '#a58a25'); rad((a, b, d, e, h, i, f) => T(a, b, d, e, h, i, f), 2, 1.35, .8); rad(T, -2.6, 1.15, .5); }
+    { const { T } = teil(-112.6, -302.6, 2.4), r = '#c8323a'; T(-3.4, 3.4, -1.2, 1.2, .85, 1.05, r); for (const s of [-1, 1]) T(-3.4, 3.4, s * 1.2 - .04, s * 1.2 + .04, 1.05, 1.5, r); for (const u of [-3.4, -1.2, 1, 3.3]) for (const s of [-1.2, 1.2]) T(u, u + .09, s - .05, s + .05, 1, 2.3, r); rad(T, -2.2, .95, .42); rad(T, 2.2, .95, .42); }
+    { const { T } = teil(-121.6, -296.8, 2.4), g = '#2f6b3a'; T(.1, 2.1, -.42, .42, .8, 1.65, g); T(-1.5, .1, -.6, .6, .8, 1.5, g); T(-1.4, .1, -.65, .65, 1.5, 2.6, '#2b3238'); T(-1.5, .2, -.72, .72, 2.6, 2.72, '#e6e4de'); T(1.2, 1.3, .45, .53, 1.6, 2.6, '#33363a'); rad(T, -.9, .85, .82); rad(T, 1.5, .75, .52); }
+    { const { T } = teil(-129.2, -291.6, 2.4), g = '#24583a'; T(-3.4, 3.4, -1.2, 1.2, 1, 1.15, g); for (const s of [-1.2, 1.2]) T(-3.4, 3.4, s - .05, s + .05, 1.1, 2.7, g); for (const u of [-3.4, 3.4]) T(u - .05, u + .05, -1.2, 1.2, 1.1, 2.7, g); T(-3.3, 3.3, -1.15, 1.15, 1.15, 1.3, '#6d6a5f'); rad(T, -1.9, .95, .5); rad(T, 1.9, .95, .5); }
+    // ----- Haus am Hang: großes graues Dach mit fünf Dachfenstern, rote Pergola, gelbe Markisen -----
+    { const A = [-39.6, -431.6], B = [-29.7, -423.8], o = [-.61, .79], w = Math.atan2(B[1] - A[1], B[0] - A[0]), l = Math.hypot(B[0] - A[0], B[1] - A[1]), e = [(B[0] - A[0]) / l, (B[1] - A[1]) / l], P = (u, v, y) => [A[0] + e[0] * u + o[0] * v, y, A[1] + e[1] * u + o[1] * v], t = 11.6, dh = v => v < 3 ? 323.6 + v * .75 : 325.85 - (v - 3) * .42, wf = F('#7a4a3a'), hell = F('#e9e4d8'), y0 = Math.min(roh(...A), roh(...B), roh(P(0, t)[0], P(0, t)[2])) - 1;
+      const m = P(l / 2, t / 2, 0); wand.quader(m[0], m[2], w, l / 2, t / 2, y0, dh(t), hell); for (const u of [0, l]) for (const s of [0, 1]) { const q = [P(u, 0, dh(t) - .1), P(u, t, dh(t)), P(u, 3, dh(3)), P(u, 0, dh(0))]; wand.viereck(...(s ? q.reverse() : q), wf); } beid(wand, P(0, 0, dh(t) - .1), P(l, 0, dh(t) - .1), P(l, 0, dh(0)), P(0, 0, dh(0)), hell);
+      const gr = F('#8b8d90'), D = (v0, v1, f, u0 = -.9, u1 = l + .9, h = .15) => { const y = v => (v < 0 ? 323.6 + v * .75 : dh(v)) + h; beid(dach, P(u0, v0, y(v0)), P(u1, v0, y(v0)), P(u1, v1, y(v1)), P(u0, v1, y(v1)), f); }; D(-.8, 3, gr); D(3, t + 1, gr); for (let i = 0; i < 5; i++) D(8, 9.7, F('#2f3a44'), 1.2 + i * 2.1, 2.5 + i * 2.1, .24);
+      const k = P(l * .4, 3, 0); wand.quader(k[0], k[2], w, .35, .35, 325, 326.8, F('#55524f'));
+      const g = P(-1.6, 6.5, 0), yb = roh(g[0], g[2]); for (const v of [3.5, 6.5, 9.5]) { const p = P(-1.7, v, 0); wand.quader(p[0], p[2], w, 1.7, .08, yb + 2.4, yb + 2.6, F('#c9362c')); const q = P(-3.2, v, 0); wand.quader(q[0], q[2], w, .08, .08, yb - .8, yb + 2.4, F('#c9362c')); } { const p = P(-3.2, 6.5, 0); wand.quader(p[0], p[2], w, .08, 3.2, yb + 2.4, yb + 2.6, F('#c9362c')); }
+      for (const u of [2.2, 6.8]) { const q = P(u + 2, t + .02, 0); wand.quader(q[0], q[2], w, 1.6, .05, 319.7, 321.75, F('#4d5c64')); for (const [h, s] of [[0, 0], [-.06, 1]]) { const m = [P(u, t + .1, 321.95 + h), P(u + 4, t + .1, 321.95 + h), P(u + 4, t + 2.8, 321.35 + h), P(u, t + 2.8, 321.35 + h)]; dach.viereck(...(s ? m : m.reverse()), F('#e3c98a')); } } }
+    // ----- Schlosspark: runder Teich mit Springbrunnen, Hecken, Beete, Sonnensegel -----
+    { const x = -105, z = -196.8, y = Math.max(...[0, 1, 2, 3].map(i => roh(x + 4 * Math.cos(i * TAU / 4), z + 4 * Math.sin(i * TAU / 4)))); rund(x, z, 4.4, y - 1, y + .28, F('#8d8578')); rund(x, z, 3.9, y, y + .3, F('#5c7f88')); rund(x, z, .75, y, y + .75, F('#d8d6cf'), .45); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; wand.quader(x + Math.cos(a) * .3, z + Math.sin(a) * .3, a, .05, .05, y + .7, y + 1.7, F('#eaf2f4')); } wand.quader(x, z, 0, .07, .07, y + .7, y + 2.4, F('#f2f8f9')); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + .2, q = 4.9 + (i % 3) * .3, X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q; if (i % 8 !== 0) blob(X, roh(X, Z) + .3, Z, .5 + (i % 3) * .12, .8, F(['#5b7a38', '#6d8a3e', '#7f8f45'][i % 3])); } }
+    hecke([[-69, -221], [-90, -219.5], [-115.6, -214], [-155, -205]], .6, 1.2); hecke([[-122.5, -346], [-134, -329], [-146, -311], [-151.5, -296], [-150, -284]], .9, 2);
+    { const A = [-126.5, -231], B = [-161, -231], C = [-121.5, -222.5], D2 = [-156, -219.5]; for (let i = 0; i < 9; i++) { const t = i / 8, a = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t], b = [C[0] + (D2[0] - C[0]) * t, C[1] + (D2[1] - C[1]) * t]; for (let k = 0; k < 9; k++) { const x = a[0] + (b[0] - a[0]) * (k + .5) / 9, z = a[1] + (b[1] - a[1]) * (k + .5) / 9; if (Welt.weg(x, z)?.rand < 1) continue; blob(x, roh(x, z) + .5, z, .62, .9, F(['#6f8240', '#5d7538', '#7e8a4a'][(i + k) % 3])); } } }
+    { const x = -143.4, z = -199.5, y = roh(x, z), E = [[-2, -2, 2.1], [2, -2, 2.6], [2, 2, 2.1], [-2, 2, 2.6]].map(([a, b, h]) => [x + a, y + h, z + b]), M = [x, y + 3.1, z]; for (let i = 0; i < 4; i++) { const a = E[i], b = E[(i + 1) % 4]; dach.dreieck(a, b, M, F('#f1efe9')); dach.dreieck(b, a, M, F('#f1efe9')); wand.quader(a[0], a[2], 0, .05, .05, y - .2, a[1], c.stahl); } }
+  },
+
   // Fassade rundum aus den Wandflächen des Hauses: sock = Sockel [Höhe, Farbe], putz = Streifen [von, bis, Farbe], fw = Fachwerkfarbe, fen = Meter je Fenster, giebel = Farbe der Giebeldreiecke
   fassade(h, { wand, kleb, F }) {
     const s = h.fs, P = i => [h.b[0] + h.v[3 * i] / 20, h.b[1] + h.v[3 * i + 1] / 20, h.b[2] + h.v[3 * i + 2] / 20], da = new Set();
@@ -380,7 +424,7 @@ const Genau = {
         if (s.fen && gh > 1.8) { const m = s.fw ? n : Math.max(1, Math.round(r.l / s.fen)); for (let i = 0; i < m; i++) { if (s.fw && i % s.fen !== 1) continue; const c = r.p((i + .5) / m, .13); kleb(c[0], c[1], r.w, s.fw ? .85 : 1.1, ya + gh * .33, ya + gh * .33 + Math.min(1.3, gh * .5), 'fenster', (i * 7 + e * 5) % 3 === 0); } } } }
   },
   // Geparkte Autos ohne Kennzeichen: x, z, Richtung, Farbe (mit Sperrfläche)
-  autos: [[248, -72.4, .1, '#1f2a44'], [7.5, -231.2, .8, '#b3262c'], [10.3, -228.6, .8, '#e9eaea'], [13, -226, .8, '#a02030'], [-13, -227.8, .35, '#8b8f94'], [82.8, -128.6, .1, '#b9bcc0'], [-1, -199.6, 1.5, '#28405f'], [2.2, -199.4, 1.5, '#eceded'], [305.4, 37.3, .1, '#eceded'], [312, 36.9, .1, '#2b2f33'], [316.4, 38.3, -.25, '#7d8288']],
+  autos: [[248, -72.4, .1, '#1f2a44'], [7.5, -231.2, -.82, '#b3262c'], [10.3, -228.6, -.82, '#e9eaea'], [13, -226, -.82, '#a02030'], [-13, -227.8, .35, '#8b8f94'], [82.8, -128.6, .1, '#b9bcc0'], [-1, -199.6, 1.5, '#28405f'], [2.2, -199.4, 1.5, '#eceded'], [305.4, 37.3, .1, '#eceded'], [312, 36.9, .1, '#2b2f33'], [316.4, 38.3, -.25, '#7d8288'], [-110.6, -289.6, 2.4, '#eceded'], [-62, -430.6, -.6, '#eceded']],
   // Uferstraße: Höhe der neuen Fahrbahn
   ufer: [],
   uferHoehe(x, z, y) { if (x < 21 || x > 86 || z > -18 || z < -91) return y; let b = null, d = 3.3; for (const p of this.ufer) { const e = Math.hypot(p[0] - x, p[1] - z); if (e < d) { d = e; b = p; } } if (!b) return y; const t = Math.min(1, (86 - x) / 5, (x - 21) / 5); return y + Math.max(0, b[2] - y) * t; },
