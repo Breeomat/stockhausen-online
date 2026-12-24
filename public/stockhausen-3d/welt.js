@@ -185,7 +185,7 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
     }
     if (haus && spitze && !h.kahl && !h.ohneKamin) { const t = .25 + R() * .5, x = spitze[0] + (spitze[3] - spitze[0]) * t, z = spitze[2] + (spitze[4] - spitze[2]) * t; wand.quader(x, z, Math.atan2(spitze[4] - spitze[2], spitze[3] - spitze[0]), .32, .32, spitze[1] - 1, spitze[1] + .85, F('#8d5a48')); }
   };
-  const besonders = new Set([100713233, 100713432, 171786935, 189115278]);
+  const besonders = new Set([100713233, 100713432, 171786935, 189115278, 1084453973]);
   for (const h of D.haeuser) {
     let lo = 1e9, hi = -1e9, mit = 0; for (let i = 0; i < h.p.length; i += 2) { const y = roh(h.p[i], h.p[i + 1]); lo = Math.min(lo, y); hi = Math.max(hi, y); mit += y / (h.p.length / 2); }
     h.y = Math.min(hi, mit + .5); h.lo = lo - .5; if (besonders.has(h.i)) continue; if (h.leer) continue; if (h.v) { amtlich(h); continue; }
