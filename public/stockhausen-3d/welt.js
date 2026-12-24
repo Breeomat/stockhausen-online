@@ -146,7 +146,7 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
     const f = s.s ? (ort ? dorfA : asph) : s.k === 'track' ? schot : pfadF, h = haupt ? .1 : s.s ? .08 : .07; band(G, s.p, s.b, h, f); if (s.b > 2.5) for (const i of [0, s.p.length - 2]) kappe(G, s.p[i], s.p[i + 1], s.b / 2, h - .004, f);
     if (/secondary/.test(s.k) && !ort) for (const o of [-1, 1]) { const q = []; for (let i = 0; i < s.p.length; i += 2) { const k = Math.max(0, i - 2), n = Math.min(s.p.length - 2, i + 2), tx = s.p[n] - s.p[k], tz = s.p[n + 1] - s.p[k + 1], l = Math.hypot(tx, tz) || 1; q.push(s.p[i] - tz / l * o * (s.b / 2 - .3), s.p[i + 1] + tx / l * o * (s.b / 2 - .3)); } band(G, q, .14, .125, F('#e8e6e0')); } }
   { const m = stoff({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }, 2, .72); const n = new THREE.Mesh(G.geo(), m); n.receiveShadow = true; szene.add(n); }
-  const blau = F('#4f7280'); for (const s of D.wasser) band(W, s.p, s.b + (s.b >= 2 ? 1.6 : .4), s.b >= 2 ? .55 : .12, blau, a => roh(a[0], a[1]));
+  const blau = F('#3b494d'); for (const s of D.wasser) band(W, s.p, s.b + (s.b >= 2 ? 1.6 : .4), s.b >= 2 ? .55 : .12, blau, a => roh(a[0], a[1]));
   for (const t of teiche) { const pt = []; for (let i = 0; i < t.p.length - 2; i += 2) pt.push(new THREE.Vector2(t.p[i], t.p[i + 1])); for (const d of THREE.ShapeUtils.triangulateShape(pt, [])) W.dreieck(...d.map(i => [pt[i].x, t.y, pt[i].y]), blau); }
   { const m = new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, shininess: 90, specular: 0x99aabb, transparent: true, opacity: .9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); szene.add(new THREE.Mesh(W.geo(), m)); }
 
@@ -185,7 +185,7 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
     }
     if (haus && spitze && !h.kahl && !h.ohneKamin) { const t = .25 + R() * .5, x = spitze[0] + (spitze[3] - spitze[0]) * t, z = spitze[2] + (spitze[4] - spitze[2]) * t; wand.quader(x, z, Math.atan2(spitze[4] - spitze[2], spitze[3] - spitze[0]), .32, .32, spitze[1] - 1, spitze[1] + .85, F('#8d5a48')); }
   };
-  const besonders = new Set([100713233, 100713432, 171786935, 189115278, 1084453973]);
+  const besonders = new Set([100713233, 100713432, 171786935, 189115278, 1084453973, 144940053, 100713423]);
   for (const h of D.haeuser) {
     let lo = 1e9, hi = -1e9, mit = 0; for (let i = 0; i < h.p.length; i += 2) { const y = roh(h.p[i], h.p[i + 1]); lo = Math.min(lo, y); hi = Math.max(hi, y); mit += y / (h.p.length / 2); }
     h.y = Math.min(hi, mit + .5); h.lo = lo - .5; if (besonders.has(h.i)) continue; if (h.leer) continue; if (h.v) { amtlich(h); continue; }

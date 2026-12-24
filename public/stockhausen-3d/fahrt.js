@@ -62,8 +62,10 @@
     const n = ring.reduce((m, q, i) => Math.hypot(q.x - tor.x, q.z - tor.z) < Math.hypot(ring[m].x - tor.x, ring[m].z - tor.z) ? i : m, 0), rund = [...ring.slice(n), ...ring.slice(0, n), ring[n]]; SPORT.runde = [tor, ...rund, tor, SPORT.k]; SPORT.sx = ring[n].x; SPORT.sz = ring[n].z; }
   // Alte Sparkasse: Wegpunkt am südlichen Ende der Altefeldstraße, Meldung vor dem Haus
   const KASSE = { id: 'kasse', name: 'Spar- und Darlehnskasse', zusatz: 'Altefeldstraße 4', k: nahe(291, 80.3), sx: 296.3, sz: 28.5 };
-  function rundfahrt() { // kurze Runde: Schloss, Lädchen, im Süden zur Sparkasse, Sportplatz, Altfellhalle, Kirche, Schloss
-    const ort = id => ORTE.find(o => o.id === id); let a = ort('schloss').k; const weg = [a]; for (const o of [ort('laedchen'), KASSE, SPORT, ort('altfellhalle'), ort('kirche')]) { weg.push(...route(a, o.k).slice(1), ...(o.runde || [])); a = o.k; } weg.push(...route(a, weg[0]).slice(1)); autos = { weg, i: 1 }; f.x = weg[0].x; f.z = weg[0].z; f.w = Math.atan2(weg[1].x - f.x, weg[1].z - f.z); f.v = 0; wechsel('auto'); sag('Rundfahrt', 'Lehn dich zurück. Lenken übernimmt das Steuer.'); }
+  // Halle mit rotem Dach am Kehrweg: nur bis zur Kreuzung davor, dann weiter zur Kirche
+  const HALLE = { id: 'halle', name: 'Halle am Kehrweg', zusatz: 'mit Steinen im Hof', k: nahe(350.4, -238.3), sx: 351, sz: -232 };
+  function rundfahrt() { // kurze Runde: Schloss, Lädchen, im Süden zur Sparkasse, Sportplatz, Halle am Kehrweg, Kirche, Schloss
+    const ort = id => ORTE.find(o => o.id === id); let a = ort('schloss').k; const weg = [a]; for (const o of [ort('laedchen'), KASSE, SPORT, HALLE, ort('kirche')]) { weg.push(...route(a, o.k).slice(1), ...(o.runde || [])); a = o.k; } weg.push(...route(a, weg[0]).slice(1)); autos = { weg, i: 1 }; f.x = weg[0].x; f.z = weg[0].z; f.w = Math.atan2(weg[1].x - f.x, weg[1].z - f.z); f.v = 0; wechsel('auto'); sag('Rundfahrt', 'Lehn dich zurück. Lenken übernimmt das Steuer.'); }
 
   // ---------- Bedienung ----------
   $('los').onclick = () => losAb(20, -230); $('rund').onclick = rundfahrt; $('fliegen').onclick = () => { flug.x = f.x; flug.z = f.z; flug.d = 420; flug.w = f.w + Math.PI; flug.ruhe = false; wechsel('flug'); };
@@ -107,7 +109,7 @@
     { const s = Welt.stoss(f.x, f.z, .6); if (s) { f.x = s[0]; f.z = s[1]; const g = Math.sin(f.w) * s[2] + Math.cos(f.w) * s[3]; if (g < 0) f.v *= Math.max(0, 1 + g * 6 * dt - (-g > .7 ? .25 : 0)); } }
     const y = Welt.fahrHoehe(f.x, f.z); f.y += (y - f.y) * Math.min(1, dt * 16); if (Math.abs(y - f.y) > 2) f.y = y; f.nick += (Math.atan(steig) - f.nick) * Math.min(1, dt * 8); f.neig += (klemm(dreh * f.v * .055, -.42, .42) - f.neig) * Math.min(1, dt * 6);
     rad.position.set(f.x, f.y, f.z); rad.rotation.set(0, f.w, 0); leib.rotation.set(-f.nick, 0, -f.neig, 'XYZ'); raeder.forEach(r => r.rotation.x += f.v * dt / .35); raeder[1].rotation.y = 0; if (gas) { f.tritt += Math.max(2.2, Math.min(9, f.v * 1.05)) * dt; treten(f.tritt); }
-    if (modus === 'auto') { for (const o of [...ORTE, SPORT, KASSE]) if (autos.zuletzt !== o && Math.hypot(o.sx - f.x, o.sz - f.z) < 6) { autos.zuletzt = o; (autos.gesehen ||= new Set()).add(o.id); sag(o.name, o.zusatz); } }
+    if (modus === 'auto') { for (const o of [...ORTE, SPORT, KASSE, HALLE]) if (autos.zuletzt !== o && Math.hypot(o.sx - f.x, o.sz - f.z) < 6) { autos.zuletzt = o; (autos.gesehen ||= new Set()).add(o.id); sag(o.name, o.zusatz); } }
     else for (const o of ORTE) if (!gesammelt.has(o.id) && Math.hypot(o.sx - f.x, o.sz - f.z) < 5) { gesammelt.add(o.id); merke.setz('stempel', [...gesammelt]); listeNeu(); klingeln(); sag('Stempel: ' + o.name, gesammelt.size === ORTE.length ? 'Alle ' + ORTE.length + ' Orte besucht. Glückwunsch!' : o.zusatz); }
     $('kmh').textContent = Math.round(Math.abs(f.v) * 3.6); const nm = auf && wg.s.n || (nass ? 'Im Wasser' : auf ? ({ track: 'Feldweg', path: 'Pfad', footway: 'Fußweg', service: 'Zufahrt' }[wg.s.k] || 'Landstraße') : Welt.imDorf(f.x, f.z) ? 'Im Dorf' : 'Über die Wiese'); if ($('ort').textContent !== nm) $('ort').textContent = nm;
   }
