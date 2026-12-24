@@ -4,6 +4,12 @@ export interface Veroeffentlichung { datum: string; betreff: string; href: strin
 
 export const veroeffentlichungen: Veroeffentlichung[] = [
   {
+    datum: '2026-12-24',
+    betreff: 'Weihnachtsgruß und Dank des Ortsvorstehers',
+    href: 'ortsbeirat/veroeffentlichungen/2026-12-24-weihnachtsgruss/',
+    kurz: 'Organisatorisches zu Haushalt 2027, Jahrholz und Wasserzählern – und ein großes Dankeschön an alle, die sich 2026 für Stockhausen eingesetzt haben.',
+  },
+  {
     datum: '2026-11-03',
     betreff: '„Saellemoa … – So war’s einmal …“ – Buchvorstellung am 28. November 2026',
     href: 'ortsbeirat/veroeffentlichungen/2026-11-03-buchvorstellung/',
