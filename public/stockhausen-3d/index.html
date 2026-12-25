@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Stockhausen in 3D</title>
-<meta name="description" content="Stockhausen im Vogelsberg als 3D-Spiel im Browser: das Dorf überfliegen, mit dem Fahrrad durch die Straßen fahren und Stempel an zwölf Orten sammeln.">
+<meta name="description" content="Stockhausen im Vogelsberg als 3D-Spiel im Browser: das Dorf überfliegen, mit Fahrrad oder Gokart durch die Straßen fahren und Stempel an dreizehn Orten sammeln.">
 <link rel="canonical" href="https://stockhausen-online.de/stockhausen-3d/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -27,6 +27,7 @@ button:focus-visible{outline:3px solid #1463c9;outline-offset:2px}
 .knoepfe{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .gross{background:var(--gelb);font-weight:700;font-size:21px;min-height:54px;padding:0 26px;border-radius:9px;box-shadow:0 3px 14px #0005}
 .hell{background:var(--weiss)}
+.wahl{display:flex;justify-content:center;margin:0 0 10px}#fliegwahl button+button{border-left:1px solid #d9d4c5}
 #tacho{position:fixed;left:16px;bottom:16px;background:#fffdf7ee;border-radius:9px;padding:9px 16px 10px;min-width:150px;box-shadow:0 2px 10px #0004}
 #tacho b{font-size:40px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
 #ort{display:block;font-size:18px;font-weight:600}
@@ -57,9 +58,9 @@ button:focus-visible{outline:3px solid #1463c9;outline-offset:2px}
   <span class="gruppe" id="zeiten"><button id="z-tag" aria-pressed="true">Tag</button><button id="z-abend" aria-pressed="false">Abend</button><button id="z-nacht" aria-pressed="false">Nacht</button></span>
   <span class="gruppe"><button id="schnee" aria-pressed="false">Schnee</button></span>
   <span class="gruppe"><button id="orte" aria-expanded="false">Orte <span id="zahl">0/13</span></button></span>
-  <span class="gruppe" id="fliegwahl" hidden><button id="fliegen">Fliegen</button></span>
+  <span class="gruppe" id="fliegwahl" hidden><button id="tausch">Ins Gokart</button><button id="fliegen">Fliegen</button></span>
 </nav>
-<section id="start"><p id="hinweis">Tippe ins Dorf, um dort loszufahren.</p><div class="knoepfe"><button class="gross" id="los">Losfahren</button><button class="gross hell" id="rund">Rundfahrt ansehen</button></div></section>
+<section id="start"><p id="hinweis">Tippe ins Dorf, um dort loszufahren.</p><div class="wahl"><span class="gruppe" role="group" aria-label="Fahrzeug"><button id="w-rad" aria-pressed="true">Fahrrad</button><button id="w-kart" aria-pressed="false">Gokart</button></span></div><div class="knoepfe"><button class="gross" id="los">Losfahren</button><button class="gross hell" id="rund">Rundfahrt ansehen</button></div></section>
 <div id="tacho" hidden><span><b id="kmh">0</b> km/h</span><span id="ort"></span></div>
 <canvas id="minik" width="336" height="336" hidden aria-label="Übersichtskarte"></canvas>
 <div id="knueppel" hidden><i></i></div>
