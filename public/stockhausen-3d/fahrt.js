@@ -87,11 +87,11 @@
   let zeit = merke.lies('zeit', 'tag'), schnee = merke.lies('schnee', false); if (!Welt.stimmung[zeit]) zeit = 'tag';
   const stimmen = () => { Welt.setzeStimmung(zeit, schnee); for (const k of ['tag', 'abend', 'nacht']) $('z-' + k).setAttribute('aria-pressed', k === zeit); $('schnee').setAttribute('aria-pressed', !!schnee); lampe.intensity = zeit === 'nacht' ? (schnee ? 35 : 90) : zeit === 'abend' ? 8 : 0; merke.setz('zeit', zeit); merke.setz('schnee', schnee); };
   for (const k of ['tag', 'abend', 'nacht']) $('z-' + k).onclick = () => { zeit = k; stimmen(); }; $('schnee').onclick = () => { schnee = !schnee; stimmen(); }; stimmen();
-  // Schöne Ansicht: Oberflächen, Licht und echte Bäume, vorerst im Schlosshof
+  // Schöne Ansicht: Oberflächen, Licht und echte Bäume (schoen.js)
   const schoen = (an, still) => {
     Schoen.setze(an, ren, szene, kam, handy); $('schoen').setAttribute('aria-pressed', an); merke.setz('schoen', an); if (still) return;
-    sag(an ? 'Schöne Ansicht' : 'Einfache Ansicht', an ? 'Vorerst nur im Schlosshof' : 'Läuft überall flüssig');
-    if (an && modus === 'flug') { ueber = { t: 0, p: kam.position.clone(), z: kz.clone() }; flug.x = 16; flug.z = -184; flug.d = handy ? 95 : 75; flug.w = Math.PI + .25; flug.n = .42; flug.ruhe = false; }
+    sag(an ? 'Schöne Ansicht' : 'Einfache Ansicht', an ? 'Im ganzen Dorf' : 'Läuft überall flüssig');
+    if (an && modus === 'flug') { ueber = { t: 0, p: kam.position.clone(), z: kz.clone() }; flug.d = Math.min(flug.d, 130); flug.n = Math.min(flug.n, .45); flug.ruhe = false; }
   };
   if (ren.capabilities.isWebGL2) { $('schoen').onclick = () => schoen(!Schoen.an); if (merke.lies('schoen', false)) schoen(true, true); } else $('schoen').hidden = true;
   const listeNeu = () => { $('zahl').textContent = gesammelt.size + '/' + ORTE.length; $('listeninhalt').replaceChildren(...ORTE.map(o => { const b = document.createElement('button'), s = document.createElement('span'), k = document.createElement('small'); s.textContent = o.name; k.textContent = o.zusatz; s.append(k); b.append(s); if (gesammelt.has(o.id)) { const i = document.createElement('i'); i.textContent = 'Stempel'; b.append(i); } b.onclick = () => losAb(o.sx, o.sz, o); return b; })); ORTE.forEach(o => { const da = gesammelt.has(o.id); o.b.classList.toggle('da', da); o.ring.material = da ? smd : sm; }); }; listeNeu();
@@ -150,9 +150,9 @@
   const schatten = () => { const s = Welt.sonne.shadow, g = sparen >= 3 ? 1024 : handy ? (Schoen.aktiv ? 1536 : 1024) : 2048; if (s.mapSize.x !== g) { s.mapSize.set(g, g); s.map?.dispose(); s.map = null; ren.shadowMap.needsUpdate = true; } };
   function bildlauf(jetzt) {
     const roh = (jetzt - alt) / 1000, dt = Math.min(.05, roh); alt = jetzt;
-    if (modus !== 'flug') { const n = gokart ? klemm(Math.ceil(Math.abs(f.v) * dt / .25), 2, 5) : 2; for (let i = 0; i < n; i++) fahre(dt / n); } kamera(dt, jetzt); const p = kam.position, licht = bilder % (modus === 'flug' ? 3 : 2) === 0; ren.shadowMap.needsUpdate = licht;
-    if (Schoen.wach(p, ren)) { [stufe, dichte, sparen] = [{ dichte, sparen }, stufe.dichte, stufe.sparen]; summe = 0; bilder = 1; ren.setPixelRatio(dichte); groesse(); schatten(); } // jede Ansicht merkt sich ihre eigene Bildschärfe
-    if (modus === 'flug') { marken(); if (licht) Welt.lichtBei(flug.x, kz.y, flug.z, klemm(flug.d * .75, 90, 620)); Welt.sicht(p.x, p.z, handy ? 0 : flug.d < 260 ? 330 : 0); } else { if (licht) Welt.lichtBei(f.x + Math.sin(f.w) * 35, f.y, f.z + Math.cos(f.w) * 35, Schoen.nah(f.x, f.z) ? 48 : handy ? 60 : 85); Welt.sicht(p.x, p.z, handy ? 210 : 330); if ((bilder & 1) === 0) karteZeichnen(); }
+    if (modus !== 'flug') { const n = gokart ? klemm(Math.ceil(Math.abs(f.v) * dt / .25), 2, 5) : 2; for (let i = 0; i < n; i++) fahre(dt / n); } kamera(dt, jetzt); const p = kam.position, licht = bilder % (modus === 'flug' || Schoen.aktiv ? 3 : 2) === 0; ren.shadowMap.needsUpdate = licht;
+    if (Schoen.wach(p, ren, szene, modus === 'flug' ? flug.x : f.x + Math.sin(f.w) * 22, modus === 'flug' ? flug.z : f.z + Math.cos(f.w) * 22)) { [stufe, dichte, sparen] = [{ dichte, sparen }, stufe.dichte, stufe.sparen]; summe = 0; bilder = 1; ren.setPixelRatio(dichte); groesse(); schatten(); } // jede Ansicht merkt sich ihre eigene Bildschärfe
+    if (modus === 'flug') { marken(); if (licht) Welt.lichtBei(flug.x, kz.y, flug.z, klemm(flug.d * .75, 90, 620)); Welt.sicht(p.x, p.z, handy ? 0 : flug.d < 260 ? 330 : 0); } else { if (licht) Welt.lichtBei(f.x + Math.sin(f.w) * 35, f.y, f.z + Math.cos(f.w) * 35, handy ? 60 : Schoen.aktiv ? 68 : 85); Welt.sicht(p.x, p.z, handy ? 210 : 330); if ((bilder & 1) === 0) karteZeichnen(); }
     Welt.gras(f.x, f.z, modus !== 'flug'); Welt.himmel.position.copy(p); Welt.himmel.material.uniforms.zeit.value = Schoen.uniform.uZeit.value = jetzt / 1000; for (const o of ORTE) o.ring.rotation.y = jetzt / 900;
     { const d = new Date(), m = d.getMinutes() + d.getSeconds() / 60, h = d.getHours() % 12 + m / 60; Welt.uhren.forEach(u => { u.children[0].rotation.z = -h / 12 * TAU; u.children[1].rotation.z = -m / 60 * TAU; }); }
     if (Welt.flocken.visible) { const a = Welt.flocken.geometry.attributes.position, q = a.array; for (let i = 0; i < q.length; i += 3) { q[i + 1] -= dt * (1.6 + (i % 7) * .12); q[i] += Math.sin(jetzt / 900 + i) * dt * .5; if (q[i + 1] < -30) q[i + 1] += 60; } a.needsUpdate = true; Welt.flocken.position.copy(p); }

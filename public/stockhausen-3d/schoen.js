@@ -1,17 +1,22 @@
-// Schöne Ansicht (vorerst nur im Schlosshof): Oberflächen mit Tiefe, weiche Umgebungsschatten, Bäume mit Ästen und Blättern.
-// Wird erst beim ersten Einschalten gebaut. an = Knopf gedrückt, aktiv = Kamera nah genug am Hof.
-// Ausgeschaltet oder weit weg laufen die alten, schnellen Farben ohne Mehraufwand.
+// Schöne Ansicht für das ganze Dorf: Oberflächen mit Tiefe, weiche Umgebungsschatten, Bäume und Büsche mit Ästen und Blättern.
+// Wird erst beim ersten Einschalten gebaut. an = Knopf gedrückt, aktiv = Kamera tief genug über dem Boden.
+// Ausgeschaltet oder hoch oben laufen die alten, schnellen Farben. Die feine Darstellung wandert mit der Kamera mit (folge).
 'use strict';
 const Schoen = {
-  an: false, aktiv: false, hof: [-14, -224, 50, -144], raum: [-25, -235, 102], mitte: [18, -185],
+  an: false, aktiv: false, hof: [-14, -224, 50, -144], WEITE: 140,
   imHof(x, z) { const h = this.hof; return x > h[0] && x < h[2] && z > h[1] && z < h[3]; },
-  haus(h) { const n = h.p.length / 2; let x = 0, z = 0; for (let i = 0; i < n; i++) { x += h.p[2 * i] / n; z += h.p[2 * i + 1] / n; } return x > -20 && x < 50 && z > -222 && z < -156; },
-  pflanze(x, z, f) { return this.imHof(x, z) && (f.g > f.r || f.b > f.g); },
-  uniform: { uMuster: { value: null }, uHoch: { value: null }, uHof: { value: null }, uRaum: { value: null }, uZeit: { value: 0 } },
+  // Oberfläche einer Hauswand: 2 Putz, 4 Sandstein, 8 Bretter, 9 Klinker (frei gewählt nur bei Scheunen ohne Foto)
+  wandart(h, f) { if (h.stein) return 4; const o = {}; f.getHSL(o, THREE.SRGBColorSpace); if (o.s > .15 && o.h > .03 && o.h < .1 && o.l < (h.wf ? .36 : .46)) return 8; return !h.wf && o.s > .2 && o.h < .06 && o.l < .6 ? 9 : 2; },
+  // Dach: 1 Ziegel, 10 Blech
+  dachart(f, halle) { return halle || Math.min(f.r, f.g, f.b) > .3 ? 10 : 1; },
+  // Von Hand gebaute große Flächen (Genau) bekommen ihre Oberfläche nach Lage und Farbe
+  auto(flaeche, ny, f) { if (flaeche < 9) return 0; ny = Math.abs(ny); return ny > .97 ? 7 : ny > .3 ? (f.r > f.b * 1.25 ? 1 : 10) : ny < .1 ? 2 : 0; },
+  pflanze(x, z, r, f) { return r >= .3 && (f.g > f.r && f.g > f.b * 1.5 || f.r > f.g * 1.12 && f.b > f.g); },
+  uniform: { uMuster: { value: null }, uHoch: { value: null }, uHof: { value: null }, uRaum: { value: null }, uMitte: { value: null }, uZeit: { value: 0 } },
 
   // ---------- Muster: fünf Schichten, Rot/Grün = Neigung, Blau = Helligkeit, Alpha = Fuge ----------
   muster() {
-    const n = 512, R = zufall(99), lagen = 5, out = new Uint8Array(n * n * 4 * lagen);
+    const n = 512, R = zufall(99), lagen = 7, out = new Uint8Array(n * n * 4 * lagen);
     const gitter = m => { const a = new Float32Array(m * m).map(R); return (x, y) => { const u = x / n * m, v = y / n * m, i = u | 0, j = v | 0, f = u - i, g = v - j, s = f * f * (3 - 2 * f), t = g * g * (3 - 2 * g), i1 = (i + 1) % m, j1 = (j + 1) % m; return (a[j * m + i] * (1 - s) + a[j * m + i1] * s) * (1 - t) + (a[j1 * m + i] * (1 - s) + a[j1 * m + i1] * s) * t; }; };
     const g4 = gitter(4), g16 = gitter(16), g64 = gitter(64), g200 = gitter(200), h = new Float32Array(n * n), b = new Float32Array(n * n), a = new Float32Array(n * n), wert = (m, q) => { const t = new Float32Array(m * q).map(R); return (i, j) => t[(j % q) * m + i % m]; };
     const ablegen = (k, st) => { const o = k * n * n * 4; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x, dx = (h[y * n + (x + 1) % n] - h[y * n + (x + n - 1) % n]) * st, dy = (h[((y + 1) % n) * n + x] - h[((y + n - 1) % n) * n + x]) * st, q = o + i * 4; out[q] = klemm(-dx * .5 + .5, 0, 1) * 255; out[q + 1] = klemm(-dy * .5 + .5, 0, 1) * 255; out[q + 2] = klemm(b[i] * .5, 0, 1) * 255; out[q + 3] = klemm(a[i], 0, 1) * 255; } };
@@ -26,6 +31,10 @@ const Schoen = {
     { h.fill(.2); b.fill(.62); for (let k = 0; k < 15000; k++) { let x = R() * n, y = R() * n; const w = R() * TAU, l = 8 + R() * 16, t = .62 + R() * .75, dx = Math.cos(w), dy = Math.sin(w); for (let q = 0; q < l; q++) { const i = ((y | 0) + n) % n * n + ((x | 0) + n) % n; h[i] = .3 + .7 * q / l; b[i] = t * (.75 + .4 * q / l); x += dx; y += dy; } } jedes((x, y, i) => { b[i] *= .8 + .4 * g16(x, y); a[i] = 0; }); ablegen(3, .8); }
     // 4 Sandsteinmauer: 6 Lagen, 3 Quader
     { const t = wert(3, 6), rh = n / 6, bw = n / 3; jedes((x, y, i) => { const j = Math.min(5, y / rh | 0), x1 = (x + (j & 1 ? bw / 2 : 0) + (g16(3, j * 80) - .5) * 40 + n) % n, k = Math.min(2, x1 / bw | 0), fx = x1 - k * bw, fy = y - j * rh, d = Math.min(fx, bw - fx, fy, rh - fy) + (g64(x, y) - .5) * 2.4, m = klemm((d - 1.5) / 4, 0, 1); h[i] = m * .8 + g64(x, y) * .35 + g200(x, y) * .2; b[i] = m < .3 ? 1.12 : (.78 + t(k, j) * .4) * (.8 + .4 * (g16(x, y) * .5 + g64(x, y) * .5)); a[i] = 1 - m; }); ablegen(4, 1.8); }
+    // 5 Asphalt und Kies: feines Korn
+    jedes((x, y, i) => { const k = g200(x, y), q = g64(y, x); h[i] = k * .7 + q * .3; b[i] = (.76 + .48 * k) * (.88 + .24 * g16(x, y)); a[i] = 0; }); ablegen(5, 1.6);
+    // 6 Bretter: 8 senkrechte Latten mit Maserung
+    { const t = wert(8, 1), s = 64; jedes((x, y, i) => { const j = x / s | 0, fx = x % s, d = Math.min(fx, s - fx), m = klemm((d - 1) / 3, 0, 1), ms = g64((x * 3 + g16(x, y) * 40) % n, (y * .12 + j * 61) % n); h[i] = m + ms * .2; b[i] = (.5 + .5 * m) * (.84 + t(j, 0) * .32) * (.78 + .44 * ms); a[i] = 0; }); ablegen(6, 1.6); }
     const tx = new THREE.DataArrayTexture(out, n, n, lagen); tx.format = THREE.RGBAFormat; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.magFilter = THREE.LinearFilter; tx.minFilter = THREE.LinearMipmapLinearFilter; tx.generateMipmaps = true; tx.anisotropy = 8; tx.needsUpdate = true; return tx;
   },
 
@@ -37,21 +46,24 @@ const Schoen = {
         ${laub ? 'transformed += sin(uZeit*vec3(1.3,1.7,1.1) + ow.xyz*.9)*.025;' : ''}
         vOben = abs(`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        uniform highp sampler2DArray uMuster; uniform sampler2D uHoch; uniform vec4 uHof; uniform vec3 uRaum; varying float vArt; varying vec3 vNw; vec3 dNw = vec3(0.); float hofM = 0., raumM = 0.;
+        uniform highp sampler2DArray uMuster; uniform sampler2D uHoch; uniform vec4 uHof, uRaum; varying float vArt; varying vec3 vNw; vec3 dNw = vec3(0.); float hofM = 0., raumM = 0.;
         float hofAO(vec3 P, vec3 N){ vec3 p = P + N*mix(.8, .22, abs(N.y)); float s = 0., g = 0.; vec2 n2 = N.xz;
           for (int i = 0; i < ${handy ? 5 : 6}; i++) { float w = float(i)*${(TAU / (handy ? 5 : 6)).toFixed(5)} + .3; vec2 d = vec2(cos(w), sin(w)); float k = max(0., .35 + dot(d, n2)); g += k;
-            float o = 0.; for (int j = 0; j < 2; j++) { float r = j==0 ? .5 : 2.6; float e = texture2D(uHoch, (p.xz + d*r - uRaum.xy)/uRaum.z).r + 300. - p.y; float q = e/(r*3. + 1.); o = max(o, clamp(e/(r + .25), 0., 1.)/(1. + q*q)); } s += o*k; }
+            float o = 0.; for (int j = 0; j < 2; j++) { float r = j==0 ? .5 : 2.6; float e = texture2D(uHoch, (p.xz + d*r - uRaum.xy)/uRaum.z).r + uRaum.w - p.y; float q = e/(r*3. + 1.); o = max(o, clamp(e/(r + .25), 0., 1.)/(1. + q*q)); } s += o*k; }
           return 1. - .8*s/max(g, .01); }`)
       .replace('diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86', `
-        { vec2 rand = smoothstep(vec2(0.), vec2(3.), min(vOrt.xz - uHof.xy, uHof.zw - vOrt.xz)); hofM = rand.x*rand.y; vec2 rr = smoothstep(vec2(0.), vec2(5.), min(vOrt.xz - uRaum.xy, uRaum.xy + uRaum.z - vOrt.xz)); raumM = rr.x*rr.y;
+        { vec2 rand = smoothstep(vec2(0.), vec2(3.), min(vOrt.xz - uHof.xy, uHof.zw - vOrt.xz)); hofM = rand.x*rand.y; vec2 rr = smoothstep(vec2(0.), vec2(22.), min(vOrt.xz - uRaum.xy, uRaum.xy + uRaum.z - vOrt.xz)); raumM = rr.x*rr.y;
           vec3 N = normalize(vNw); bool flach = ${boden === 3 ? 'true' : 'abs(N.y) > .97'}; vec3 T = flach ? vec3(1.,0.,0.) : normalize(vec3(N.z,0.,-N.x)), B = flach ? vec3(0.,0.,1.) : normalize(vec3(0.,1.,0.) - N*N.y);
-          vec2 uv0 = vec2(dot(vOrt, T), dot(vOrt, B)), dx = dFdx(uv0), dy = dFdy(uv0); int a = ${boden === 3 ? '5' : 'int(vArt + .5)'};
-          float M = a == 3 || a == 5 ? hofM : 1.; if (a > 0 && M > 0.) { float L = 0., S = 1.2, K = .9; if (a == 2) { L = 1.; S = 2.6; K = .35; } else if (a == 3) { L = 2.; S = 1.7; K = .75; } else if (a == 4) { L = 4.; S = 2.7; K = .7; } else if (a == 5) { L = 3.; S = 1.9; K = .5; } else if (a == 6) { S = .9; K = .3; }
+          vec2 uv0 = vec2(dot(vOrt, T), dot(vOrt, B)), dx = dFdx(uv0), dy = dFdy(uv0); int a = ${boden === 3 ? '5' : 'int(vArt + .5)'}; if (flach && (a == 1 || a == 6 || a == 10)) a = 7; float weit = distance(vOrt, cameraPosition);
+          float M = a == 3 ? hofM : 1.;
+          ${boden === 3 ? 'M = 1. - smoothstep(45., 130., weit); float gruen = mix(smoothstep(-.012, .02, diffuseColor.g - diffuseColor.r), 1., hofM);' : ''} if (a > 0 && M > 0.) { float L = 0., S = 1.2, K = .9; if (a == 2) { L = 1.; S = 2.6; K = .35; } else if (a == 3) { L = 2.; S = 1.7; K = .75; } else if (a == 4) { L = 4.; S = 2.7; K = .7; } else if (a == 5) { L = 3.; S = 1.9; K = .5; } else if (a == 6) { S = .9; K = .3; } else if (a == 7) { L = 5.; S = 1.3; K = .3; } else if (a == 11) { L = 5.; S = .9; K = .35; } else if (a == 8) { L = 6.; S = 1.3; K = .5; } else if (a == 9) { L = 4.; S = .78; K = .5; }
             float g1 = texture2D(uRausch, uv0*.037).r, g2 = texture2D(uRausch, uv0*.13).r;
-            if (a == 5) diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.085,.15,.03), vec3(.17,.22,.06), g1), .78*hofM);
+            if (a == 5) diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.085,.15,.03), vec3(.17,.22,.06), g1), .78*hofM*M);
+            ${boden === 2 ? '#ifdef USE_COLOR\nif (a == 11) diffuseColor.rgb = mix(vColor.rgb, vec3(.155,.156,.162), .62);\n#endif' : ''}
             if (a == 3) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.14,.146,.158), .85*hofM);
-            vec4 m = textureGrad(uMuster, vec3(uv0/S, L), dx/S, dy/S); vec3 c = diffuseColor.rgb*m.b*2.;
-            if (a == 3) c = mix(c, vec3(.21,.19,.15), m.a*.55); if (a == 4) c = mix(c, vec3(.42,.34,.27), m.a*.6);
+            vec4 m = textureGrad(uMuster, vec3(uv0/S, L), dx/S, dy/S); vec3 c = diffuseColor.rgb*m.b*2.; ${boden === 3 ? 'vec4 m2 = textureGrad(uMuster, vec3(uv0/1.7, 5.), dx/1.7, dy/1.7); c = mix(diffuseColor.rgb*m2.b*2., c, gruen); float fleck = textureGrad(uMuster, vec3(uv0.yx/11., 3.), dx.yx/11., dy.yx/11.).b*2.; c *= mix(1., fleck, .55)*mix(.86, 1.12, g2); m.rg = mix(m2.rg, m.rg, gruen);' : ''}
+            if (a == 3) c = mix(c, vec3(.21,.19,.15), m.a*.55); if (a == 4) c = mix(c, vec3(.42,.34,.27), m.a*.6); if (a == 9) c = mix(c, vec3(.4,.36,.31), m.a*.5); if (a == 7) c *= mix(.86, 1.12, g1); if (a == 11) c *= mix(.9, 1.08, g1); if (a == 8) c *= mix(.85, 1.1, g1);
+            if (a == 10) { float t = uv0.x*31.4, nahe = 1. - smoothstep(.6, 2.2, fwidth(t)); c = diffuseColor.rgb*(1. + .13*sin(t)*nahe)*mix(.93, 1.06, g1); m.rg = vec2(.5 + .4*cos(t)*nahe, .5); }
             if (a == 1) c *= mix(.68, 1.16, g1)*mix(.84, 1.08, g2); if (a == 2) c *= mix(.96, 1.03, texture2D(uRausch, vec2(uv0.x*.17, uv0.y*.05)).r)*mix(.9, 1.07, g1)*mix(.96, 1.03, g2); if (a == 3) c *= mix(.8, 1.2, g1);
             diffuseColor.rgb = mix(diffuseColor.rgb, c, M); dNw = (T*(m.r*2. - 1.) + B*(m.g*2. - 1.))*K*M*(1. - .8*uSchnee); } }
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86`)
@@ -101,41 +113,72 @@ const Schoen = {
     for (const w of [0, 1.57]) L.karte([0, 12.3, 0], [Math.cos(w) * .3, 0, Math.sin(w) * .3], [0, .75, 0], [0, 1, 0], [.9, .9, .9]); return [H.geo(), L.geo()];
   },
 
+  // Baum für die mittlere Entfernung: wenige große Blattbüschel
+  fernbaum(saat, nadel) {
+    const R = zufall(saat), L = this.netz(); if (nadel) { for (let y = 1.6; y < 12; y += 1.5) { const r = 2.9 * Math.pow(1 - y / 13, .8) + .2; for (let i = 0; i < 5; i++) { const w = (i + R() * .5) / 5 * TAU + y, c = Math.cos(w), q = Math.sin(w), t = .6 + y * .03 + R() * .15; L.karte([c * r / 2, y - .1 * r, q * r / 2], [-q * r * .62, .1, c * r * .62], [c * r / 2, -.3 * r, q * r / 2], [c * .55, .75, q * .55], [t, t, t]); } } return L.geo(); }
+    for (let i = 0; i < 74; i++) { const d = this.zufallsrichtung(R), r = i < 58 ? .72 + R() * .22 : R() * .5; if (d[1] < -.75) continue; const t = klemm(.52 + .34 * r + .2 * d[1] * r, .4, 1.1) * (.86 + R() * .28), n = [d[0] * .8 + (R() - .5) * .3, d[1] * .8 + .3, d[2] * .8 + (R() - .5) * .3], l = Math.hypot(...n); this.streu(L, [d[0] * 3.5 * r, 6.9 + d[1] * 3.7 * r, d[2] * 3.5 * r], 2.3 + R() * .8, n.map(v => v / l), [t, t, t], R); } return L.geo();
+  },
   bauen(ren, szene, handy) {
-    const B = this.bilder(), dicht = handy ? .45 : .62, alles = this.gruppe = new THREE.Group(), R = zufall(17), roh = Welt.hoehe; this.uniform.uMuster.value = this.muster(); this.uniform.uHof.value = new THREE.Vector4(...this.hof); this.uniform.uRaum.value = new THREE.Vector3(...this.raum);
-    const holz = stoff({ map: B.rinde, vertexColors: true }), laub = t => { const m = stoff({ map: t, vertexColors: true, side: THREE.DoubleSide, alphaTest: .42 }, 0, .55, true); m.shadowSide = THREE.DoubleSide; return m; }, mL = laub(B.laub), mB = laub(B.bluete), mN = laub(B.nadel);
-    const netz = (g, m, schatten = true) => { const q = new THREE.Mesh(g, m); q.castShadow = schatten; q.receiveShadow = true; alles.add(q); return q; };
-    // Bäume rund um den Hof: dieselben Plätze und Größen wie in der einfachen Ansicht
-    { const formen = [...[11, 23, 37].map(s => [...this.laubbaum(s, dicht), mL]), [...this.nadelbaum(7, dicht), mN]], o = new THREE.Object3D(), fa = new THREE.Color(), je = formen.map(() => []); Welt.hofbaeume.forEach((b, i) => je[b.art ? 3 : i % 3].push(b));
-      je.forEach((l, k) => { if (!l.length) return; const [gh, gl, ml] = formen[k], h = new THREE.InstancedMesh(gh, holz, l.length), b = new THREE.InstancedMesh(gl, ml, l.length); l.forEach((t, i) => { o.matrix.copy(t.matrix); h.setMatrixAt(i, o.matrix); b.setMatrixAt(i, o.matrix); if (t.art) fa.setRGB(.2 + R() * .05, .3 + R() * .07, .17); else fa.setRGB(.25 + R() * .08, .37 + R() * .09, .12 + R() * .04).multiply(t.farbe); b.setColorAt(i, fa); }); for (const m of [h, b]) { m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); alles.add(m); } }); }
-    // Büsche, Efeu, junge Bäume und Zierkirsche aus den Kugeln der einfachen Ansicht
-    { const L = this.netz(), Bl = this.netz(), H = this.netz(), K = new Netz(), haufen = []; for (const b of Welt.buesche) { const rosa = b.f.b > b.f.g, unten = roh(b.x, b.z), luftig = rosa || b.y > unten + 2.5 && !Welt.imHaus(b.x, b.z) && !Welt.stoss(b.x, b.z, .8), N = rosa ? Bl : L, f = rosa ? [b.f.r * 1.15, b.f.g * 1.15, b.f.b * 1.15] : [b.f.r * 1.5, b.f.g * 1.5, b.f.b * 1.5], n = Math.round((luftig ? 95 : 150) * Math.max(.5, b.r * b.r) * (handy ? .55 : 1)), gr = luftig ? .42 : .3;
-        if (luftig) { let h = haufen.find(q => Math.hypot(q.x - b.x, q.z - b.z) < 2.6); if (!h) haufen.push(h = { x: b.x, z: b.z, l: [], rosa }); h.l.push(b); } else { const c = b.f.clone().multiplyScalar(.33), g = new THREE.IcosahedronGeometry(b.r * .86, 1), p = g.attributes.position; for (let i = 0; i < p.count; i += 3) K.dreieck(...[0, 1, 2].map(k => [b.x + p.getX(i + k), b.y + p.getY(i + k) * b.sy, b.z + p.getZ(i + k)]), c); }
-        for (let i = 0; i < n; i++) { const d = this.zufallsrichtung(R), t = luftig ? Math.cbrt(R()) * 1.12 : .86 + R() * .2, m = [b.x + d[0] * b.r * t, b.y + d[1] * b.r * b.sy * t, b.z + d[2] * b.r * t]; if (m[1] < unten) continue; const s = (.62 + .3 * t + .16 * d[1]) * (.8 + R() * .4), v = [d[0] + (R() - .5) * .5, d[1] + .3 + (R() - .5) * .4, d[2] + (R() - .5) * .5], l = Math.hypot(...v); this.streu(N, m, gr * (.8 + R() * .6), v.map(q => q / l), f.map(q => q * s), R); } }
-      for (const h of haufen) { const s = h.l.reduce((a, b) => a + b.r, 0), x = h.l.reduce((a, b) => a + b.x * b.r, 0) / s, z = h.l.reduce((a, b) => a + b.z * b.r, 0) / s, tief = Math.min(...h.l.map(b => b.y - b.r)), rf = [.42, .35, .3]; for (const b of h.l) { const a = [x, Math.max(roh(x, z) + 1.3, tief - .2), z], m = [(a[0] + b.x) / 2, (a[1] + b.y) / 2 + .1, (a[2] + b.z) / 2]; H.ast(a, m, .055, .04, rf, 5); H.ast(m, [b.x, b.y, b.z], .04, .02, rf, 4); for (let k = 0; k < 5; k++) { const d = this.zufallsrichtung(R); H.ast([b.x, b.y, b.z], [b.x + d[0] * b.r * .85, b.y + Math.abs(d[1]) * b.r * .85, b.z + d[2] * b.r * .85], .018, .006, rf, 3); } } }
-      netz(L.geo(), mL); netz(Bl.geo(), mB); netz(H.geo(), holz); netz(K.geo(), stoff({ vertexColors: true })); }
-    // Kurzer Rasen im Rondell
-    { const w = Welt.hofweg, g = Welt.halm.g, max = handy ? 3500 : 9000, m = new THREE.InstancedMesh(g, Welt.halm.m, max), o = new THREE.Object3D(), fg = new THREE.Color(); let k = 0; for (let i = 0; i < max * 3 && k < max; i++) { const x = 6 + R() * 23, z = -199 + R() * 26; if (!drin(x, z, w) || Welt.weg(x, z)?.rand < .45 || Math.hypot(x - 17.7, z + 185) < 3.6) continue; o.position.set(x, roh(x, z) - .02, z); o.rotation.y = R() * TAU; o.scale.set(.5 + R() * .4, .22 + R() * .3, .5 + R() * .4); o.updateMatrix(); m.setMatrixAt(k, o.matrix); const hell = .5 + R() * .3; m.setColorAt(k++, fg.setRGB(hell * (.8 + R() * .25), hell * .92, hell * .62)); } m.count = k; m.receiveShadow = true; m.computeBoundingSphere(); alles.add(m); this.rasen = m; }
-    szene.add(alles);
+    const B = this.bilder(), dicht = handy ? .45 : .62, alles = this.gruppe = new THREE.Group(), R = zufall(17), roh = Welt.hoehe, u = this.uniform; u.uMuster.value = this.muster(); u.uHof.value = new THREE.Vector4(...this.hof); u.uRaum.value = new THREE.Vector4(0, 0, this.WEITE, 0);
+    const holz = stoff({ map: B.rinde, vertexColors: true }), laub = t => { const m = stoff({ map: t, vertexColors: true, side: THREE.DoubleSide, alphaTest: .42 }, 0, .55, true); m.shadowSide = THREE.DoubleSide; return m; }, mL = laub(B.laub), mB = laub(B.bluete), mN = laub(B.nadel); this.stoff = { holz, mL, mB, kern: stoff({ vertexColors: true }) };
+    // Bäume: Vorrat an Plätzen, folge() füllt sie rund um die Kamera
+    const inst = (g, m, n, bunt) => { const q = new THREE.InstancedMesh(g, m, n); q.castShadow = q.receiveShadow = true; q.frustumCulled = false; q.count = 0; if (bunt) q.setColorAt(0, new THREE.Color(1, 1, 1)); alles.add(q); return q; };
+    this.NAH = handy ? 16 : 32; this.MITTE = handy ? 110 : 230;
+    this.nahe = [...[11, 23, 37].map(s => [...this.laubbaum(s, dicht), mL]), [...this.nadelbaum(7, dicht), mN]].map(([h, l, m]) => [inst(h, holz, this.NAH), inst(l, m, this.NAH, true)]);
+    const st = this.netz(); st.ast([0, -.3, 0], [0, 6, 0], .36, .16, [.5, .43, .36], 5); this.fern = [...[3, 8].map(s => [inst(st.geo(), holz, this.MITTE), inst(this.fernbaum(s), mL, this.MITTE, true)]), [inst(st.geo(), holz, this.MITTE), inst(this.fernbaum(5, true), mN, this.MITTE, true)]];
+    for (const b of Welt.alleBaeume) b.f = b.art ? new THREE.Color(.2 + R() * .05, .3 + R() * .07, .17) : new THREE.Color(.25 + R() * .08, .37 + R() * .09, .12 + R() * .04).multiply(b.farbe);
+    // Kurzer Rasen im Rondell am Schloss
+    { const w = Welt.hofweg, g = Welt.halm.g, max = handy ? 3000 : 7500, m = new THREE.InstancedMesh(g, Welt.halm.m, max), o = new THREE.Object3D(), fg = new THREE.Color(); let k = 0; for (let i = 0; i < max * 3 && k < max; i++) { const x = 6 + R() * 23, z = -199 + R() * 26; if (!drin(x, z, w) || Welt.weg(x, z)?.rand < .45 || Math.hypot(x - 17.7, z + 185) < 3.6) continue; o.position.set(x, roh(x, z) - .02, z); o.rotation.y = R() * TAU; o.scale.set(.5 + R() * .4, .22 + R() * .3, .5 + R() * .4); o.updateMatrix(); m.setMatrixAt(k, o.matrix); const hell = .5 + R() * .3; m.setColorAt(k++, fg.setRGB(hell * (.8 + R() * .25), hell * .92, hell * .62)); } m.count = k; m.receiveShadow = true; m.computeBoundingSphere(); alles.add(m); this.rasen = m; }
+    alles.traverse(o => o.userData.keinBild = true); szene.add(alles);
   },
 
-  // Höhenbild von oben für die Umgebungsschatten
-  hoehenbild(ren, szene) {
-    const [x, z, w] = this.raum, n = 1024, rt = new THREE.WebGLRenderTarget(n, n, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false }), cam = new THREE.OrthographicCamera(-w / 2, w / 2, w / 2, -w / 2, 1, 200);
-    cam.position.set(x + w / 2, 400, z + w / 2); cam.up.set(0, 0, 1); cam.lookAt(x + w / 2, 300, z + w / 2); cam.updateMatrixWorld(); cam.projectionMatrix.elements[0] *= -1; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
-    const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: 'varying float h; void main(){ vec4 p = vec4(position,1.);\n#ifdef USE_INSTANCING\np = instanceMatrix*p;\n#endif\np = modelMatrix*p; h = p.y; gl_Position = projectionMatrix*viewMatrix*p; }', fragmentShader: 'varying float h; void main(){ gl_FragColor = vec4(h - 300.,0.,0.,1.); }' });
-    const aus = [], stoffe = new Set(Welt.stoffe); szene.traverse(o => { if ((o.isMesh || o.isPoints || o.isLine) && o.visible && !stoffe.has(o.material) || o === this.rasen) { aus.push([o, o.visible]); o.visible = false; } }); const alt = ren.shadowMap.needsUpdate, neb = szene.fog; ren.shadowMap.needsUpdate = false; szene.overrideMaterial = m; ren.setRenderTarget(rt); ren.clear(); ren.render(szene, cam); ren.setRenderTarget(null); szene.overrideMaterial = null; ren.shadowMap.needsUpdate = alt; aus.forEach(([o, v]) => o.visible = v); this.uniform.uHoch.value = rt.texture; this.rt = rt; m.dispose();
+  // Büsche, junge Bäume und Hecken einer Zelle, erst gebaut, wenn man in die Nähe kommt
+  zelle(z0) {
+    const R = zufall(z0.nr * 77 + 5), roh = Welt.hoehe, handy = this.handy, L = this.netz(), Bl = this.netz(), H = this.netz(), K = new Netz(), haufen = [], gr0 = new THREE.Group();
+    for (const b of z0.buesche) { const rot = b.f.r > b.f.g, rosa = rot && b.f.r > .5, unten = roh(b.x, b.z), luftig = rosa || b.y - b.r * b.sy > unten + 1 && !Welt.imHaus(b.x, b.z) && !Welt.stoss(b.x, b.z, .8), N = rosa ? Bl : L, hell = rosa ? 1.15 : 1.5, f = [b.f.r * hell, b.f.g * hell, b.f.b * hell], n = Math.min(420, Math.round((luftig ? 95 : 150) * Math.max(.4, b.r * b.r) * (handy ? .5 : 1))), gr = (luftig ? .42 : .3) * Math.max(1, Math.sqrt(b.r / 1.6));
+      if (luftig) { let h = haufen.find(q => Math.hypot(q.x - b.x, q.z - b.z) < 2.6); if (!h) haufen.push(h = { x: b.x, z: b.z, l: [] }); h.l.push(b); } else { const c = b.f.clone().multiplyScalar(.33), g = new THREE.IcosahedronGeometry(b.r * .86, 1), p = g.attributes.position; for (let i = 0; i < p.count; i += 3) K.dreieck(...[0, 1, 2].map(k => [b.x + p.getX(i + k), b.y + p.getY(i + k) * b.sy, b.z + p.getZ(i + k)]), c); }
+      for (let i = 0; i < n; i++) { const d = this.zufallsrichtung(R), t = luftig ? Math.cbrt(R()) * 1.12 : .86 + R() * .2, m = [b.x + d[0] * b.r * t, b.y + d[1] * b.r * b.sy * t, b.z + d[2] * b.r * t]; if (m[1] < unten) continue; const s = (.62 + .3 * t + .16 * d[1]) * (.8 + R() * .4), v = [d[0] + (R() - .5) * .5, d[1] + .3 + (R() - .5) * .4, d[2] + (R() - .5) * .5], l = Math.hypot(...v); this.streu(N, m, gr * (.8 + R() * .6), v.map(q => q / l), f.map(q => q * s), R); } }
+    for (const h of haufen) { const s = h.l.reduce((a, b) => a + b.r, 0), x = h.l.reduce((a, b) => a + b.x * b.r, 0) / s, z = h.l.reduce((a, b) => a + b.z * b.r, 0) / s, tief = Math.min(...h.l.map(b => b.y - b.r)), rf = [.42, .35, .3]; for (const b of h.l) { const a = [x, Math.max(roh(x, z) + .6, tief - .2), z], m = [(a[0] + b.x) / 2, (a[1] + b.y) / 2 + .1, (a[2] + b.z) / 2]; H.ast(a, m, .055, .04, rf, 5); H.ast(m, [b.x, b.y, b.z], .04, .02, rf, 4); for (let k = 0; k < 5; k++) { const d = this.zufallsrichtung(R); H.ast([b.x, b.y, b.z], [b.x + d[0] * b.r * .85, b.y + Math.abs(d[1]) * b.r * .85, b.z + d[2] * b.r * .85], .018, .006, rf, 3); } } }
+    // Hecken: Blätter auf beiden Seiten und oben
+    for (const h of z0.hecken) { const c = Math.cos(h.w), s = Math.sin(h.w), n = Math.round(h.l * 2 * (handy ? 7 : 15)); for (let i = 0; i < n; i++) { const u = (R() * 2 - 1) * h.l, oben = R() < .38, seite = R() < .5 ? -1 : 1, v = oben ? (R() * 2 - 1) * h.b : seite * (h.b + (R() - .4) * .1), y = oben ? h.y1 + (R() - .4) * .12 : h.y0 + (h.y1 - h.y0) * R(), e = oben ? [0, 1, 0] : [-s * seite, .35, c * seite], t = (.62 + .5 * klemm((y - h.y0) / (h.y1 - h.y0), 0, 1)) * (.8 + R() * .4) * 1.5; this.streu(L, [h.x + c * u - s * v, y, h.z + s * u + c * v], .3 + R() * .16, [e[0] + (R() - .5) * .5, e[1], e[2] + (R() - .5) * .5], [h.f.r * t, h.f.g * t, h.f.b * t], R); } }
+    for (const [N, m] of [[L, this.stoff.mL], [Bl, this.stoff.mB], [H, this.stoff.holz], [K, this.stoff.kern]]) if (N.p.length) { const q = new THREE.Mesh(N.geo(), m); q.castShadow = q.receiveShadow = true; q.userData.keinBild = true; gr0.add(q); }
+    this.gruppe.add(gr0); return gr0;
   },
 
-  // Einschalten: bauen, Höhenbild rechnen und alles einmal vom Hof aus zeichnen, damit es später nicht ruckelt
+  // Die feine Darstellung zur Kamera holen: Bäume alle 10 m, Büsche dazu, Höhenbild alle 18 m
+  folge(ren, szene, x, z, neu) {
+    if (neu || !this.ort || Math.hypot(x - this.ort[0], z - this.ort[1]) > 10) {
+      this.ort = [x, z]; const l = [], G2 = 185; for (const b of Welt.alleBaeume) { const dx = b.x - x, dz = b.z - z; if (Math.abs(dx) < G2 && Math.abs(dz) < G2) { b.d = Math.hypot(dx, dz); if (b.d < G2) l.push(b); } } l.sort((a, b) => a.d - b.d);
+      const M = this.MITTE + this.NAH, r2 = l.length > M ? l[M].d : G2; if (l.length > M) l.length = M; const alle = [...this.nahe, ...this.fern].flat(); alle.forEach(q => q.count = 0); l.forEach((b, i) => { const p = i < this.NAH && b.d < 75 ? this.nahe[b.art ? 3 : b.nr % 3] : this.fern[b.art ? 2 : b.nr % 2]; for (const q of p) { q.setMatrixAt(q.count, b.matrix); } p[1].setColorAt(p[1].count, b.f); for (const q of p) q.count++; }); for (const q of alle) { q.visible = q.count > 0; q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; }
+      this.uniform.uMitte.value.set(x, z, r2); let gebaut = 0;
+      for (const c of Welt.zellen.values()) { const nah = Math.hypot(c.x - x, c.z - z) < (this.handy ? 110 : 150); if (nah && !c.fein && (neu || gebaut < 2)) { c.fein = this.zelle(c); gebaut++; } if (c.fein) c.fein.visible = nah && !!c.fein; if (c.netz) c.netz.visible = !(nah && c.fein); if (nah && !c.fein) this.ort = null; }
+    }
+    if (neu || !this.bild0 || Math.hypot(x - this.bild0[0], z - this.bild0[1]) > 18) { this.bild0 = [x, z]; this.hoehenbild(ren, szene, x, z); }
+  },
+
+  // Höhenbild von oben für die Umgebungsschatten, auf Bildpunkte gerastet, damit beim Fahren nichts flimmert
+  hoehenbild(ren, szene, mx, mz) {
+    const w = this.WEITE, n = 1024, t = w / n, x = Math.round((mx - w / 2) / t) * t, z = Math.round((mz - w / 2) / t) * t, basis = Math.round(Welt.hoehe(mx, mz));
+    if (!this.rt) { this.rt = new THREE.WebGLRenderTarget(n, n, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false }); this.uniform.uHoch.value = this.rt.texture;
+      this.bm = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { basis: { value: 0 } }, vertexShader: 'varying float h; void main(){ vec4 p = vec4(position,1.);\n#ifdef USE_INSTANCING\np = instanceMatrix*p;\n#endif\np = modelMatrix*p; h = p.y; gl_Position = projectionMatrix*viewMatrix*p; }', fragmentShader: 'varying float h; uniform float basis; void main(){ gl_FragColor = vec4(h - basis,0.,0.,1.); }' });
+      const c = this.bk = new THREE.OrthographicCamera(-w / 2, w / 2, w / 2, -w / 2, 1, 260); c.projectionMatrix.elements[0] *= -1; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); }
+    const cam = this.bk; cam.position.set(x + w / 2, basis + 110, z + w / 2); cam.up.set(0, 0, 1); cam.lookAt(x + w / 2, basis, z + w / 2); cam.updateMatrixWorld(); this.bm.uniforms.basis.value = basis; this.uniform.uRaum.value.set(x, z, w, basis);
+    const aus = [], stoffe = this.stoffe ||= new Set(Welt.stoffe); szene.traverse(o => { if ((o.isMesh || o.isPoints || o.isLine) && o.visible && (!stoffe.has(o.material) || o.userData.keinBild)) { aus.push(o); o.visible = false; } }); const alt = ren.shadowMap.needsUpdate; ren.shadowMap.needsUpdate = false; szene.overrideMaterial = this.bm; ren.setRenderTarget(this.rt); ren.clear(); ren.render(szene, cam); ren.setRenderTarget(null); szene.overrideMaterial = null; ren.shadowMap.needsUpdate = alt; aus.forEach(o => o.visible = true);
+  },
+
+  // Einschalten: bauen und alles einmal vom Schlosshof aus zeichnen, damit es später nicht ruckelt
   setze(an, ren, szene, kam, handy) {
     this.an = an; this.handy = handy; if (!an) return this.schalte(false, ren);
-    if (this.gruppe) return; this.bauen(ren, szene, handy); this.schalte(true, ren);
-    const alt = Welt.hofnetze.map(q => q.visible); Welt.hofnetze.forEach(q => q.visible = false); this.hoehenbild(ren, szene);
-    const k = kam.clone(); k.position.set(11.5, Welt.hoehe(11.5, -206) + 1.7, -206); k.lookAt(21, k.position.y + 2, -165); k.updateMatrixWorld(); ren.shadowMap.needsUpdate = true; ren.render(szene, k); Welt.hofnetze.forEach((q, i) => q.visible = alt[i]); this.schalte(false, ren);
+    if (this.gruppe) return; this.bauen(ren, szene, handy); this.schalte(true, ren); this.folge(ren, szene, 18, -185, true);
+    const k = kam.clone(); k.position.set(11.5, Welt.hoehe(11.5, -206) + 1.7, -206); k.lookAt(21, k.position.y + 2, -165); k.updateMatrixWorld(); ren.shadowMap.needsUpdate = true; ren.render(szene, k); this.schalte(false, ren);
   },
-  schalte(aktiv, ren) { if (this.gruppe) this.gruppe.visible = aktiv; Welt.buschnetz.visible = !aktiv; if (this.aktiv === aktiv) return; this.aktiv = aktiv; for (const m of Welt.stoffe) m.needsUpdate = true; ren.shadowMap.needsUpdate = true; },
-  // je Bild: nah am Hof schön, sonst schnell. Meldet true, wenn gerade gewechselt wurde
-  wach(p, ren) { if (this.rasen) this.rasen.visible = !Welt.uniform.uSchnee.value; const d = Math.hypot(p.x - this.mitte[0], p.y - 306, p.z - this.mitte[1]), soll = this.an && d < (this.aktiv ? 280 : 250); if (soll === this.aktiv) return false; this.schalte(soll, ren); return true; },
-  nah(x, z) { return this.aktiv && Math.hypot(x - this.mitte[0], z - this.mitte[1]) < 58; }
+  schalte(aktiv, ren) {
+    if (this.gruppe) this.gruppe.visible = aktiv; if (this.aktiv === aktiv) return; this.aktiv = aktiv; for (const m of Welt.stoffe) m.needsUpdate = true; ren.shadowMap.needsUpdate = true; this.ort = this.bild0 = null;
+    if (!aktiv) { this.uniform.uMitte.value.z = 0; for (const c of Welt.zellen.values()) if (c.netz) c.netz.visible = true; }
+  },
+  // je Bild: p = Kamera, x/z = Mitte des Geschehens. Meldet true, wenn gerade gewechselt wurde
+  wach(p, ren, szene, x, z) {
+    if (this.rasen) this.rasen.visible = !Welt.uniform.uSchnee.value; const hoch = p.y - Welt.hoehe(p.x, p.z), soll = this.an && hoch < (this.aktiv ? 215 : 185), neu = soll !== this.aktiv; if (neu) this.schalte(soll, ren); if (soll) this.folge(ren, szene, x, z); return neu;
+  }
 };
+Schoen.uniform.uMitte.value = window.THREE && new THREE.Vector3(0, 0, 0);
