@@ -15,7 +15,7 @@
 
   const szene = new THREE.Scene(), kam = new THREE.PerspectiveCamera(58, 1, .3, 14000); let schritte = 0;
   await Welt.bauen(D, szene, handy, t => { $('schritt').textContent = t; $('balken').style.width = 50 + ++schritte * 6 + '%'; }, bodenbild);
-  let dichte = Math.min(devicePixelRatio || 1, handy ? 1.6 : 1.75); ren.setPixelRatio(dichte); ren.shadowMap.enabled = true; ren.shadowMap.autoUpdate = false; ren.shadowMap.type = THREE.PCFSoftShadowMap;
+  const dichteVoll = Math.min(devicePixelRatio || 1, handy ? 1.6 : 1.75); let dichte = dichteVoll; ren.setPixelRatio(dichte); ren.shadowMap.enabled = true; ren.shadowMap.autoUpdate = false; ren.shadowMap.type = THREE.PCFSoftShadowMap;
   const groesse = () => { ren.setSize(innerWidth, innerHeight, false); kam.aspect = innerWidth / innerHeight; kam.fov = kam.aspect < 1 ? 70 : 58; kam.updateProjectionMatrix(); }; addEventListener('resize', groesse); groesse();
 
   // ---------- Orte (Koordinaten wie auf der Dorfkarte von stockhausen-online.de) ----------
@@ -87,6 +87,13 @@
   let zeit = merke.lies('zeit', 'tag'), schnee = merke.lies('schnee', false); if (!Welt.stimmung[zeit]) zeit = 'tag';
   const stimmen = () => { Welt.setzeStimmung(zeit, schnee); for (const k of ['tag', 'abend', 'nacht']) $('z-' + k).setAttribute('aria-pressed', k === zeit); $('schnee').setAttribute('aria-pressed', !!schnee); lampe.intensity = zeit === 'nacht' ? (schnee ? 35 : 90) : zeit === 'abend' ? 8 : 0; merke.setz('zeit', zeit); merke.setz('schnee', schnee); };
   for (const k of ['tag', 'abend', 'nacht']) $('z-' + k).onclick = () => { zeit = k; stimmen(); }; $('schnee').onclick = () => { schnee = !schnee; stimmen(); }; stimmen();
+  // Schöne Ansicht: Oberflächen, Licht und echte Bäume, vorerst im Schlosshof
+  const schoen = (an, still) => {
+    Schoen.setze(an, ren, szene, kam, handy); $('schoen').setAttribute('aria-pressed', an); merke.setz('schoen', an); if (still) return;
+    sag(an ? 'Schöne Ansicht' : 'Einfache Ansicht', an ? 'Vorerst nur im Schlosshof' : 'Läuft überall flüssig');
+    if (an && modus === 'flug') { ueber = { t: 0, p: kam.position.clone(), z: kz.clone() }; flug.x = 16; flug.z = -184; flug.d = handy ? 95 : 75; flug.w = Math.PI + .25; flug.n = .42; flug.ruhe = false; }
+  };
+  if (ren.capabilities.isWebGL2) { $('schoen').onclick = () => schoen(!Schoen.an); if (merke.lies('schoen', false)) schoen(true, true); } else $('schoen').hidden = true;
   const listeNeu = () => { $('zahl').textContent = gesammelt.size + '/' + ORTE.length; $('listeninhalt').replaceChildren(...ORTE.map(o => { const b = document.createElement('button'), s = document.createElement('span'), k = document.createElement('small'); s.textContent = o.name; k.textContent = o.zusatz; s.append(k); b.append(s); if (gesammelt.has(o.id)) { const i = document.createElement('i'); i.textContent = 'Stempel'; b.append(i); } b.onclick = () => losAb(o.sx, o.sz, o); return b; })); ORTE.forEach(o => { const da = gesammelt.has(o.id); o.b.classList.toggle('da', da); o.ring.material = da ? smd : sm; }); }; listeNeu();
   $('orte').onclick = () => { const a = $('liste').hidden; $('liste').hidden = !a; $('orte').setAttribute('aria-expanded', a); };
   let ton; const klingeln = stempel => { try { ton ||= new (window.AudioContext || webkitAudioContext)(); const t = ton.currentTime; if (gokart && !stempel) { for (const s of [0, .2]) for (const h of [392, 494]) { const o = ton.createOscillator(), g = ton.createGain(); o.type = 'square'; o.frequency.value = h; g.gain.setValueAtTime(.045, t + s); g.gain.setValueAtTime(.045, t + s + .12); g.gain.linearRampToValueAtTime(0, t + s + .15); o.connect(g).connect(ton.destination); o.start(t + s); o.stop(t + s + .16); } return; } for (const s of [0, .16]) for (const [h, l] of [[2093, .18], [4390, .07], [5610, .04]]) { const o = ton.createOscillator(), g = ton.createGain(); o.frequency.value = h; g.gain.setValueAtTime(l, t + s); g.gain.exponentialRampToValueAtTime(.0004, t + s + .9); o.connect(g).connect(ton.destination); o.start(t + s); o.stop(t + s + 1); } } catch { } }; $('klingel').onclick = () => klingeln();
@@ -138,19 +145,22 @@
   }
   const pv = V(0, 0, 0); function marken() { const belegt = []; for (const o of ORTE.slice().sort((a, b) => (b.gross || 0) - (a.gross || 0))) { pv.set(o.sx, Welt.hoehe(o.sx, o.sz) + 40, o.sz).project(kam); const x = (pv.x + 1) / 2 * innerWidth, y = (1 - pv.y) / 2 * innerHeight; o.br ||= o.b.offsetWidth || 90; const l = x - o.br / 2, frei = pv.z < 1 && x > 20 && x < innerWidth - 20 && y > 90 && y < innerHeight - 150 && !belegt.some(b => l < b[0] + b[2] + 6 && l + o.br + 6 > b[0] && Math.abs(y - b[1]) < 36); o.b.style.visibility = frei ? '' : 'hidden'; if (frei) { belegt.push([l, y, o.br]); o.b.style.transform = `translate(${l.toFixed(1)}px,${(y - 40).toFixed(1)}px)`; } } }
 
-  let alt = performance.now(), bilder = 0, summe = 0, sparen = 0;
+  let alt = performance.now(), bilder = 0, summe = 0, sparen = 0, stufe = { dichte: dichteVoll, sparen: 0 };
+  // Schattenkarte: am schönen Hof feiner, bei Ruckeln gröber
+  const schatten = () => { const s = Welt.sonne.shadow, g = sparen >= 3 ? 1024 : handy ? (Schoen.aktiv ? 1536 : 1024) : 2048; if (s.mapSize.x !== g) { s.mapSize.set(g, g); s.map?.dispose(); s.map = null; ren.shadowMap.needsUpdate = true; } };
   function bildlauf(jetzt) {
     const roh = (jetzt - alt) / 1000, dt = Math.min(.05, roh); alt = jetzt;
     if (modus !== 'flug') { const n = gokart ? klemm(Math.ceil(Math.abs(f.v) * dt / .25), 2, 5) : 2; for (let i = 0; i < n; i++) fahre(dt / n); } kamera(dt, jetzt); const p = kam.position, licht = bilder % (modus === 'flug' ? 3 : 2) === 0; ren.shadowMap.needsUpdate = licht;
-    if (modus === 'flug') { marken(); if (licht) Welt.lichtBei(flug.x, kz.y, flug.z, klemm(flug.d * .75, 90, 620)); Welt.sicht(p.x, p.z, handy ? 0 : flug.d < 260 ? 330 : 0); } else { if (licht) Welt.lichtBei(f.x + Math.sin(f.w) * 35, f.y, f.z + Math.cos(f.w) * 35, handy ? 60 : 85); Welt.sicht(p.x, p.z, handy ? 210 : 330); if ((bilder & 1) === 0) karteZeichnen(); }
-    Welt.gras(f.x, f.z, modus !== 'flug'); Welt.himmel.position.copy(p); Welt.himmel.material.uniforms.zeit.value = jetzt / 1000; for (const o of ORTE) o.ring.rotation.y = jetzt / 900;
+    if (Schoen.wach(p, ren)) { [stufe, dichte, sparen] = [{ dichte, sparen }, stufe.dichte, stufe.sparen]; summe = 0; bilder = 1; ren.setPixelRatio(dichte); groesse(); schatten(); } // jede Ansicht merkt sich ihre eigene Bildschärfe
+    if (modus === 'flug') { marken(); if (licht) Welt.lichtBei(flug.x, kz.y, flug.z, klemm(flug.d * .75, 90, 620)); Welt.sicht(p.x, p.z, handy ? 0 : flug.d < 260 ? 330 : 0); } else { if (licht) Welt.lichtBei(f.x + Math.sin(f.w) * 35, f.y, f.z + Math.cos(f.w) * 35, Schoen.nah(f.x, f.z) ? 48 : handy ? 60 : 85); Welt.sicht(p.x, p.z, handy ? 210 : 330); if ((bilder & 1) === 0) karteZeichnen(); }
+    Welt.gras(f.x, f.z, modus !== 'flug'); Welt.himmel.position.copy(p); Welt.himmel.material.uniforms.zeit.value = Schoen.uniform.uZeit.value = jetzt / 1000; for (const o of ORTE) o.ring.rotation.y = jetzt / 900;
     { const d = new Date(), m = d.getMinutes() + d.getSeconds() / 60, h = d.getHours() % 12 + m / 60; Welt.uhren.forEach(u => { u.children[0].rotation.z = -h / 12 * TAU; u.children[1].rotation.z = -m / 60 * TAU; }); }
     if (Welt.flocken.visible) { const a = Welt.flocken.geometry.attributes.position, q = a.array; for (let i = 0; i < q.length; i += 3) { q[i + 1] -= dt * (1.6 + (i % 7) * .12); q[i] += Math.sin(jetzt / 900 + i) * dt * .5; if (q[i + 1] < -30) q[i + 1] += 60; } a.needsUpdate = true; Welt.flocken.position.copy(p); }
     ren.render(szene, kam);
     // Bei langsamen Geräten die Auflösung senken
-    bilder++; if (roh < .5) summe += roh; if (bilder % 60 === 0) { const s = summe / 60; summe = 0; if (s > .034 && sparen < 5 && !document.hidden) { sparen++; if (sparen === 3) { Welt.sonne.shadow.mapSize.set(1024, 1024); Welt.sonne.shadow.map?.dispose(); Welt.sonne.shadow.map = null; } dichte = Math.max(.6, dichte * .82); ren.setPixelRatio(dichte); groesse(); } }
+    bilder++; if (roh < .5) summe += roh; if (bilder % 60 === 0) { const s = summe / 60; summe = 0; if (s > .034 && sparen < 5 && !document.hidden) { sparen++; if (sparen === 3) schatten(); dichte = Math.max(.6, dichte * .82); ren.setPixelRatio(dichte); groesse(); } }
   }
-  window.Spiel = { SPORT, f, flug, D, ORTE, netz, route, losAb, rundfahrt, fahrzeug, fahre, ren, kam, stand: () => ({ modus, dichte, i: autos?.i, n: autos?.weg.length, stempel: gesammelt.size, gesehen: autos?.gesehen?.size }), ueberAus: () => ueber = null, haltan: () => ren.setAnimationLoop(null), bild: t => bildlauf(t), setz: (z, s) => { zeit = z; schnee = s; stimmen(); } };
+  window.Spiel = { schoen, SPORT, f, flug, D, ORTE, netz, route, losAb, rundfahrt, fahrzeug, fahre, ren, kam, stand: () => ({ modus, dichte, i: autos?.i, n: autos?.weg.length, stempel: gesammelt.size, gesehen: autos?.gesehen?.size }), ueberAus: () => ueber = null, haltan: () => ren.setAnimationLoop(null), bild: t => bildlauf(t), setz: (z, s) => { zeit = z; schnee = s; stimmen(); } };
   // Stand über eine neue Fassung der Seite hinweg behalten
   const hot = window.claude?.hot; hot?.snapshot?.(() => ({ modus, x: f.x, z: f.z, w: f.w })); hot?.ready?.(d => { if (d?.modus && d.modus !== 'flug') { losAb(d.x, d.z); f.x = d.x; f.z = d.z; f.w = d.w; } });
   $('hinweis').textContent = handy ? 'Tippe ins Dorf, um dort loszufahren. Mit zwei Fingern drehst und zoomst du.' : 'Klick ins Dorf, um dort loszufahren. Ziehen verschiebt, rechte Maustaste dreht, Mausrad zoomt.';

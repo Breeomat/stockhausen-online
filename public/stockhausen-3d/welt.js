@@ -16,11 +16,11 @@ class Raster {
 
 // Sammelt Flächen für ein großes Netz
 class Netz {
-  constructor() { this.p = []; this.n = []; this.c = []; this.u = []; }
+  constructor() { this.p = []; this.n = []; this.c = []; this.u = []; this.a = []; this.art = 0; } // art: Oberfläche für die schöne Ansicht (1 Ziegel, 2 Putz, 3 Pflaster, 4 Sandstein)
   dreieck(a, b, c, f, ua, ub, uc) {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; const l = Math.hypot(x, y, z) || 1; x /= l; y /= l; z /= l;
-    for (const q of [a, b, c]) { this.p.push(q[0], q[1], q[2]); this.n.push(x, y, z); this.c.push(f.r, f.g, f.b); }
+    for (const q of [a, b, c]) { this.p.push(q[0], q[1], q[2]); this.n.push(x, y, z); this.c.push(f.r, f.g, f.b); this.a.push(this.art); }
     this.u.push(...(ua || [0, 0]), ...(ub || [0, 0]), ...(uc || [0, 0]));
   }
   viereck(a, b, c, d, f, u) { u ? (this.dreieck(a, b, c, f, [u[0], u[1]], [u[2], u[1]], [u[2], u[3]]), this.dreieck(a, c, d, f, [u[0], u[1]], [u[2], u[3]], [u[0], u[3]])) : (this.dreieck(a, b, c, f), this.dreieck(a, c, d, f)); }
@@ -31,7 +31,7 @@ class Netz {
     if (deckel) this.viereck(...[3, 2, 1, 0].map(i => [e[i][0], y1, e[i][1]]), f);
   }
   stumpf(cx, cz, w, lu, lv, y0, lu2, lv2, y1, f) { const e = ecken(cx, cz, w, lu, lv), g = ecken(cx, cz, w, lu2, lv2); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; this.viereck([e[j][0], y0, e[j][1]], [e[i][0], y0, e[i][1]], [g[i][0], y1, g[i][1]], [g[j][0], y1, g[j][1]], f); } }
-  geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); return g; }
+  geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('art', new THREE.Float32BufferAttribute(this.a, 1)); return g; }
 }
 const lage = (cx, cz, w, u, v) => [cx + Math.cos(w) * u - Math.sin(w) * v, cz + Math.sin(w) * u + Math.cos(w) * v];
 const ecken = (cx, cz, w, lu, lv) => [[-lu, -lv], [lu, -lv], [lu, lv], [-lu, lv]].map(q => lage(cx, cz, w, q[0], q[1]));
@@ -39,7 +39,8 @@ const F = h => new THREE.Color(h);
 
 Welt.uniform = { uSchnee: { value: 0 }, uRausch: { value: null } };
 // Material mit Schnee auf waagerechten Flächen; boden: zusätzliches feines Muster
-function stoff(opt, boden, faktor = 1) {
+Welt.stoffe = [];
+function stoff(opt, boden, faktor = 1, laub = false) {
   const m = new THREE.MeshLambertMaterial(opt);
   m.onBeforeCompile = s => {
     s.uniforms.uSchnee = Welt.uniform.uSchnee; s.uniforms.uRausch = Welt.uniform.uRausch;
@@ -55,8 +56,10 @@ function stoff(opt, boden, faktor = 1) {
         ${boden ? `float r1 = texture2D(uRausch, vOrt.xz*.31).r, r2 = texture2D(uRausch, vOrt.xz*.043).r, r3 = texture2D(uRausch, vOrt.xz*.0071).r;
         diffuseColor.rgb *= ${boden === 2 ? '.88+.24*r1' : boden === 3 ? '(.8+.4*r1)*(.9+.2*r2)' : '(.72+.56*r1)*(.8+.4*r2)*(.86+.28*r3)'};` : ''}
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86,.9,.97), smoothstep(.42,.75,vOben)*uSchnee*${faktor.toFixed(2)});`);
+    if (Schoen.aktiv) Schoen.shader(s, boden | 0, laub, Schoen.handy);
   };
-  m.customProgramCacheKey = () => 'k' + (boden | 0) + faktor;
+  Welt.stoffe.push(m);
+  m.customProgramCacheKey = () => 'k' + (boden | 0) + faktor + laub + Schoen.aktiv;
   return m;
 }
 function leinwand(b, h, mal) { const c = document.createElement('canvas'); c.width = b; c.height = h; mal(c.getContext('2d'), b, h); return c; }
@@ -146,7 +149,7 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
   for (const s of D.strassen) { const mx = s.p[s.p.length >> 2 << 1], mz = s.p[(s.p.length >> 2 << 1) + 1], ort = imDorf(mx, mz) || Math.hypot(mx - 20, mz + 250) < 150; const haupt = /secondary|tertiary|residential|primary|unclassified/.test(s.k);
     if (s.br) { if (s.sb) { const [ax, az, bx, bz] = s.p, l = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / l * s.b / 2, nz = (bx - ax) / l * s.b / 2, n = 40, q = (i, o) => { const t = i / n; return [ax + (bx - ax) * t + nx * o, deck(s, 0, t) + .03, az + (bz - az) * t + nz * o]; }; for (let i = 0; i < n; i++) G.viereck(q(i, -1), q(i, 1), q(i + 1, 1), q(i + 1, -1), dorfA); } else band(G, s.p, s.b, .03, asph, a => deck(s, a[2], a[3])); for (const o of [-1, 1]) { const q = []; for (let i = 0; i < s.p.length; i += 2) { const k = Math.min(i, s.p.length - 4), tx = s.p[k + 2] - s.p[k], tz = s.p[k + 3] - s.p[k + 1], l = Math.hypot(tx, tz); q.push(s.p[i] - tz / l * o * (s.b / 2 + .25), s.p[i + 1] + tx / l * o * (s.b / 2 + .25)); } for (let i = 0; i < q.length - 2; i += 2) { const ya = deck(s, i, 0), yb = deck(s, i, 1), A = [q[i], q[i + 1]], C = [q[i + 2], q[i + 3]]; if (s.k === 'secondary' || s.n === 'Wiesenweg') { bruecke(A, C, ya, yb, o, s.n === 'Wiesenweg' ? '#8fa8c2' : undefined); continue; } Br.viereck([A[0], ya - 2.2, A[1]], [C[0], yb - 2.2, C[1]], [C[0], yb + .85, C[1]], [A[0], ya + .85, A[1]], stein); const w = Math.atan2(C[1] - A[1], C[0] - A[0]); Br.quader((A[0] + C[0]) / 2, (A[1] + C[1]) / 2, w, Math.hypot(C[0] - A[0], C[1] - A[1]) / 2, .22, Math.min(ya, yb) + .7, Math.max(ya, yb) + .95, stein); } } continue; }
     if (haupt && ort) { band(G, s.p, s.b + 2.6, .055, geh); }
-    const f = s.s || s.k === 'service' && s.n === 'Mühlweg' ? (ort ? dorfA : asph) : s.k === 'track' ? schot : pfadF, h = haupt ? .1 : s.s ? .08 : .07; band(G, s.p, s.b, h, f); if (s.b > 2.5) for (const i of [0, s.p.length - 2]) kappe(G, s.p[i], s.p[i + 1], s.b / 2, h - .004, f);
+    const f = s.s || s.k === 'service' && s.n === 'Mühlweg' ? (ort ? dorfA : asph) : s.k === 'track' ? schot : pfadF, h = haupt ? .1 : s.s ? .08 : .07; if (s.k === 'service' && !s.n && Schoen.imHof(mx, mz)) { G.art = 3; if (s.p[0] === s.p.at(-2)) Welt.hofweg = s.p; } band(G, s.p, s.b, h, f); G.art = 0; if (s.b > 2.5) for (const i of [0, s.p.length - 2]) kappe(G, s.p[i], s.p[i + 1], s.b / 2, h - .004, f);
     if (/secondary/.test(s.k) && ort && !s.br) { let rest = 0; for (let i = 0; i < s.p.length - 2; i += 2) { const [ax, az, bx, bz] = s.p.slice(i, i + 4), l = Math.hypot(bx - ax, bz - az); for (let d = (6 - rest) % 6; d < l; d += 6) { const e = Math.min(l, d + 2.6), x = ax + (bx - ax) * d / l, z = az + (bz - az) * d / l; if (x > -150 && x < 95 && z < -122 && e - d > .8) band(G, [x, z, ax + (bx - ax) * e / l, az + (bz - az) * e / l], .14, .125, F('#e8e6e0')); } rest = (rest + l) % 6; } } // Mittelstreifen im Ort zwischen Schloss und Brücke
     if (/secondary/.test(s.k) && !ort) for (const o of [-1, 1]) { const q = []; for (let i = 0; i < s.p.length; i += 2) { const k = Math.max(0, i - 2), n = Math.min(s.p.length - 2, i + 2), tx = s.p[n] - s.p[k], tz = s.p[n + 1] - s.p[k + 1], l = Math.hypot(tx, tz) || 1; q.push(s.p[i] - tz / l * o * (s.b / 2 - .3), s.p[i + 1] + tx / l * o * (s.b / 2 - .3)); } band(G, q, .14, .125, F('#e8e6e0')); } }
   { const m = stoff({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }, 2, .72); const n = new THREE.Mesh(G.geo(), m); n.receiveShadow = true; szene.add(n); }
@@ -170,11 +173,11 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
   // Amtliches Haus: vermessene Wände und Dachflächen, dazu Fenster, Türen und Tore nach Größe und Nutzung
   const amtlich = h => {
     const [x0, by, z0] = h.b, P = i => [x0 + h.v[3 * i] / 20, by + h.v[3 * i + 1] / 20, z0 + h.v[3 * i + 2] / 20], df = h.df ? F(h.df) : dachfarbe(h), halle = !h.haus && h.g > 620 || /industrial|commercial|sports_hall|school/.test(h.t), haus = h.haus || !halle && h.a && h.g > 45 || /retail|public|fire|kinder|school/.test(h.t), scheune = !haus && !halle && h.g > 70;
-    const wf = h.wf ? F(h.wf) : h.i === 1438501 ? F('#b98268') : halle ? F(['#d8d4ca', '#cfc6b4', '#dcdcd6'][R() * 3 | 0]) : haus || R() < .3 ? waende[R() * waende.length | 0] : scheunen[R() * scheunen.length | 0]; let tuer = true, tor = !haus && h.g > 16, spitze = null;
-    h.r.forEach(([ix, frei], k) => { const p = ix.map(P), f = h.df ? (h.west && p.reduce((s, q) => s + q[0], 0) / p.length < h.p.filter((_, i) => !(i & 1)).reduce((a, b) => a + b) / (h.p.length / 2) - 1 ? F(h.west) : df) : (h.rf[k] ? dachfarbe({ f: h.rf[k] }, df) : df).clone().lerp(df, .45), pt = p.map(q => new THREE.Vector2(q[0], q[2])), d = .14; for (const t of THREE.ShapeUtils.triangulateShape(pt, [])) dach.dreieck(...t.map(i => [p[i][0], p[i][1] + d, p[i][2]]), f); const fk = f.clone().multiplyScalar(.7);
+    const wf = h.wf ? F(h.wf) : h.i === 1438501 ? F('#b98268') : halle ? F(['#d8d4ca', '#cfc6b4', '#dcdcd6'][R() * 3 | 0]) : haus || R() < .3 ? waende[R() * waende.length | 0] : scheunen[R() * scheunen.length | 0]; let tuer = true, tor = !haus && h.g > 16, spitze = null; const hofhaus = Schoen.haus(h);
+    h.r.forEach(([ix, frei], k) => { const p = ix.map(P), f = h.df ? (h.west && p.reduce((s, q) => s + q[0], 0) / p.length < h.p.filter((_, i) => !(i & 1)).reduce((a, b) => a + b) / (h.p.length / 2) - 1 ? F(h.west) : df) : (h.rf[k] ? dachfarbe({ f: h.rf[k] }, df) : df).clone().lerp(df, .45), pt = p.map(q => new THREE.Vector2(q[0], q[2])), d = .14; dach.art = hofhaus && f.r > f.b * 1.25 ? 1 : 0; for (const t of THREE.ShapeUtils.triangulateShape(pt, [])) dach.dreieck(...t.map(i => [p[i][0], p[i][1] + d, p[i][2]]), f); dach.art = 0; const fk = f.clone().multiplyScalar(.7);
       p.forEach((a, i) => { const b = p[(i + 1) % p.length]; if (frei >> i & 1) dach.viereck([a[0], a[1] - .06, a[2]], [b[0], b[1] - .06, b[2]], [b[0], b[1] + d, b[2]], [a[0], a[1] + d, a[2]], fk); const m = (a[1] + b[1]) / 2; if (!(frei >> i & 1) && Math.abs(a[1] - b[1]) < .3 && (!spitze || m > spitze[1])) spitze = [a[0], m, a[2], b[0], b[2]]; }); });
     const seiten = h.ohneWand ? [] : h.w.map(ix => { const p = ix.map(P), lo = Math.min(...p.map(q => q[1])); let e = null, l = 0; p.forEach((a, i) => { const b = p[(i + 1) % p.length], q = Math.hypot(b[0] - a[0], b[2] - a[2]); if (a[1] < lo + .4 && b[1] < lo + .4 && q > l) { l = q; e = [a, b]; } }); return { p, lo, e, l }; }).sort((a, b) => b.l - a.l);
-    for (const { p, lo, e, l } of seiten) {
+    wand.art = !hofhaus ? 0 : h.stein ? 4 : 2; for (const { p, lo, e, l } of seiten) {
       if (!e) { for (let i = 1; i < p.length - 1; i++) wand.dreieck(p[0], p[i], p[i + 1], wf); continue; }
       const [a, b] = e, hoch = lo > roh((a[0] + b[0]) / 2, (a[2] + b[2]) / 2) + 1.6, ux = (b[0] - a[0]) / l, uz = (b[2] - a[2]) / l, uv = p.map(q => new THREE.Vector2((q[0] - a[0]) * ux + (q[2] - a[2]) * uz, !hoch && q[1] < lo + .06 ? q[1] - 1.2 : q[1]));
       for (const t of THREE.ShapeUtils.triangulateShape(uv, [])) wand.dreieck(...t.map(i => [p[i][0], uv[i].y, p[i][2]]), wf);
@@ -187,7 +190,7 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
         else if (tor && !hoch && i === n >> 1 && ob > erd + 2) { kleb(x, z, wr, Math.min(scheune ? 3.2 : 2.4, l - .4), erd - .05, Math.min(ob, erd + (scheune ? 3.3 : 2.1)), 'tor'); tor = false; } else if (scheune && R() < .45 && ob > y + 3.3) kleb(x, z, wr, .8, y + 2.3, y + 3.1, 'fenster', R() < .08); }
       if (haus && !hoch && !Welt.imHaus(mx + nx * .4, mz + nz * .4)) { const o = .04; wand.viereck([a[0] + nx * o, lo - 1, a[2] + nz * o], [b[0] + nx * o, lo - 1, b[2] + nz * o], [b[0] + nx * o, Math.max(lo, roh(b[0], b[2])) + .45, b[2] + nz * o], [a[0] + nx * o, Math.max(lo, roh(a[0], a[2])) + .45, a[2] + nz * o], sockel); }
     }
-    if (haus && spitze && !h.kahl && !h.ohneKamin) { const t = .25 + R() * .5, x = spitze[0] + (spitze[3] - spitze[0]) * t, z = spitze[2] + (spitze[4] - spitze[2]) * t; wand.quader(x, z, Math.atan2(spitze[4] - spitze[2], spitze[3] - spitze[0]), .32, .32, spitze[1] - 1, spitze[1] + .85, F('#8d5a48')); }
+    wand.art = 0; if (haus && spitze && !h.kahl && !h.ohneKamin) { const t = .25 + R() * .5, x = spitze[0] + (spitze[3] - spitze[0]) * t, z = spitze[2] + (spitze[4] - spitze[2]) * t; wand.quader(x, z, Math.atan2(spitze[4] - spitze[2], spitze[3] - spitze[0]), .32, .32, spitze[1] - 1, spitze[1] + .85, F('#8d5a48')); }
   };
   const besonders = new Set([100713233, 100713432, 171786935, 189115278, 1084453973, 144940053, 100713423]);
   for (const h of D.haeuser) {
@@ -217,6 +220,7 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
     });
   }
 
+  Welt.buesche = []; Welt.buschN = new Netz();
   Genau.bauen({ wand, dach, kleb, roh, F, szene, band });
 
   // ---------- Evangelische Kirche (nach Foto: roter Sandstein, Turm mit Umgang und Spitzhelm im Süden) ----------
@@ -235,7 +239,7 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
     Welt.turm = [t[0], by, t[1]]; }
 
   // ---------- Schloss (nach Fotos: heller Putz, Sandstein, Mansarddach, Torbau, Pavillon mit Veranda) ----------
-  { const h = D.haeuser.find(q => q.i === 100713432), y = h.y = 306.7, putz = F('#eed9cc'), sst = F('#b98067'), dl = Math.atan2(-196.5 + 269.2, -11.6 + 36.2);
+  wand.art = 2; dach.art = 6; { const h = D.haeuser.find(q => q.i === 100713432), y = h.y = 306.7, putz = F('#eed9cc'), sst = F('#b98067'), dl = Math.atan2(-196.5 + 269.2, -11.6 + 36.2);
     const mans = (cx, cz, w, lu, lv, tr, hh = 0) => { wand.quader(cx, cz, w, lu, lv, h.lo, tr, putz, false); wand.quader(cx, cz, w, lu + .06, lv + .06, h.lo, y + .8, sst, false); wand.quader(cx, cz, w, lu + .25, lv + .25, tr - .3, tr, sst); dach.stumpf(cx, cz, w, lu + .45, lv + .45, tr, lu - 1, lv - 1, tr + 3.9 + hh * .5, schiefer); dach.stumpf(cx, cz, w, lu - 1, lv - 1, tr + 3.9 + hh * .5, Math.max(.05, lu - lv), .05, tr + 6.6 + hh, schiefer);
       for (const e of ecken(cx, cz, w, lu - .2, lv - .2)) wand.quader(e[0], e[1], w, .35, .35, h.lo, tr - .3, sst, false);
       for (const [wn, hl, hb] of [[w, lu, lv], [w + Math.PI, lu, lv], [w + Math.PI / 2, lv, lu], [w - Math.PI / 2, lv, lu]]) { const nx = Math.sin(wn), nz = -Math.cos(wn), n = Math.floor((2 * hl - 1.6) / 3), ab = (2 * hl - 1.2) / n; for (let i = 0; i < n; i++) { const s = -hl + .6 + ab * (i + .5), x = cx + nx * (hb + .08) + Math.cos(wn) * s, z = cz + nz * (hb + .08) + Math.sin(wn) * s; if (Welt.imHaus(x + nx * .8, z + nz * .8)) continue; kleb(x, z, wn, 1.35, y + 1.4, y + 3.3, 'stein', R() < .5); kleb(x, z, wn, 1.35, y + 4.9, y + 6.8, 'stein', R() < .45); if (i % 2 === 0 && hl > 8) { const gx = x - nx * .75, gz = z - nz * .75; wand.quader(gx, gz, wn, .55, .55, tr + .5, tr + 2, F('#f1e7d2')); dach.quader(gx, gz, wn, .7, .7, tr + 2, tr + 2.15, schiefer); kleb(gx + nx * .6, gz + nz * .6, wn, .75, tr + .75, tr + 1.8, 'fenster', R() < .4); } } } };
@@ -247,9 +251,12 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
     const pv = lage(sc[0], sc[1], s[2], 11.2, 0); mans(pv[0], pv[1], s[2], 6, 6.1, tr + .3, .5); const kz = lage(pv[0], pv[1], s[2], 0, 0); wand.quader(kz[0], kz[1], s[2], .5, .9, tr + 6, tr + 8.6, F('#6b5a52'));
     const ve = lage(pv[0], pv[1], s[2], 7.7, 0), wss = F('#f7f4ec'); wand.quader(ve[0], ve[1], s[2], 1.75, 5.6, h.lo, y + .9, sst); wand.quader(ve[0], ve[1], s[2], 1.85, 5.8, y + 4.2, y + 4.55, wss); for (let i = 0; i < 5; i++) { const p = lage(ve[0], ve[1], s[2], 1.6, -5.3 + i * 2.65); wand.quader(p[0], p[1], s[2], .13, .13, y + .9, y + 4.2, wss, false); } { const p = lage(ve[0], ve[1], s[2], 1.75, 0); wand.quader(p[0], p[1], s[2], .05, 5.7, y + 4.55, y + 5.4, wss); }
     // Torbau quer durch den Langbau
+    wand.art = 4;
     const rz = q(37.3, 5.6), wq = dl + Math.PI / 2; wand.quader(rz[0], rz[1], wq, 6.6, 4.3, h.lo, y + 3.9, sst, false); wand.quader(rz[0], rz[1], wq, 6.55, 4.25, y + 3.9, y + 12.4, sst, false); giebel([rz[0], rz[1], wq, 6.5, 4.25], y + 12, y + 12.4, .6, sst, schiefer, .4, sst);
     for (const e of ecken(rz[0], rz[1], wq, 6.45, 4.05)) wand.quader(e[0], e[1], wq, .3, .3, h.lo, y + 12.4, sst, false);
     for (const o of [-1, 1]) { const f0 = lage(rz[0], rz[1], wq, o * 6.72, 0); kleb(f0[0], f0[1], dl, 3.2, y - .3, y + 3.7, 'tor'); for (const d of [-2.4, 0, 2.4]) { const p = lage(rz[0], rz[1], wq, o * 6.72, d); kleb(p[0], p[1], dl, 1.35, y + 4.9, y + 6.8, 'stein', true); kleb(p[0], p[1], dl, 1.1, y + 9.2, y + 10.6, 'fenster', false); } } }
+
+  wand.art = dach.art = 0;
 
   // Riedesel-Kapelle: siehe Genau.kapelle
 
@@ -268,6 +275,8 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
   Welt.mLicht = stoff({ map: tag, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: nachtT, emissiveIntensity: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   for (const [n, m, s] of [[wand, mw, 1], [dach, md, 1], [fen, mf, 0], [licht, Welt.mLicht, 0], [Br, mw, 1]]) { const q = new THREE.Mesh(n.geo(), m); q.castShadow = !!s; q.receiveShadow = true; szene.add(q); }
 
+  { const q = Welt.buschnetz = new THREE.Mesh(Welt.buschN.geo(), md); q.castShadow = q.receiveShadow = true; szene.add(q); }
+
   // ---------- Hecken, Mauern ----------
   { const N = new Netz(), he = F('#4f6b35'), ma = F('#a58671'); for (const h of D.hecken) for (let i = 0; i < h.p.length - 2; i += 2) { const ax = h.p[i], az = h.p[i + 1], L = Math.hypot(h.p[i + 2] - ax, h.p[i + 3] - az), n = Math.max(1, Math.ceil(L / 5)), w = Math.atan2(h.p[i + 3] - az, h.p[i + 2] - ax); for (let k = 0; k < n; k++) { const t = (k + .5) / n, x = ax + (h.p[i + 2] - ax) * t, z = az + (h.p[i + 3] - az) * t; if (Welt.weg(x, z)?.rand < .3) continue; const y = roh(x, z); if (h.k === 'fence') { N.quader(x, z, w, .06, .06, y - .3, y + 1.2, holz); N.quader(x, z, w, L / n / 2, .03, y + .8, y + .95, holz); } else N.quader(x, z, w, L / n / 2 + .1, h.k === 'wall' ? .25 : .55, y - .6, y + (h.k === 'wall' ? 1.3 : 1.2 + R() * .35), h.k === 'wall' ? ma : he.clone().multiplyScalar(.85 + R() * .3)); } }
     const m = new THREE.Mesh(N.geo(), mw); m.castShadow = m.receiveShadow = true; szene.add(m); }
@@ -282,15 +291,15 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
   const stamm = (h, r) => farb(new THREE.CylinderGeometry(r * .6, r, h, 5, 1, true).translate(0, h / 2, 0), rinde, rinde);
   const formen = [[vereint([stamm(5, .32), farb(kugel(1, 3.3, 0, 7.2, 0, 1.05), laub1, laub2), farb(kugel(0, 2.1, 1.9, 5.7, .8, .9), laub1, laub2), farb(kugel(0, 1.9, -1.6, 6, -1.2, .9), laub1, laub2)]), vereint([farb(kugel(0, 3.8, 0, 6.8, 0, 1.15), laub1, laub2)])],
     [vereint([stamm(3, .28), ...[[2.7, 5, 4.2], [2.1, 4.6, 7.4], [1.4, 4.4, 10.4]].map(([r, h, y]) => farb(new THREE.ConeGeometry(r, h, 7, 1, true).translate(0, y, 0), nad1, nad2))]), vereint([farb(new THREE.ConeGeometry(2.6, 11.5, 5, 1, true).translate(0, 6.8, 0), nad1, nad2)])]];
-  const mb = stoff({ vertexColors: true, side: THREE.DoubleSide }, 0, .8), kach = new Map(), KG = 240; for (const b of baeume) { const k = Math.floor(b[0] / KG) + ',' + Math.floor(b[1] / KG) + ',' + b[2]; if (!kach.has(k)) kach.set(k, []); kach.get(k).push(b); }
-  Welt.kacheln = []; const o = new THREE.Object3D(), fa = new THREE.Color();
-  for (const l of kach.values()) { const art = l[0][2], paar = formen[art].map(g => new THREE.InstancedMesh(g, mb, l.length)); let sx = 0, sz = 0; l.forEach(([x, z, , g], i) => { sx += x; sz += z; o.position.set(x, roh(x, z) - .25, z); o.rotation.y = R() * TAU; const hs = g / (art ? 12.6 : 10.7), b = Math.min(hs * 1.5, .16 + hs * (art ? .62 : .8)) * (.88 + R() * .24); o.scale.set(b, hs, b); o.updateMatrix(); fa.setHSL(.2 + R() * .06, .18, .72 + R() * .26); if (art) fa.setRGB(.85 + R() * .2, .9 + R() * .15, .85); Genau.baumfarbe(x, z, fa); paar.forEach(m => { m.setMatrixAt(i, o.matrix); m.setColorAt(i, fa); }); }); paar.forEach(m => { m.computeBoundingSphere(); m.receiveShadow = false; szene.add(m); }); paar[0].castShadow = true; Welt.kacheln.push({ x: sx / l.length, z: sz / l.length, nah: paar[0], fern: paar[1] }); }
+  const mb = stoff({ vertexColors: true, side: THREE.DoubleSide }, 0, .8), kach = new Map(), KG = 240; for (const b of baeume) { const k = Math.floor(b[0] / KG) + ',' + Math.floor(b[1] / KG) + ',' + b[2] + (Math.hypot(b[0] - Schoen.mitte[0], b[1] - Schoen.mitte[1]) < 75 ? 'hof' : ''); if (!kach.has(k)) kach.set(k, []); kach.get(k).push(b); }
+  Welt.hofbaeume = []; Welt.hofnetze = []; Welt.kacheln = []; const o = new THREE.Object3D(), fa = new THREE.Color();
+  for (const [kn, l] of kach) { const hof = kn.endsWith('hof'); const art = l[0][2], paar = formen[art].map(g => new THREE.InstancedMesh(g, mb, l.length)); let sx = 0, sz = 0; l.forEach(([x, z, , g], i) => { sx += x; sz += z; o.position.set(x, roh(x, z) - .25, z); o.rotation.y = R() * TAU; const hs = g / (art ? 12.6 : 10.7), b = Math.min(hs * 1.5, .16 + hs * (art ? .62 : .8)) * (.88 + R() * .24); o.scale.set(b, hs, b); o.updateMatrix(); fa.setHSL(.2 + R() * .06, .18, .72 + R() * .26); if (art) fa.setRGB(.85 + R() * .2, .9 + R() * .15, .85); Genau.baumfarbe(x, z, fa); if (hof) Welt.hofbaeume.push({ x, z, art, matrix: o.matrix.clone(), farbe: fa.clone() }); paar.forEach(m => { m.setMatrixAt(i, o.matrix); m.setColorAt(i, fa); }); }); paar.forEach(m => { m.computeBoundingSphere(); m.receiveShadow = false; szene.add(m); }); paar[0].castShadow = true; Welt.kacheln.push({ x: sx / l.length, z: sz / l.length, nah: paar[0], fern: paar[1], hof }); if (hof) Welt.hofnetze.push(...paar); }
   Welt.baumzahl = baeume.length;
-  Welt.sicht = (x, z, weit) => { for (const k of Welt.kacheln) { const n = Math.hypot(k.x - x, k.z - z) < weit; k.nah.visible = n; k.fern.visible = !n; } for (const b of Welt.boeden) { const i = b.plan[Math.hypot(b.x - x, b.z - z) < (weit ? 700 : 1300) ? 0 : 1]; if (b.g.index !== i) b.g.setIndex(i); } };
+  Welt.sicht = (x, z, weit) => { for (const k of Welt.kacheln) { const n = Math.hypot(k.x - x, k.z - z) < weit; const weg = k.hof && Schoen.aktiv; k.nah.visible = n && !weg; k.fern.visible = !n && !weg; } for (const b of Welt.boeden) { const i = b.plan[Math.hypot(b.x - x, b.z - z) < (weit ? 700 : 1300) ? 0 : 1]; if (b.g.index !== i) b.g.setIndex(i); } };
 
   // ---------- Gras rund um das Rad ----------
   { const g = new THREE.BufferGeometry(), p = [], n = [], c = [], a = F('#6d9443'), b = F('#a9c96c'); for (let i = 0; i < 7; i++) { const w = i * 2.4, r = .05 + (i % 3) * .07, x = Math.cos(w) * r, z = Math.sin(w) * r, dx = Math.cos(w + 1.3) * .03, dz = Math.sin(w + 1.3) * .03, h = .2 + (i * 37 % 10) * .022; p.push(x - dx, 0, z - dz, x + dx, 0, z + dz, x * 2.1, h, z * 2.1); for (let k = 0; k < 3; k++) { n.push(0, 1, 0); const q = k === 2 ? b : a; c.push(q.r, q.g, q.b); } } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
-    const N = handy ? 26 : 44, st = handy ? 1.15 : .95, m = new THREE.InstancedMesh(g, stoff({ vertexColors: true, side: THREE.DoubleSide }, 0, .8), N * N); m.frustumCulled = false; m.receiveShadow = true; szene.add(m); let ax = 1e9, az = 1e9; const q = new THREE.Object3D();
+    const N = handy ? 26 : 44, st = handy ? 1.15 : .95, hm = stoff({ vertexColors: true, side: THREE.DoubleSide }, 0, .8), m = new THREE.InstancedMesh(g, hm, N * N); Welt.halm = { g, m: hm }; m.frustumCulled = false; m.receiveShadow = true; szene.add(m); let ax = 1e9, az = 1e9; const q = new THREE.Object3D();
     Welt.gras = (x, z, da) => { m.visible = da && !Welt.uniform.uSchnee.value; if (!m.visible) return; const gx = Math.round(x / st), gz = Math.round(z / st); if (Math.abs(gx - ax) + Math.abs(gz - az) < 3) return; ax = gx; az = gz; let k = 0; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const u = gx + i - N / 2, v = gz + j - N / 2, h = Math.abs(Math.sin(u * 127.1 + v * 311.7) * 43758.5) % 1, h2 = h * 97 % 1, px = (u + h) * st, pz = (v + h2) * st; if (h2 * 31 % 1 > .72 || (Welt.weg(px, pz)?.rand ?? 9) < .9 + h * .8 || Welt.imHaus(px, pz) || Welt.nass(px, pz) || Genau.platz(px, pz) || Genau.kies(px, pz)) continue; q.position.set(px, roh(px, pz) - .02, pz); q.rotation.y = h * 6; q.scale.setScalar(.4 + h2 * .5); q.updateMatrix(); m.setMatrixAt(k++, q.matrix); } m.count = k; m.instanceMatrix.needsUpdate = true; }; }
 
   // ---------- Laternen ----------
