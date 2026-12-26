@@ -84,9 +84,9 @@
   // ---------- Bedienung ----------
   fahrzeug(merke.lies('gokart', false), true); $('w-rad').onclick = () => fahrzeug(false, true); $('w-kart').onclick = () => fahrzeug(true, true); $('tausch').onclick = () => { fahrzeug(!gokart); $('bild').focus(); };
   $('los').onclick = () => losAb(20, -230); $('rund').onclick = rundfahrt; $('fliegen').onclick = () => { flug.x = f.x; flug.z = f.z; flug.d = 420; flug.w = f.w + Math.PI; flug.ruhe = false; wechsel('flug'); };
-  let zeit = merke.lies('zeit', 'tag'), schnee = merke.lies('schnee', false); if (!Welt.stimmung[zeit]) zeit = 'tag';
-  const stimmen = () => { Welt.setzeStimmung(zeit, schnee); for (const k of ['tag', 'abend', 'nacht']) $('z-' + k).setAttribute('aria-pressed', k === zeit); $('schnee').setAttribute('aria-pressed', !!schnee); lampe.intensity = zeit === 'nacht' ? (schnee ? 35 : 90) : zeit === 'abend' ? 8 : 0; merke.setz('zeit', zeit); merke.setz('schnee', schnee); };
-  for (const k of ['tag', 'abend', 'nacht']) $('z-' + k).onclick = () => { zeit = k; stimmen(); }; $('schnee').onclick = () => { schnee = !schnee; stimmen(); }; stimmen();
+  let zeit = merke.lies('zeit', 'tag'), schnee = merke.lies('schnee', false), nebel = merke.lies('nebel', false); if (!Welt.stimmung[zeit]) zeit = 'tag';
+  const stimmen = () => { Welt.setzeStimmung(zeit, schnee, nebel); for (const k of ['tag', 'abend', 'nacht']) $('z-' + k).setAttribute('aria-pressed', k === zeit); $('schnee').setAttribute('aria-pressed', !!schnee); $('nebel').setAttribute('aria-pressed', !!nebel); lampe.intensity = zeit === 'nacht' ? (schnee ? 35 : 90) : zeit === 'abend' ? 8 : 0; merke.setz('zeit', zeit); merke.setz('schnee', schnee); merke.setz('nebel', nebel); };
+  for (const k of ['tag', 'abend', 'nacht']) $('z-' + k).onclick = () => { zeit = k; stimmen(); }; $('schnee').onclick = () => { schnee = !schnee; stimmen(); }; $('nebel').onclick = () => { nebel = !nebel; stimmen(); }; stimmen();
   // Schöne Ansicht: Oberflächen, Licht und echte Bäume (schoen.js)
   const schoen = (an, still) => {
     Schoen.setze(an, ren, szene, kam, handy); $('schoen').setAttribute('aria-pressed', an); merke.setz('schoen', an); if (still) return;
@@ -160,7 +160,7 @@
     // Bei langsamen Geräten die Auflösung senken
     bilder++; if (roh < .5) summe += roh; if (bilder % 60 === 0) { const s = summe / 60; summe = 0; if (s > .034 && sparen < 5 && !document.hidden) { sparen++; if (sparen === 3) schatten(); dichte = Math.max(.6, dichte * .82); ren.setPixelRatio(dichte); groesse(); } }
   }
-  window.Spiel = { schoen, SPORT, f, flug, D, ORTE, netz, route, losAb, rundfahrt, fahrzeug, fahre, ren, kam, stand: () => ({ modus, dichte, i: autos?.i, n: autos?.weg.length, stempel: gesammelt.size, gesehen: autos?.gesehen?.size }), ueberAus: () => ueber = null, haltan: () => ren.setAnimationLoop(null), bild: t => bildlauf(t), setz: (z, s) => { zeit = z; schnee = s; stimmen(); } };
+  window.Spiel = { schoen, SPORT, f, flug, D, ORTE, netz, route, losAb, rundfahrt, fahrzeug, fahre, ren, kam, stand: () => ({ modus, dichte, i: autos?.i, n: autos?.weg.length, stempel: gesammelt.size, gesehen: autos?.gesehen?.size }), ueberAus: () => ueber = null, haltan: () => ren.setAnimationLoop(null), bild: t => bildlauf(t), setz: (z, s, n = false) => { zeit = z; schnee = s; nebel = n; stimmen(); } };
   // Stand über eine neue Fassung der Seite hinweg behalten
   const hot = window.claude?.hot; hot?.snapshot?.(() => ({ modus, x: f.x, z: f.z, w: f.w })); hot?.ready?.(d => { if (d?.modus && d.modus !== 'flug') { losAb(d.x, d.z); f.x = d.x; f.z = d.z; f.w = d.w; } });
   $('hinweis').textContent = handy ? 'Tippe ins Dorf, um dort loszufahren. Mit zwei Fingern drehst und zoomst du.' : 'Klick ins Dorf, um dort loszufahren. Ziehen verschiebt, rechte Maustaste dreht, Mausrad zoomt.';
