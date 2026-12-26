@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Stockhausen in 3D</title>
-<meta name="description" content="Stockhausen im Vogelsberg als 3D-Spiel im Browser: das Dorf überfliegen, mit Fahrrad oder Gokart durch die Straßen fahren und Stempel an dreizehn Orten sammeln.">
+<meta name="description" content="Stockhausen im Vogelsberg als 3D-Spiel im Browser: das Dorf überfliegen, zu Fuß, mit Fahrrad oder Gokart durch die Straßen und Stempel an dreizehn Orten sammeln.">
 <link rel="canonical" href="https://stockhausen-online.de/stockhausen-3d/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -60,12 +60,12 @@ button:focus-visible{outline:3px solid #1463c9;outline-offset:2px}
   <span class="gruppe"><button id="orte" aria-expanded="false">Orte <span id="zahl">0/13</span></button></span>
   <span class="gruppe" id="fliegwahl" hidden><button id="tausch">Ins Gokart</button><button id="fliegen">Fliegen</button></span>
 </nav>
-<section id="start"><p id="hinweis">Tippe ins Dorf, um dort loszufahren.</p><div class="wahl"><span class="gruppe" role="group" aria-label="Fahrzeug"><button id="w-rad" aria-pressed="true">Fahrrad</button><button id="w-kart" aria-pressed="false">Gokart</button></span></div><div class="knoepfe"><button class="gross" id="los">Losfahren</button><button class="gross hell" id="rund">Rundfahrt ansehen</button></div></section>
+<section id="start"><p id="hinweis">Tippe ins Dorf, um dort zu starten.</p><div class="wahl"><span class="gruppe" role="group" aria-label="Unterwegs mit"><button id="w-rad" aria-pressed="true">Fahrrad</button><button id="w-kart" aria-pressed="false">Gokart</button><button id="w-fuss" aria-pressed="false">Zu Fuß</button></span></div><div class="knoepfe"><button class="gross" id="los">Losfahren</button><button class="gross hell" id="rund">Rundfahrt ansehen</button></div></section>
 <div id="tacho" hidden><span><b id="kmh">0</b> km/h</span><span id="ort"></span></div>
 <canvas id="minik" width="336" height="336" hidden aria-label="Übersichtskarte"></canvas>
 <div id="knueppel" hidden><i></i></div>
 <button id="klingel" hidden>Klingel</button>
-<aside id="liste" hidden><h2>Orte im Dorf</h2><p>Fahr hin und sammle den Stempel. Antippen setzt dich in die Nähe.</p><div id="listeninhalt"></div></aside>
+<aside id="liste" hidden><h2>Orte im Dorf</h2><p>Geh oder fahr hin und sammle den Stempel. Antippen setzt dich in die Nähe.</p><div id="listeninhalt"></div></aside>
 <div id="meldung" role="status"></div>
 <div id="quelle">Karte © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a> · Gelände, Häuser, Luftbild: <a href="https://hvbg.hessen.de">HVBG</a>, bearbeitet</div>
 <div id="laden"><strong>Stockhausen</strong><span id="schritt">Karte wird geladen</span><div><i id="balken"></i></div></div>
