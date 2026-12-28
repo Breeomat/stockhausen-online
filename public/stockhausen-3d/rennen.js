@@ -1,0 +1,120 @@
+// Gokart-Rennen über ein bis drei Runden. Am Rechner zu zweit: geteilter Bildschirm, links W A S D, rechts Pfeiltasten.
+// Am Handy allein auf Zeit, gelenkt mit dem Knopf links, die Bestzeit wird gemerkt.
+// Gestartet und je Bild aufgerufen wird es aus fahrt.js (modus 'rennen').
+'use strict';
+const Rennen = {
+  // Eckpunkte der Strecken (x, z); dazwischen gilt der kürzeste Weg im Straßennetz
+  STRECKEN: {
+    kurz: { name: 'Kurze Strecke', minuten: 2, punkte: [[30, -221], [88, -151], [291, 80], [312, -112], [360, -110], [350, -238], [173, -269], [86, -264], [33, -234], [30, -221]] },
+    lang: { name: 'Lange Strecke', minuten: 6, punkte: [[30, -221], [88, -151], [95, -86], [46, -74], [19, 37], [3, 215], [-33, 239], [-49, 288], [49, 306], [58, 279], [55, 251], [54, 228], [74, 216], [74, 182], [84, 103], [118, 18], [158, 42], [123, 144], [120, 304], [112, 377], [260, 385], [422, 389], [391, 345], [320, 344], [302, 260], [310, 232], [234, 134], [258, 97], [281, 116], [375, 235], [401, 202], [418, 125], [348, 108], [291, 98], [291, 80], [312, -112], [360, -110], [350, -238], [528, -249], [673, -243], [654, -323], [314, -314], [184, -292], [173, -269], [86, -264], [33, -234], [30, -221]] }
+  },
+  TASTEN: [{ vor: 'KeyW', rueck: 'KeyS', links: 'KeyA', rechts: 'KeyD', neu: ['KeyR'] }, { vor: 'ArrowUp', rueck: 'ArrowDown', links: 'ArrowLeft', rechts: 'ArrowRight', neu: ['Enter', 'NumpadEnter'] }],
+  FARBEN: ['#c8321f', '#1d5fb8'], NEU: ['R', 'Eingabetaste'],
+  laeuft: false, runden: 1, komma: Sprache.en ? '.' : ',',
+
+  // u: Werkzeuge aus fahrt.js (szene, ren, kart, raeder, lenkrad, stoffe, lampe, tasten, stick, merke, route, nahe, grund, D, handy, piep, beginn, ende)
+  init(u) {
+    this.u = u; const $ = i => document.getElementById(i); this.$ = $;
+    for (const s of Object.values(this.STRECKEN)) { const p = s.punkte.map(q => u.nahe(...q)), w = [p[0]]; for (let i = 1; i < p.length; i++) w.push(...u.route(p[i - 1], p[i]).slice(1)); s.weg = w.map(q => [q.x, q.z]); s.lang = [0]; for (let i = 1; i < w.length; i++) s.lang.push(s.lang[i - 1] + Math.hypot(w[i].x - w[i - 1].x, w[i].z - w[i - 1].z)); s.L = s.lang.at(-1); }
+    for (const [id, s] of Object.entries(this.STRECKEN)) { const b = $('r-' + id); this.zeichneKarte(b.querySelector('canvas'), s); b.onclick = () => this.start(id); }
+    this.n = u.handy ? 1 : 2; const titel = u.handy ? 'Rennen auf Zeit' : 'Rennen zu zweit'; $('rennen').textContent = tx(titel); $('r-titel').textContent = tx('Gokart-' + titel); $('rennwahl').setAttribute('aria-label', tx('Gokart-' + titel)); document.body.classList.toggle('allein', this.n === 1);
+    for (const r of [1, 2, 3]) $('r-r' + r).onclick = () => this.waehle(r); this.waehle(u.merke.lies('runden', 1)); $('r-neu').onclick = () => { if (this.laeuft && this.t >= 0 && this.fahrer[0].zeit === null) this.stelle(this.fahrer[0], this.fahrer[0].l, 0); };
+    $('r-zu').onclick = () => $('rennwahl').hidden = true; $('r-ende').onclick = () => u.ende(); $('r-raus').onclick = () => u.ende(); $('r-nochmal').onclick = () => this.start(this.id); $('r-andere').onclick = () => this.start(this.id === 'kurz' ? 'lang' : 'kurz');
+  },
+
+  waehle(r) { this.runden = [1, 2, 3].includes(r) ? r : 1; this.u.merke.setz('runden', this.runden); for (const q of [1, 2, 3]) this.$('r-r' + q).setAttribute('aria-pressed', q === this.runden); for (const [id, s] of Object.entries(this.STRECKEN)) { const z = this.n === 1 && this.u.merke.lies(this.schluessel(id), null); this.$('r-' + id).querySelector('small').textContent = tx((s.L * this.runden / 1000).toFixed(1).replace('.', this.komma) + ' km, etwa ' + s.minuten * this.runden + ' Minuten' + (z ? '. Bestzeit ' + this.zeitText(z) : '')); } },
+  schluessel(id) { return 'rennzeit-' + id + '-' + this.runden; },
+
+  // Strecke als Linie auf der Karte. Merkt sich die Umrechnung für die Punkte der Fahrer
+  zeichneKarte(c, s) {
+    const g = c.getContext('2d'), xs = s.weg.map(p => p[0]), zs = s.weg.map(p => p[1]), { hx, hz } = this.u.D, b = c.width, h = c.height, rand = 45, x0 = Math.min(...xs) - rand, x1 = Math.max(...xs) + rand, z0 = Math.min(...zs) - rand, z1 = Math.max(...zs) + rand, m = Math.min(b / (x1 - x0), h / (z1 - z0)), ox = b / 2 - (x0 + x1) / 2 * m, oz = h / 2 - (z0 + z1) / 2 * m, f = p => [p[0] * m + ox, p[1] * m + oz];
+    g.fillStyle = '#8aa35e'; g.fillRect(0, 0, b, h); g.drawImage(this.u.grund, -hx * m + ox, -hz * m + oz, 2 * hx * m, 2 * hz * m); g.lineJoin = g.lineCap = 'round';
+    for (const [d, farbe] of [[9, '#fff'], [5, '#e0201b']]) { g.lineWidth = d; g.strokeStyle = farbe; g.beginPath(); s.weg.forEach(p => g.lineTo(...f(p))); g.stroke(); }
+    for (let i = 1; i <= 7; i++) { const q = this.ort(s, s.L * i / 8), [x, y] = f([q.x, q.z]); g.save(); g.translate(x, y); g.rotate(Math.atan2(Math.cos(q.w), Math.sin(q.w))); g.beginPath(); g.moveTo(9, 0); g.lineTo(-6, -8); g.lineTo(-6, 8); g.closePath(); g.fillStyle = '#ffcc00'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#16181a'; g.stroke(); g.restore(); }
+    const [x, y] = f(s.weg[0]); g.beginPath(); g.arc(x, y, 8, 0, TAU); g.fillStyle = '#16181a'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); return f;
+  },
+
+  // Punkt und Richtung bei l Metern auf der Strecke
+  ort(s, l) { l = l > s.L ? l % s.L : Math.max(0, l); let i = 1; while (i < s.weg.length - 1 && s.lang[i] < l) i++; const a = s.weg[i - 1], b = s.weg[i], t = (l - s.lang[i - 1]) / (s.lang[i] - s.lang[i - 1] || 1); return { x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, w: Math.atan2(b[0] - a[0], b[1] - a[1]) }; },
+  // Nächster Punkt der Strecke zwischen l0 und l1 Metern: [Abstand, Meter]. sucheRunden zählt die Meter über alle Runden
+  sucheRunden(s, x, z, l0, l1) { l0 = Math.max(0, l0); l1 = Math.min(this.runden * s.L, l1); let best = [1e9, l0]; for (let r = Math.floor(l0 / s.L); r * s.L < l1; r++) { const q = this.suche(s, x, z, Math.max(0, l0 - r * s.L), Math.min(s.L, l1 - r * s.L)); if (q[0] < best[0]) best = [q[0], q[1] + r * s.L]; } return best; },
+  suche(s, x, z, l0, l1) { let best = [1e9, l0]; for (let i = 1; i < s.weg.length; i++) { if (s.lang[i] < l0 || s.lang[i - 1] > l1) continue; const a = s.weg[i - 1], b = s.weg[i], dl = s.lang[i] - s.lang[i - 1] || 1, dx = b[0] - a[0], dz = b[1] - a[1], t = klemm(((x - a[0]) * dx + (z - a[1]) * dz) / (dl * dl), Math.max(0, (l0 - s.lang[i - 1]) / dl), Math.min(1, (l1 - s.lang[i - 1]) / dl)), d = Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); if (d < best[0]) best = [d, s.lang[i - 1] + dl * t]; } return best; },
+
+  // Pfeile auf der Straße und Tor am Start
+  schmuecke(s) {
+    this.abbau(); const g = this.deko = new THREE.Group(), p = [], y = (x, z) => Welt.fahrHoehe(x, z) + .09;
+    for (let l = 22; l < s.L - 12; l += 22) { const o = this.ort(s, l), v = this.ort(s, l + 4), w = Math.atan2(v.x - o.x, v.z - o.z), sx = Math.sin(w), sz = Math.cos(w), pt = (a, b) => { const x = o.x + sx * a + sz * b, z = o.z + sz * a - sx * b; return [x, y(x, z), z]; }; for (const q of [-1, 1]) for (let k = 0; k < 2; k++) { const a = k / 2, b = (k + 1) / 2, e = [pt(1.1 - 1.3 * a, q * .95 * a), pt(1.1 - 1.3 * b, q * .95 * b), pt(.3 - 1.3 * b, q * .95 * b), pt(.3 - 1.3 * a, q * .95 * a)]; for (const i of [0, 1, 2, 0, 2, 3]) p.push(...e[i]); } }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: '#ffcc00', side: THREE.DoubleSide, transparent: true, opacity: .8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 128; const k = c.getContext('2d'); k.fillStyle = '#ffcc00'; k.fillRect(0, 0, 1024, 128); for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { k.fillStyle = (i + j) % 2 ? '#16181a' : '#fff'; k.fillRect(i * 32, j * 32, 32, 32); k.fillRect(832 + i * 32, j * 32, 32, 32); } k.fillStyle = '#16181a'; k.font = '700 96px "Barlow Semi Condensed",Arial'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(tx('START · ZIEL'), 512, 68); const bild = new THREE.CanvasTexture(c); bild.colorSpace = THREE.SRGBColorSpace; bild.anisotropy = 8;
+    const o = this.ort(s, 0), tor = new THREE.Group(), schw = new THREE.MeshLambertMaterial({ color: '#16181a' }), h = Welt.fahrHoehe(o.x, o.z), wz = this.ort(s, s.L).w, w = o.w + Math.atan2(Math.sin(wz - o.w), Math.cos(wz - o.w)) / 2; tor.position.set(o.x, h, o.z); tor.rotation.y = w; const banner = new THREE.Mesh(new THREE.BoxGeometry(9.6, 1.2, .16), [schw, schw, schw, schw, 0, 1].map(m => typeof m === 'number' ? new THREE.MeshBasicMaterial({ map: bild }) : m)); banner.position.y = 5; tor.add(banner);
+    for (const q of [-1, 1]) { const x = o.x + Math.cos(w) * 4.8 * q, z = o.z - Math.sin(w) * 4.8 * q, u = Math.min(0, Welt.hoehe(x, z) - h) - .3, m = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, 5.6 - u, 10), schw); m.position.set(q * 4.8, (5.6 + u) / 2, 0); m.castShadow = true; tor.add(m); } g.add(tor); this.u.szene.add(g);
+  },
+  abbau() { if (!this.deko) return; this.deko.traverse(o => { if (!o.isMesh) return; o.geometry.dispose(); for (const m of [o.material].flat()) { m.map?.dispose(); m.dispose(); } }); this.u.szene.remove(this.deko); this.deko = null; },
+
+  // Zweites Gokart als Kopie des vorhandenen, mit eigener Farbe
+  baueKarts() {
+    if (this.fahrer) return; const { kart, raeder, lenkrad, stoffe, szene } = this.u, liste = o => { const l = []; o.traverse(q => l.push(q)); return l; }, alt = liste(kart);
+    this.fahrer = [0, 1].map(nr => { const g = new THREE.Group(), k = kart.clone(true), neu = liste(k), rot = new THREE.MeshLambertMaterial({ color: this.FARBEN[nr] }), helm = new THREE.MeshLambertMaterial({ color: nr ? '#f4f1ea' : '#ffcc00' }), von = o => neu[alt.indexOf(o)]; for (const o of neu) if (o.material === stoffe.rot) o.material = rot; else if (o.material === stoffe.helm) o.material = helm; k.visible = true; k.rotation.set(0, 0, 0); g.add(k); g.visible = false; szene.add(g);
+      return { nr, g, k, raeder: raeder.map(([h, w, v]) => [von(h), von(w), v]), lenkrad: von(lenkrad), kam: new THREE.PerspectiveCamera(62, 1, .3, 14000), licht: new THREE.Matrix4(), schatten: null }; });
+  },
+
+  start(id) {
+    const { $, u } = this, s = this.STRECKEN[id]; this.id = id; this.s = s; this.baueKarts(); this.schmuecke(s); this.auf = this.zeichneKarte($('r-karte'), s); const c = $('r-karte'); this.kartenbild ||= document.createElement('canvas'); this.kartenbild.width = c.width; this.kartenbild.height = c.height; this.kartenbild.getContext('2d').drawImage(c, 0, 0);
+    $('rennwahl').hidden = $('r-ergebnis').hidden = true; $('r-streifen').hidden = false; this.t = -3.6; this.zaehler = 4; this.fertig = false; this.laeuft = true; this.nr = 0; this.dabei = this.fahrer.slice(0, this.n); this.L = s.L * this.runden; u.beginn();
+    for (const f of this.dabei) { Object.assign(f, { v: 0, l: 0, runde: 0, seit: 0, melden: 0, zeit: null, kd: undefined, lenk: 0, nick: 0, falsch: 0, ab: 0 }); this.stelle(f, 0, this.n === 1 ? 0 : f.nr ? -1.25 : 1.25); f.g.visible = true; }
+  },
+  // Gokart auf die Strecke stellen: l Meter, q Meter seitlich (links positiv)
+  stelle(f, l, q) { const o = this.ort(this.s, l), w = this.ort(this.s, l + 4), r = Math.atan2(w.x - o.x, w.z - o.z); f.x = o.x + Math.cos(r) * q; f.z = o.z - Math.sin(r) * q; const st = Welt.stoss(f.x, f.z, .75); if (st) { f.x = st[0]; f.z = st[1]; } f.w = f.kw = r; f.v = 0; f.y = Welt.fahrHoehe(f.x, f.z); f.falsch = f.ab = 0; },
+  ende() { if (!this.laeuft) return; this.laeuft = false; const { u, $ } = this; for (const f of this.fahrer) f.g.visible = false; this.abbau(); $('r-streifen').hidden = $('r-ergebnis').hidden = true; u.ren.setScissorTest(false); u.ren.setViewport(0, 0, innerWidth, innerHeight); const s = Welt.sonne.shadow; for (const f of this.fahrer) { if (f.schatten && f.schatten !== s.map) f.schatten.dispose(); f.schatten = null; } u.ren.shadowMap.needsUpdate = true; Schoen.platz(0); },
+
+  // Nach dem Ziel der Straße entlang ausrollen
+  ausrollen(f, dt) { f.l += f.v * dt; const o = this.ort(this.s, f.l + 4 + f.v * .5), e = Math.atan2(o.x - f.x, o.z - f.z) - f.w; return klemm(Math.atan2(Math.sin(e), Math.cos(e)) * 2.6, -1, 1); },
+  // Fahren wie das Gokart in fahrt.js (doppeltes Tempo des Fahrrads), nur ohne Umschalttaste
+  fahre(f, dt) {
+    const { tasten, stick } = this.u, T = this.TASTEN[f.nr], solo = this.n === 1, an = k => tasten.has(k) || solo && tasten.has(this.TASTEN[1][Object.keys(T).find(q => T[q] === k)]), frei = this.t >= 0 && f.zeit === null, tp = 2, gas = !frei ? 0 : an(T.vor) ? 1 : solo ? Math.max(0, stick.y) : 0, br = f.zeit !== null ? 1 : !frei ? 0 : an(T.rueck) ? 1 : solo ? Math.max(0, -stick.y - .25) * 1.3 : 0, lenk = this.t < 0 ? 0 : f.zeit !== null ? this.ausrollen(f, dt) : (an(T.links) ? 1 : 0) - (an(T.rechts) ? 1 : 0) || (solo ? -stick.x * Math.abs(stick.x) : 0);
+    if (this.t < 0) return this.zeige(f, 0, 0, 0);
+    const wg = Welt.weg(f.x, f.z), auf = wg && wg.rand < .6, fest = auf && wg.s.s, nass = !(auf && wg.s.br) && Welt.nass(f.x, f.z), sx = Math.sin(f.w), sz = Math.cos(f.w), hF = auf ? Welt.fahrHoehe : Welt.hoehe, steig = (hF(f.x + sx * 3, f.z + sz * 3) - hF(f.x - sx * 3, f.z - sz * 3)) / 6;
+    const v = f.v / tp, vmax = 8.6 * (nass ? .25 : fest ? 1 : auf ? .85 : .6); let a = gas * 3 * Math.max(0, 1 - v / vmax) - klemm(steig, -.3, .3) * (gas || v > .5 ? 5 : 0) - .012 * v * v - (nass ? 2.2 : fest ? .12 : auf ? .25 : .7) * Math.sign(v) * Math.min(1, Math.abs(v)); if (v > vmax * 1.05 && !fest) a -= (v - vmax) * 1.2; if (gas && v < 1.6) a = Math.max(a, 1.6); if (br) a -= v > .15 ? 5.6 * br : f.zeit === null && v > -1.4 ? 1.8 : 0; else if (v < 0 && !gas) a += 3;
+    f.v += a * tp * dt; if (f.zeit !== null) f.v = Math.max(0, f.v); if (!gas && !br && Math.abs(f.v) < .12 && Math.abs(steig) < .12) f.v = 0; f.v = klemm(f.v, -3, 34);
+    const dreh = lenk * Math.sign(f.v || 1) * Math.min(1.9, Math.abs(f.v) / (.9 + .5 * Math.abs(f.v)) + (gas && Math.abs(f.v) < 1 ? .35 : 0), 14 / Math.max(1, Math.abs(f.v))); f.w += dreh * dt; f.lenk += (lenk - f.lenk) * Math.min(1, dt * 8);
+    const { hx, hz } = this.u.D; f.x = klemm(f.x + Math.sin(f.w) * f.v * dt, -hx + 12, hx - 12); f.z = klemm(f.z + Math.cos(f.w) * f.v * dt, -hz + 12, hz - 12);
+    const s = Welt.stoss(f.x, f.z, .75); if (s) { f.x = s[0]; f.z = s[1]; const g = Math.sin(f.w) * s[2] + Math.cos(f.w) * s[3]; if (g < 0) f.v *= Math.max(0, 1 + g * 6 * dt - (-g > .7 ? .25 : 0)); }
+    if (f.zeit === null) { // Fortschritt nur der Reihe nach: wer abkürzt, muss zurück zu der Stelle, an der er die Strecke verlassen hat
+      const [d, l] = this.sucheRunden(this.s, f.x, f.z, f.l - 25, f.l + 30); f.ab = d > 14 ? f.ab + dt : 0; if (d < 12 && l > f.l) f.l = l; const o = this.ort(this.s, l); f.falsch = d < 14 && f.v > 2 && Math.cos(f.w - o.w) < -.5 ? f.falsch + dt : 0;
+      const r = Math.floor((f.l + .6) / this.s.L); if (r > f.runde && r < this.runden) { f.runde = r; f.rundenzeit = this.t - f.seit; f.seit = this.t; f.melden = 3; this.u.piep(784, .25); } f.melden = Math.max(0, f.melden - dt);
+      if (f.l > this.L - .6) { f.zeit = this.t; f.l = this.L; this.u.piep(1046, .5); this.ziel(); } }
+    this.zeige(f, dt, steig, dreh);
+  },
+  zeige(f, dt, steig, dreh) { const y = Welt.fahrHoehe(f.x, f.z); f.y += (y - f.y) * Math.min(1, dt * 16); if (Math.abs(y - f.y) > 2) f.y = y; f.nick += (Math.atan(steig) - f.nick) * Math.min(1, dt * 8); f.g.position.set(f.x, f.y, f.z); f.g.rotation.y = f.w; f.k.rotation.set(-f.nick, 0, klemm(dreh * f.v * .004, -.05, .05)); for (const [h, w, vorn] of f.raeder) { w.rotation.x += f.v * dt / .15; if (vorn) h.rotation.y = f.lenk * .4; } f.lenkrad.rotation.z = -f.lenk * 1.1; },
+  zeitText(t) { const h = Math.floor(t * 100 + 1e-6); return Math.floor(h / 6000) + ':' + String(Math.floor(h / 100) % 60).padStart(2, '0') + this.komma + String(h % 100).padStart(2, '0'); },
+  ziel() { const [a, b] = this.fahrer, { $, u } = this; $('r-andere').textContent = tx(this.id === 'kurz' ? 'Lange Strecke' : 'Kurze Strecke'); const zeigen = () => { this.fertig = true; setTimeout(() => { if (this.laeuft && this.fertig) $('r-ergebnis').hidden = false; }, 1500); };
+    if (this.n === 1) { const k = this.schluessel(this.id), alt = u.merke.lies(k, null), neu = alt === null || a.zeit < alt; if (neu) u.merke.setz(k, a.zeit); this.waehle(this.runden); $('r-sieger').textContent = tx(neu && alt !== null ? 'Neue Bestzeit!' : 'Im Ziel!'); $('r-n0').textContent = tx('Deine Zeit'); $('r-n1').textContent = tx(neu ? 'Alte Bestzeit' : 'Bestzeit'); $('r-z0').textContent = this.zeitText(a.zeit); $('r-z1').textContent = alt === null ? tx('noch keine') : this.zeitText(alt); $('r-abstand').textContent = tx(alt === null ? 'Deine erste Bestzeit ist gespeichert.' : neu ? this.zeitText(alt - a.zeit) + ' schneller' : this.zeitText(a.zeit - alt) + ' langsamer als deine Bestzeit'); return zeigen(); }
+    if (a.zeit === null || b.zeit === null) return; const x = this.zeitText(a.zeit), y = this.zeitText(b.zeit); $('r-sieger').textContent = tx(x === y ? 'Unentschieden!' : 'Spieler ' + (a.zeit < b.zeit ? 1 : 2) + ' gewinnt!'); $('r-sieger').style.color = x === y ? '' : this.FARBEN[a.zeit < b.zeit ? 0 : 1]; $('r-z0').textContent = x; $('r-z1').textContent = y; $('r-abstand').textContent = x === y ? '' : tx('Abstand: ' + this.zeitText(Math.abs(a.zeit - b.zeit))); zeigen(); },
+  taste(code) { if (this.t < 0) return; for (const f of this.dabei) if (f.zeit === null && this.TASTEN[f.nr].neu.includes(code)) this.stelle(f, f.l, 0); },
+
+  kamera(f, dt) {
+    let e = f.w - f.kw; e = Math.atan2(Math.sin(e), Math.cos(e)); f.kw += e * (1 - Math.exp(-dt * 4)); const dist = 5.4 + Math.abs(f.v) * .13, sx = -Math.sin(f.kw), sz = -Math.cos(f.kw); let d = dist; for (let s = 1; s <= dist; s += .4) if (Welt.imHaus(f.x + sx * (s + .4), f.z + sz * (s + .4))) { d = Math.max(1.2, s - .3); break; }
+    f.kd ??= d; f.kd += (d - f.kd) * Math.min(1, dt * (d < f.kd ? 14 : 3)); const p = f.kam.position; p.set(f.x + sx * f.kd, f.y + 1.75, f.z + sz * f.kd); p.y = Math.max(p.y, Welt.hoehe(p.x, p.z) + .8); f.kam.lookAt(f.x - sx * 2.4, f.y + .95, f.z - sz * 2.4);
+  },
+
+  // Ein Bild: beide fahren lassen, dann jede Hälfte zeichnen. Meldet true, wenn die schöne Ansicht gerade umgeschaltet hat
+  bild(dt, davor) {
+    const { u, $ } = this, { ren, szene } = u; this.t += dt; const z = Math.max(0, Math.ceil(-this.t)); if (z < this.zaehler && z <= 3) { this.zaehler = z; u.piep(z ? 523 : 1046, z ? .18 : .5); }
+    for (const f of this.dabei) { const n = klemm(Math.ceil(Math.abs(f.v) * dt / .25), 2, 9); for (let i = 0; i < n; i++) this.fahre(f, dt / n); this.kamera(f, dt); }
+    const B = innerWidth, H = innerHeight, links = this.n === 1 ? B : Math.floor(B / 2), s = Welt.sonne.shadow; let neu = false; this.nr++;
+    for (const f of this.dabei) {
+      const x = f.nr ? links : 0, b = f.nr ? B - links : links, asp = b / H; if (Math.abs(f.kam.aspect - asp) > .001) { f.kam.aspect = asp; f.kam.fov = asp < 1 ? 66 : 60; f.kam.updateProjectionMatrix(); }
+      // Jede Hälfte hat ihre eigene Schattenkarte. Sie werden abwechselnd erneuert
+      if (f.schatten && f.schatten.width !== s.mapSize.x) { f.schatten.dispose(); f.schatten = null; } const licht = !f.schatten || (this.nr + f.nr) % 2 === 0; s.map = f.schatten; s.matrix.copy(f.licht);
+      Schoen.platz(f.nr); if (Schoen.wach(f.kam.position, ren, szene, f.x + Math.sin(f.w) * 22, f.z + Math.cos(f.w) * 22)) { neu = true; } if (licht) Welt.lichtBei(f.x + Math.sin(f.w) * 32, f.y, f.z + Math.cos(f.w) * 32, 60); Welt.sicht(f.kam.position.x, f.kam.position.z, this.n === 1 ? 210 : 190); Welt.gras(f.x, f.z, true, f.nr); f.k.add(u.lampe, u.lampe.target); davor(f.kam.position);
+      ren.shadowMap.needsUpdate = licht; ren.setViewport(x, 0, b, H); ren.setScissor(x, 0, b, H); ren.setScissorTest(true); ren.render(szene, f.kam); f.schatten = s.map; f.licht.copy(s.matrix);
+    }
+    this.anzeige(); return neu;
+  },
+  anzeige() {
+    const { $ } = this, setz = (i, t) => { const e = $(i); t = tx(t); if (e.textContent !== t) e.textContent = t; }, [a, b] = this.dabei;
+    for (const f of this.dabei) { const g = this.dabei[1 - f.nr], vorn = !g || (f.zeit !== null ? g.zeit === null || f.zeit <= g.zeit : g.zeit === null && f.l >= g.l); setz('r-t' + f.nr, this.zeitText(f.zeit ?? Math.max(0, this.t))); setz('r-k' + f.nr, Math.round(Math.abs(f.v) * 3.6) + ' km/h'); setz('r-r' + (f.nr ? 'b' : 'a'), this.runden > 1 ? 'Runde ' + Math.min(this.runden, f.runde + 1) + ' von ' + this.runden : ''); if (g) setz('r-p' + f.nr, this.t < 2 || Math.abs(a.l - b.l) < 1 && f.zeit === null && g.zeit === null ? '' : vorn ? '1. Platz' : '2. Platz'); setz('r-w' + f.nr, f.zeit !== null ? 'im Ziel' : 'noch ' + Math.round((this.L - f.l) / 10) * 10 + ' m');
+      setz('r-m' + f.nr, this.t < 0 ? String(Math.min(3, Math.ceil(-this.t))) : f.zeit !== null ? 'Ziel!' : this.t < 1 ? 'Los!' : f.ab > .7 ? 'Neben der Strecke. ' + (this.n === 1 ? 'Knopf rechts' : 'Taste ' + this.NEU[f.nr]) : f.falsch > .7 ? 'Falsche Richtung!' : f.melden ? (f.runde === this.runden - 1 ? 'Letzte Runde! ' : '') + 'Runde ' + f.runde + ': ' + this.zeitText(f.rundenzeit) : ''); $('r-m' + f.nr).classList.toggle('klein', this.t >= 1 && f.zeit === null); }
+    if (this.nr % 3 === 0) { const c = $('r-karte'), g = c.getContext('2d'); g.drawImage(this.kartenbild, 0, 0); for (const f of [b, a]) { if (!f) continue; const [x, y] = this.auf([f.x, f.z]); g.beginPath(); g.arc(x, y, 11, 0, TAU); g.fillStyle = this.FARBEN[f.nr]; g.fill(); g.lineWidth = 4; g.strokeStyle = '#fff'; g.stroke(); } }
+  }
+};

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Stockhausen in 3D</title>
-<meta name="description" content="Stockhausen im Vogelsberg als 3D-Spiel im Browser: das Dorf überfliegen, zu Fuß, mit Fahrrad oder Gokart durch die Straßen, im Heißluftballon übers Dorf und Stempel an dreizehn Orten sammeln.">
+<meta name="description" content="Stockhausen im Vogelsberg als 3D-Spiel im Browser: das Dorf überfliegen, zu Fuß, mit Fahrrad oder Gokart durch die Straßen, im Heißluftballon übers Dorf und Stempel an dreizehn Orten sammeln. Mit Gokart-Rennen: am Rechner zu zweit, am Handy auf Zeit.">
 <link rel="canonical" href="https://stockhausen-online.de/stockhausen-3d/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -48,7 +48,24 @@ button:focus-visible{outline:3px solid #1463c9;outline-offset:2px}
 #quelle{position:fixed;left:50%;bottom:4px;transform:translateX(-50%);font-size:13px;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000;white-space:nowrap}#quelle a{color:inherit}@media(max-width:480px){#quelle{font-size:11px}}
 #laden{position:fixed;inset:0;background:var(--gelb);display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;z-index:9;transition:opacity .6s}
 #laden strong{font-size:clamp(40px,9vw,76px);line-height:1;font-weight:700}#laden>div{width:min(320px,80vw);height:10px;border:2px solid var(--ink);border-radius:6px}#laden>div i{display:block;height:100%;width:3%;background:var(--ink)}
-@media(max-width:720px){.tafel{left:10px;top:10px;padding:3px}.tafel div{border-width:2px;padding:3px 12px 5px}.tafel h1{font-size:23px}.tafel p{font-size:14px}.leiste{right:10px;top:10px;gap:6px;max-width:calc(100% - 170px)}.gruppe button{padding:0 7px;font-size:15px}#liste{top:112px;right:10px;max-height:calc(100% - 130px)}#minik{width:112px;height:112px;right:10px;bottom:22px}#tacho{left:10px;bottom:22px;padding:6px 12px;min-width:110px}#tacho b{font-size:28px}#ort{font-size:15px}#klingel{right:35px;bottom:146px}#ballonknoepfe{right:10px;bottom:146px}#ballonknoepfe button{width:68px;height:68px}.gross{font-size:19px;min-height:48px;padding:0 18px}#marken button{font-size:13px;padding:1px 7px;min-height:24px}}
+#rennwahl,#r-ergebnis{position:fixed;inset:0;display:grid;place-content:safe center;justify-items:center;background:#16181a99;z-index:5;padding:16px;overflow:auto}
+.renntafel{background:var(--weiss);border-radius:12px;padding:20px 24px;text-align:center;box-shadow:0 6px 30px #0008;max-width:760px}.renntafel h2{margin:0 0 4px;font-size:30px;line-height:1.1}.renntafel p{margin:0 0 14px}
+.strecken{display:flex;gap:14px;justify-content:center;margin:0 0 14px}.strecken button{flex:1;padding:10px;border-radius:9px;background:#efeadb;font-weight:700;font-size:20px}.strecken button:hover{background:var(--gelb)}.strecken canvas{display:block;width:100%;border-radius:6px;margin:0 0 8px}.strecken small{display:block;font-weight:500;font-size:16px}
+.belegung{display:flex;gap:14px;justify-content:center;margin:0 0 14px}.belegung div{flex:1;border-top:5px solid #c8321f;padding:6px 0 0}.belegung div+div{border-color:#1d5fb8}.belegung b{display:block}
+body.rennen .tafel,body.rennen .leiste,body.rennen #quelle,body.rennen #meldung{display:none}
+body.rennen #knueppel{bottom:30px}
+#rennanzeige{position:fixed;inset:0;pointer-events:none}#rennanzeige button{pointer-events:auto}#r-streifen{position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;background:var(--weiss)}
+.halb{position:absolute;top:0;bottom:0;left:0;width:50%}.halb+.halb{left:50%}
+.halb .stand{position:absolute;top:14px;left:14px;background:#fffdf7ee;border-radius:9px;border-left:8px solid #c8321f;padding:7px 16px 8px 12px;box-shadow:0 2px 10px #0004}.halb+.halb .stand{left:auto;right:14px;border-left-color:#1d5fb8}
+.stand b{display:block;font-size:36px;line-height:1.05;font-variant-numeric:tabular-nums;min-width:118px}.stand span{display:block;font-variant-numeric:tabular-nums}.stand .platz{font-weight:700;min-height:23px}
+.ruf{position:absolute;left:12px;right:12px;top:26%;text-align:center;font-size:96px;font-weight:700;line-height:1;color:var(--gelb);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill}.ruf.klein{font-size:32px;-webkit-text-stroke-width:6px}
+#r-karte{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:210px;border:4px solid var(--weiss);border-radius:9px;box-shadow:0 2px 12px #0006}
+#r-ende{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--weiss);border-radius:9px;box-shadow:0 2px 10px #0004;white-space:nowrap}
+#r-ergebnis{pointer-events:auto}#r-ergebnis table{margin:8px auto 4px;font-size:26px;border-spacing:18px 2px;font-variant-numeric:tabular-nums}
+.runden .gruppe{box-shadow:none;border:1px solid #d9d4c5}.nurallein,#r-neu{display:none}.allein .nurallein{display:block}
+.allein .belegung,.allein .halb+.halb,.allein #r-streifen,.allein .stand .wer,.allein .stand .platz{display:none}.allein .halb{width:100%}
+.allein #r-ende{left:auto;right:10px;top:10px;transform:none}.allein #r-karte{left:auto;right:10px;bottom:22px;transform:none;width:130px}.allein #r-neu{display:block;position:absolute;right:10px;bottom:146px;background:var(--weiss);border-radius:9px;font-size:15px;line-height:1.15;box-shadow:0 2px 10px #0004}.allein .stand{top:10px;left:10px}
+@media(max-width:720px){.renntafel{padding:14px 12px}.renntafel h2{font-size:25px}.strecken{gap:8px}.strecken button{font-size:17px;padding:7px}.strecken small{font-size:14px}.allein .stand b{font-size:28px;min-width:96px}.allein .ruf.klein{font-size:25px}#r-ergebnis table{font-size:21px;border-spacing:10px 2px}.tafel{left:10px;top:10px;padding:3px}.tafel div{border-width:2px;padding:3px 12px 5px}.tafel h1{font-size:23px}.tafel p{font-size:14px}.leiste{right:10px;top:10px;gap:6px;max-width:calc(100% - 170px)}.gruppe button{padding:0 7px;font-size:15px}#liste{top:112px;right:10px;max-height:calc(100% - 130px)}#minik{width:112px;height:112px;right:10px;bottom:22px}#tacho{left:10px;bottom:22px;padding:6px 12px;min-width:110px}#tacho b{font-size:28px}#ort{font-size:15px}#klingel{right:35px;bottom:146px}#ballonknoepfe{right:10px;bottom:146px}#ballonknoepfe button{width:68px;height:68px}.gross{font-size:19px;min-height:48px;padding:0 18px}#marken button{font-size:13px;padding:1px 7px;min-height:24px}}
 </style>
 </head>
 <body>
@@ -59,9 +76,10 @@ button:focus-visible{outline:3px solid #1463c9;outline-offset:2px}
   <span class="gruppe" id="zeiten"><button id="z-tag" aria-pressed="true">Tag</button><button id="z-abend" aria-pressed="false">Abend</button><button id="z-nacht" aria-pressed="false">Nacht</button></span>
   <span class="gruppe"><button id="schnee" aria-pressed="false">Schnee</button><button id="nebel" aria-pressed="false">Nebel</button><button id="schoen" aria-pressed="false" title="Schöne Ansicht">Schön</button></span>
   <span class="gruppe"><button id="orte" aria-expanded="false">Orte <span id="zahl">0/13</span></button></span>
+  <span class="gruppe"><button id="sprache">English</button></span>
   <span class="gruppe" id="fliegwahl" hidden><button id="tausch">Ins Gokart</button><button id="fliegen">Fliegen</button></span>
 </nav>
-<section id="start"><p id="hinweis">Tippe ins Dorf, um dort zu starten.</p><div class="wahl"><span class="gruppe" role="group" aria-label="Unterwegs mit"><button id="w-rad" aria-pressed="true">Fahrrad</button><button id="w-kart" aria-pressed="false">Gokart</button><button id="w-fuss" aria-pressed="false">Zu Fuß</button></span></div><div class="knoepfe"><button class="gross" id="los">Losfahren</button><button class="gross hell" id="rund">Rundfahrt ansehen</button><button class="gross hell" id="ballon">Ballonfahrt</button></div></section>
+<section id="start"><p id="hinweis">Tippe ins Dorf, um dort zu starten.</p><div class="wahl"><span class="gruppe" role="group" aria-label="Unterwegs mit"><button id="w-rad" aria-pressed="true">Fahrrad</button><button id="w-kart" aria-pressed="false">Gokart</button><button id="w-fuss" aria-pressed="false">Zu Fuß</button></span></div><div class="knoepfe"><button class="gross" id="los">Losfahren</button><button class="gross hell" id="rund">Rundfahrt ansehen</button><button class="gross hell" id="ballon">Ballonfahrt</button><button class="gross hell" id="rennen" hidden>Rennen zu zweit</button></div></section>
 <div id="tacho" hidden><span><b id="kmh">0</b> <span id="einheit">km/h</span></span><span id="ort"></span></div>
 <canvas id="minik" width="336" height="336" hidden aria-label="Übersichtskarte"></canvas>
 <div id="knueppel" hidden><i></i></div>
@@ -69,13 +87,18 @@ button:focus-visible{outline:3px solid #1463c9;outline-offset:2px}
 <div id="ballonknoepfe" hidden><button id="sinken">Sinken</button><button id="brenner">Brenner</button></div>
 <aside id="liste" hidden><h2>Orte im Dorf</h2><p>Geh oder fahr hin und sammle den Stempel. Antippen setzt dich in die Nähe.</p><div id="listeninhalt"></div></aside>
 <div id="meldung" role="status"></div>
+<section id="rennwahl" role="dialog" aria-label="Gokart-Rennen zu zweit" hidden><div class="renntafel"><h2 id="r-titel"></h2><p>Runden wählen, dann auf eine Strecke tippen.</p><div class="wahl runden"><span class="gruppe" role="group" aria-label="Runden"><button id="r-r1">1 Runde</button><button id="r-r2">2 Runden</button><button id="r-r3">3 Runden</button></span></div><div class="strecken"><button id="r-kurz"><canvas width="480" height="400"></canvas>Kurze Strecke<small></small></button><button id="r-lang"><canvas width="480" height="400"></canvas>Lange Strecke<small></small></button></div><div class="belegung"><div><b>Spieler 1, links</b>W A S D fahren<br>R = zurück auf die Strecke</div><div><b>Spieler 2, rechts</b>Pfeiltasten fahren<br>Eingabetaste = zurück auf die Strecke</div></div><p class="nurallein">Knopf links: lenken und Gas geben, nach unten ziehen bremst.</p><button id="r-zu">Schließen</button></div></section>
+<div id="rennanzeige" hidden><div class="halb"><div class="stand"><span class="wer">Spieler 1</span><b id="r-t0"></b><span id="r-k0"></span><span id="r-w0"></span><span id="r-ra"></span><span class="platz" id="r-p0"></span></div><div class="ruf" id="r-m0"></div></div><div class="halb"><div class="stand"><span class="wer">Spieler 2</span><b id="r-t1"></b><span id="r-k1"></span><span id="r-w1"></span><span id="r-rb"></span><span class="platz" id="r-p1"></span></div><div class="ruf" id="r-m1"></div></div><i id="r-streifen"></i><canvas id="r-karte" width="480" height="400" aria-label="Strecke"></canvas><button id="r-ende">Rennen beenden</button><button id="r-neu">Zurück auf<br>die Strecke</button>
+<section id="r-ergebnis" role="dialog" aria-label="Ergebnis" hidden><div class="renntafel"><h2 id="r-sieger"></h2><table><tr><td id="r-n0">Spieler 1</td><td><b id="r-z0"></b></td></tr><tr><td id="r-n1">Spieler 2</td><td><b id="r-z1"></b></td></tr></table><p id="r-abstand"></p><div class="knoepfe"><button class="gross" id="r-nochmal">Nochmal</button><button class="gross hell" id="r-andere"></button><button class="gross hell" id="r-raus">Beenden</button></div></div></section></div>
 <div id="quelle">Karte © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a> · Gelände, Häuser, Luftbild: <a href="https://hvbg.hessen.de">HVBG</a>, bearbeitet</div>
 <div id="laden"><strong>Stockhausen</strong><span id="schritt">Karte wird geladen</span><div><i id="balken"></i></div></div>
 <script src="three.min.js"></script>
+<script src="sprache.js"></script>
 <script src="schoen.js"></script>
 <script src="genau.js"></script>
 <script src="welt.js"></script>
 <script src="ballon.js"></script>
+<script src="rennen.js"></script>
 <script src="fahrt.js"></script>
 </body>
 </html>

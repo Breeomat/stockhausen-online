@@ -159,7 +159,8 @@ const Schoen = {
   // Höhenbild von oben für die Umgebungsschatten, auf Bildpunkte gerastet, damit beim Fahren nichts flimmert
   hoehenbild(ren, szene, mx, mz) {
     const w = this.WEITE, n = 1024, t = w / n, x = Math.round((mx - w / 2) / t) * t, z = Math.round((mz - w / 2) / t) * t, basis = Math.round(Welt.hoehe(mx, mz));
-    if (!this.rt) { this.rt = new THREE.WebGLRenderTarget(n, n, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false }); this.uniform.uHoch.value = this.rt.texture;
+    if (!this.rt) { this.rt = new THREE.WebGLRenderTarget(n, n, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false }); this.uniform.uHoch.value = this.rt.texture; }
+    if (!this.bm) {
       this.bm = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { basis: { value: 0 } }, vertexShader: 'varying float h; void main(){ vec4 p = vec4(position,1.);\n#ifdef USE_INSTANCING\np = instanceMatrix*p;\n#endif\np = modelMatrix*p; h = p.y; gl_Position = projectionMatrix*viewMatrix*p; }', fragmentShader: 'varying float h; uniform float basis; void main(){ gl_FragColor = vec4(h - basis,0.,0.,1.); }' });
       const c = this.bk = new THREE.OrthographicCamera(-w / 2, w / 2, w / 2, -w / 2, 1, 260); c.projectionMatrix.elements[0] *= -1; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); }
     const cam = this.bk; cam.position.set(x + w / 2, basis + 110, z + w / 2); cam.up.set(0, 0, 1); cam.lookAt(x + w / 2, basis, z + w / 2); cam.updateMatrixWorld(); this.bm.uniforms.basis.value = basis; this.uniform.uRaum.value.set(x, z, w, basis);
@@ -175,6 +176,12 @@ const Schoen = {
   schalte(aktiv, ren) {
     if (this.gruppe) this.gruppe.visible = aktiv; if (this.aktiv === aktiv) return; this.aktiv = aktiv; for (const m of Welt.stoffe) m.needsUpdate = true; ren.shadowMap.needsUpdate = true; this.ort = this.bild0 = null;
     if (!aktiv) { this.uniform.uMitte.value.z = 0; for (const c of Welt.zellen.values()) if (c.netz) c.netz.visible = true; }
+  },
+  // Beim Rennen zu zweit braucht jede Bildhälfte ihre eigene feine Umgebung (Bäume, Büsche, Höhenbild). Platz 0 gilt sonst immer
+  platz(nr) {
+    if (!this.gruppe || nr === (this.nr || 0)) return; const u = this.uniform, P = this.plaetze ||= [], zellen = [...Welt.zellen.values()]; P[this.nr || 0] = { nahe: this.nahe, fern: this.fern, rt: this.rt, ort: this.ort, bild0: this.bild0, mitte: u.uMitte.value, raum: u.uRaum.value, da: new Set(zellen.filter(c => c.fein?.visible)) }; for (const q of [...this.nahe, ...this.fern].flat()) q.visible = false;
+    if (!P[nr]) { const kopie = q => { const n = new THREE.InstancedMesh(q.geometry, q.material, q.instanceMatrix.count); n.castShadow = n.receiveShadow = true; n.frustumCulled = false; n.count = 0; n.userData.keinBild = true; if (q.instanceColor) n.setColorAt(0, new THREE.Color(1, 1, 1)); this.gruppe.add(n); return n; }; P[nr] = { nahe: this.nahe.map(p => p.map(kopie)), fern: this.fern.map(p => p.map(kopie)), rt: null, ort: null, bild0: null, mitte: new THREE.Vector3(0, 0, 0), raum: u.uRaum.value.clone(), da: new Set() }; }
+    const p = P[nr]; this.nr = nr; this.nahe = p.nahe; this.fern = p.fern; this.rt = p.rt; this.ort = p.ort; this.bild0 = p.bild0; u.uMitte.value = p.mitte; u.uRaum.value = p.raum; if (this.rt) u.uHoch.value = this.rt.texture; for (const q of [...this.nahe, ...this.fern].flat()) q.visible = q.count > 0; if (this.aktiv) for (const c of zellen) { const da = p.da.has(c); if (c.fein) c.fein.visible = da; if (c.netz) c.netz.visible = !da; }
   },
   // je Bild: p = Kamera, x/z = Mitte des Geschehens. Meldet true, wenn gerade gewechselt wurde
   wach(p, ren, szene, x, z) {
