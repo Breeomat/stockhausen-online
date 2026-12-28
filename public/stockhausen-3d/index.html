@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Stockhausen in 3D</title>
-<meta name="description" content="Stockhausen im Vogelsberg als 3D-Spiel im Browser: das Dorf überfliegen, zu Fuß, mit Fahrrad oder Gokart durch die Straßen und Stempel an dreizehn Orten sammeln.">
+<meta name="description" content="Stockhausen im Vogelsberg als 3D-Spiel im Browser: das Dorf überfliegen, zu Fuß, mit Fahrrad oder Gokart durch die Straßen, im Heißluftballon übers Dorf und Stempel an dreizehn Orten sammeln.">
 <link rel="canonical" href="https://stockhausen-online.de/stockhausen-3d/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -44,10 +44,11 @@ button:focus-visible{outline:3px solid #1463c9;outline-offset:2px}
 #knueppel{position:fixed;left:22px;bottom:104px;width:132px;height:132px;border-radius:50%;background:#fffdf766;border:3px solid #fffdf7cc;touch-action:none}
 #knueppel i{position:absolute;left:36px;top:36px;width:54px;height:54px;border-radius:50%;background:var(--gelb);box-shadow:0 2px 8px #0006}
 #klingel{position:fixed;right:26px;bottom:200px;width:62px;height:62px;border-radius:50%;background:var(--weiss);font-weight:600;font-size:14px;padding:0;box-shadow:0 2px 10px #0005}
+#ballonknoepfe{position:fixed;right:16px;bottom:200px;display:flex;gap:10px}#ballonknoepfe button{width:74px;height:74px;border-radius:50%;padding:0;background:var(--weiss);font-weight:600;font-size:15px;box-shadow:0 2px 10px #0005;touch-action:none}#ballonknoepfe #brenner{background:var(--gelb)}#ballonknoepfe button:active{background:var(--ink);color:#fff}
 #quelle{position:fixed;left:50%;bottom:4px;transform:translateX(-50%);font-size:13px;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000;white-space:nowrap}#quelle a{color:inherit}@media(max-width:480px){#quelle{font-size:11px}}
 #laden{position:fixed;inset:0;background:var(--gelb);display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;z-index:9;transition:opacity .6s}
 #laden strong{font-size:clamp(40px,9vw,76px);line-height:1;font-weight:700}#laden>div{width:min(320px,80vw);height:10px;border:2px solid var(--ink);border-radius:6px}#laden>div i{display:block;height:100%;width:3%;background:var(--ink)}
-@media(max-width:720px){.tafel{left:10px;top:10px;padding:3px}.tafel div{border-width:2px;padding:3px 12px 5px}.tafel h1{font-size:23px}.tafel p{font-size:14px}.leiste{right:10px;top:10px;gap:6px;max-width:calc(100% - 170px)}.gruppe button{padding:0 7px;font-size:15px}#liste{top:112px;right:10px;max-height:calc(100% - 130px)}#minik{width:112px;height:112px;right:10px;bottom:22px}#tacho{left:10px;bottom:22px;padding:6px 12px;min-width:110px}#tacho b{font-size:28px}#ort{font-size:15px}#klingel{right:35px;bottom:146px}#marken button{font-size:13px;padding:1px 7px;min-height:24px}}
+@media(max-width:720px){.tafel{left:10px;top:10px;padding:3px}.tafel div{border-width:2px;padding:3px 12px 5px}.tafel h1{font-size:23px}.tafel p{font-size:14px}.leiste{right:10px;top:10px;gap:6px;max-width:calc(100% - 170px)}.gruppe button{padding:0 7px;font-size:15px}#liste{top:112px;right:10px;max-height:calc(100% - 130px)}#minik{width:112px;height:112px;right:10px;bottom:22px}#tacho{left:10px;bottom:22px;padding:6px 12px;min-width:110px}#tacho b{font-size:28px}#ort{font-size:15px}#klingel{right:35px;bottom:146px}#ballonknoepfe{right:10px;bottom:146px}#ballonknoepfe button{width:68px;height:68px}.gross{font-size:19px;min-height:48px;padding:0 18px}#marken button{font-size:13px;padding:1px 7px;min-height:24px}}
 </style>
 </head>
 <body>
@@ -60,11 +61,12 @@ button:focus-visible{outline:3px solid #1463c9;outline-offset:2px}
   <span class="gruppe"><button id="orte" aria-expanded="false">Orte <span id="zahl">0/13</span></button></span>
   <span class="gruppe" id="fliegwahl" hidden><button id="tausch">Ins Gokart</button><button id="fliegen">Fliegen</button></span>
 </nav>
-<section id="start"><p id="hinweis">Tippe ins Dorf, um dort zu starten.</p><div class="wahl"><span class="gruppe" role="group" aria-label="Unterwegs mit"><button id="w-rad" aria-pressed="true">Fahrrad</button><button id="w-kart" aria-pressed="false">Gokart</button><button id="w-fuss" aria-pressed="false">Zu Fuß</button></span></div><div class="knoepfe"><button class="gross" id="los">Losfahren</button><button class="gross hell" id="rund">Rundfahrt ansehen</button></div></section>
-<div id="tacho" hidden><span><b id="kmh">0</b> km/h</span><span id="ort"></span></div>
+<section id="start"><p id="hinweis">Tippe ins Dorf, um dort zu starten.</p><div class="wahl"><span class="gruppe" role="group" aria-label="Unterwegs mit"><button id="w-rad" aria-pressed="true">Fahrrad</button><button id="w-kart" aria-pressed="false">Gokart</button><button id="w-fuss" aria-pressed="false">Zu Fuß</button></span></div><div class="knoepfe"><button class="gross" id="los">Losfahren</button><button class="gross hell" id="rund">Rundfahrt ansehen</button><button class="gross hell" id="ballon">Ballonfahrt</button></div></section>
+<div id="tacho" hidden><span><b id="kmh">0</b> <span id="einheit">km/h</span></span><span id="ort"></span></div>
 <canvas id="minik" width="336" height="336" hidden aria-label="Übersichtskarte"></canvas>
 <div id="knueppel" hidden><i></i></div>
 <button id="klingel" hidden>Klingel</button>
+<div id="ballonknoepfe" hidden><button id="sinken">Sinken</button><button id="brenner">Brenner</button></div>
 <aside id="liste" hidden><h2>Orte im Dorf</h2><p>Geh oder fahr hin und sammle den Stempel. Antippen setzt dich in die Nähe.</p><div id="listeninhalt"></div></aside>
 <div id="meldung" role="status"></div>
 <div id="quelle">Karte © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a> · Gelände, Häuser, Luftbild: <a href="https://hvbg.hessen.de">HVBG</a>, bearbeitet</div>
@@ -73,6 +75,7 @@ button:focus-visible{outline:3px solid #1463c9;outline-offset:2px}
 <script src="schoen.js"></script>
 <script src="genau.js"></script>
 <script src="welt.js"></script>
+<script src="ballon.js"></script>
 <script src="fahrt.js"></script>
 </body>
 </html>
