@@ -1,0 +1,48 @@
+// Top 100 für das Rennen allein auf Zeit. Gespeichert in einer Google-Tabelle, Gegenstück: bestenliste/Code.gs.
+// Verbindung zu Google erst, wenn jemand die Liste öffnet oder gegen Platz 1 fährt (so steht es im Datenschutz).
+// Ohne ADRESSE oder auf fremden Seiten (Claude-Seite) bleibt alles ausgeblendet.
+'use strict';
+const Bestenliste = {
+  ADRESSE: 'https://script.google.com/macros/s/AKfycbz6dICWlRGRLmetg5zvCCXmrByeBIewdj8vWFZv8qDrXjfhWqnI9RYmyLTDbascjOgRNA/exec', // Web-App-Adresse aus Apps Script, endet auf /exec
+  SEITEN: /(^|\.)(ahne|stockhausen-online)\.de$/,
+  FEHLER: { name: 'Bitte 2 bis 16 Buchstaben oder Zahlen eingeben.', zeit: 'Diese Zeit konnte nicht geprüft werden.', platz: 'Das reicht leider nicht für die Top 100.', voll: 'Gerade ist viel los. Bitte gleich noch einmal versuchen.' },
+  strecke: 'kurz', runden: 1, nr: 0, geister: new Map(),
+
+  init(u, $) {
+    this.u = u; this.$ = $; const test = location.hostname === '127.0.0.1'; this.adresse = test && !/echt/.test(location.search) ? 'http://127.0.0.1:8792/' : test || this.SEITEN.test(location.hostname) ? this.ADRESSE : ''; this.aktiv = !!this.adresse; document.body.classList.toggle('mitliste', this.aktiv); if (!this.aktiv) return;
+    $('r-top').onclick = $('r-top2').onclick = () => this.oeffne(Rennen.laeuft ? Rennen.id : 'kurz', Rennen.runden); $('t-zu').onclick = () => this.zu();
+    for (const s of ['kurz', 'lang']) $('t-' + s).onclick = () => this.oeffne(s, this.runden); for (const r of [1, 2, 3]) $('t-r' + r).onclick = () => this.oeffne(this.strecke, r);
+    $('t-form').onsubmit = e => { e.preventDefault(); this.trageEin(); }; $('t-weg').onclick = () => this.loesche();
+  },
+  kennung(neu) { let k = this.u.merke.lies('kennung', null); if (!k && neu) { k = crypto.randomUUID(); this.u.merke.setz('kennung', k); } return k || undefined; },
+  async frage(o) {
+    const c = new AbortController(), w = setTimeout(() => c.abort(), 25000);
+    try { const r = await (await fetch(this.adresse, { method: 'POST', body: JSON.stringify(o), signal: c.signal })).json(); return r.ok ? r : { fehler: r.fehler || 'fehler' }; } catch { return { fehler: 'netz' }; } finally { clearTimeout(w); }
+  },
+
+  zu() { this.nr++; this.$('toptafel').hidden = true; (Rennen.laeuft ? this.$('r-nochmal') : this.$('r-top')).focus({ preventScroll: true }); },
+  async oeffne(strecke, runden) {
+    const { $ } = this, nr = ++this.nr; this.strecke = strecke; this.runden = runden; this.daten = null; $('toptafel').hidden = false; for (const s of ['kurz', 'lang']) $('t-' + s).setAttribute('aria-pressed', s === strecke); for (const r of [1, 2, 3]) $('t-r' + r).setAttribute('aria-pressed', r === runden);
+    $('t-liste').replaceChildren(); $('t-form').hidden = true; $('t-weg').hidden = !this.kennung(); this.sag('Wird geladen …'); const r = await this.frage({ was: 'liste', strecke, runden, kennung: this.kennung() }); if (nr !== this.nr) return; if (r.fehler) return this.sag('Die Bestenliste ist gerade nicht erreichbar.'); this.zeige(r);
+  },
+  sag(t) { this.$('t-info').textContent = tx(t); },
+  zeige(r) {
+    const { $ } = this; this.daten = r; $('t-liste').replaceChildren(...r.liste.map(([name, ms], i) => { const l = document.createElement('li'); for (const [k, t] of [['i', i + 1 + '.'], ['span', name], ['b', Rennen.zeitText(ms / 1000)]]) { const e = document.createElement(k); e.textContent = t; l.append(e); } if (i + 1 === r.ich) l.className = 'ich'; return l; }));
+    const g = Rennen.geistVon(this.strecke, this.runden), ms = g && this.ms(g), mein = r.ich ? r.liste[r.ich - 1][1] : Infinity, z = g && Rennen.zeitText(ms / 1000), voll = r.liste.length >= 100 && ms >= r.liste.at(-1)[1], darf = !!g && ms < mein && !voll;
+    $('t-form').hidden = !darf; if (darf && !$('t-name').value) $('t-name').value = this.u.merke.lies('name', ''); $('t-weg').hidden = !this.kennung();
+    this.sag(darf ? 'Deine Bestzeit: ' + z : r.ich ? 'Du bist auf Platz ' + r.ich + '.' : g ? 'Deine Bestzeit ' + z + ' reicht noch nicht für die Top 100.' : r.liste.length ? 'Fahre allein auf Zeit bis ins Ziel, dann kannst du dich eintragen.' : 'Noch keine Einträge. Fahre allein auf Zeit und sei der Erste!'); $('t-liste').querySelector('.ich')?.scrollIntoView({ block: 'nearest' });
+  },
+  ms: g => Math.floor(g.zeit * 1000 + 1e-6),
+  async trageEin() {
+    const { $, strecke, runden } = this, g = Rennen.geistVon(strecke, runden), name = $('t-name').value.trim().replace(/\s+/g, ' '); if (!g || this.beschaeftigt) return; if (!/^[\p{L}\p{N}][\p{L}\p{N} ._-]{1,15}$/u.test(name)) return this.sag(this.FEHLER.name);
+    const nr = ++this.nr; this.beschaeftigt = true; $('t-ein').disabled = true; this.sag('Wird eingetragen …'); this.u.merke.setz('name', name); const r = await this.frage({ was: 'eintragen', strecke, runden, name, kennung: this.kennung(true), ms: this.ms(g), L: g.L, d: g.d }); this.beschaeftigt = false; $('t-ein').disabled = false; this.geister.delete(strecke + '-' + runden);
+    if (nr !== this.nr) return; if (r.fehler) return this.sag(this.FEHLER[r.fehler] || 'Das hat nicht geklappt. Deine Zeit bleibt hier gespeichert, versuche es später noch einmal.'); this.zeige(r);
+  },
+  async loesche() { const nr = ++this.nr; if (!confirm(tx('Alle deine Einträge aus der Top 100 löschen?'))) return; this.sag('Wird gelöscht …'); const r = await this.frage({ was: 'loeschen', kennung: this.kennung() }); if (r.fehler) { if (nr === this.nr) this.sag('Das Löschen hat nicht geklappt. Bitte später noch einmal versuchen.'); return; } this.geister.clear(); if (nr === this.nr) this.oeffne(this.strecke, this.runden); },
+
+  // Fahrt von Platz 1 holen, höchstens alle 5 Minuten neu
+  geist(strecke, runden) {
+    const k = strecke + '-' + runden, da = this.geister.get(k); if (da && Date.now() - da.um < 3e5) return da.p;
+    const p = this.frage({ was: 'geist', strecke, runden }).then(r => { const g = r.geist; if (r.fehler) { this.geister.delete(k); return null; } return g ? { zeit: g.ms / 1000, L: g.L, d: g.d, name: g.name, platz: g.platz } : null; }); this.geister.set(k, { um: Date.now(), p }); return p;
+  }
+};
