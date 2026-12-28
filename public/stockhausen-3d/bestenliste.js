@@ -18,6 +18,7 @@ const Bestenliste = {
   // Zu zweit hat jeder Spitzname seine eigene Kennung, sonst würden sich zwei Spieler am selben Rechner gegenseitig ersetzen
   alle() { return this.u.merke.lies('kennungen', {}); },
   kennungFuer(name) { const k = name.toLowerCase(), m = this.alle(); if (k === this.u.merke.lies('name', '').toLowerCase() && this.kennung()) return this.kennung(); if (!m[k]) { m[k] = crypto.randomUUID(); this.u.merke.setz('kennungen', m); } return m[k]; },
+  geraet() { return this.u.handy ? 'Handy' : 'Rechner'; },
   eigene() { return [this.kennung(), ...Object.values(this.alle())].filter(Boolean); },
   async frage(o) {
     const c = new AbortController(), w = setTimeout(() => c.abort(), 25000);
@@ -42,7 +43,7 @@ const Bestenliste = {
     const { $ } = this, f = $('z-f' + nr), feld = f.querySelector('input'), knopf = f.querySelector('button'), p = f.querySelector('p'), g = Rennen.dabei[nr]?.fahrt, name = feld.value.trim().replace(/\s+/g, ' '), { id, runden } = Rennen; if (!g || knopf.disabled) return; if (!this.NAME.test(name)) { p.textContent = tx(this.FEHLER.name); return; }
     if (name.toLowerCase() === $('z-f' + (1 - nr)).querySelector('input').value.trim().replace(/\s+/g, ' ').toLowerCase()) { p.textContent = tx('Bitte zwei verschiedene Spitznamen nehmen.'); return; }
     knopf.disabled = true; feld.blur(); p.textContent = tx('Wird eingetragen …'); const alt = this.u.merke.lies('namen2', ['', '']); alt[nr] = name; this.u.merke.setz('namen2', alt);
-    const r = await this.frage({ was: 'eintragen', strecke: id, runden, name, kennung: this.kennungFuer(name), ms: this.ms(g), L: g.L, d: g.d }); this.geister.delete(id + '-' + runden); if (Rennen.dabei[nr]?.fahrt !== g) return; // inzwischen läuft schon das nächste Rennen
+    const r = await this.frage({ was: 'eintragen', strecke: id, runden, name, kennung: this.kennungFuer(name), ms: this.ms(g), L: g.L, d: g.d, geraet: this.geraet() }); this.geister.delete(id + '-' + runden); if (Rennen.dabei[nr]?.fahrt !== g) return; // inzwischen läuft schon das nächste Rennen
     if (r.fehler) { knopf.disabled = false; p.textContent = tx(this.FEHLER[r.fehler] || 'Das hat nicht geklappt. Bitte noch einmal versuchen.'); return; }
     const besser = r.ich && r.liste[r.ich - 1][1] < this.ms(g); f.querySelector('div').hidden = true; p.textContent = name + ': ' + tx('Platz ' + r.ich) + (besser ? ' (' + tx('mit der besseren Zeit von früher') + ')' : '');
   },
@@ -57,7 +58,7 @@ const Bestenliste = {
   },
   sag(t) { this.$('t-info').textContent = tx(t); },
   zeige(r) {
-    const { $ } = this; this.daten = r; $('t-liste').replaceChildren(...r.liste.map(([name, ms], i) => { const l = document.createElement('li'); for (const [k, t] of [['i', i + 1 + '.'], ['span', name], ['b', Rennen.zeitText(ms / 1000)]]) { const e = document.createElement(k); e.textContent = t; l.append(e); } if (i + 1 === r.ich) l.className = 'ich'; return l; }));
+    const { $ } = this; this.daten = r; $('t-liste').replaceChildren(...r.liste.map(([name, ms, geraet], i) => { const l = document.createElement('li'); for (const [k, t] of [['i', i + 1 + '.'], ['span', name], ['b', Rennen.zeitText(ms / 1000)]]) { const e = document.createElement(k); e.textContent = t; l.append(e); } if (geraet) { const e = document.createElement('small'); e.textContent = tx(geraet); l.children[1].after(e); } if (i + 1 === r.ich) l.className = 'ich'; return l; }));
     const g = Rennen.geistVon(this.strecke, this.runden), ms = g && this.ms(g), mein = r.ich ? r.liste[r.ich - 1][1] : Infinity, z = g && Rennen.zeitText(ms / 1000), voll = r.liste.length >= 100 && ms >= r.liste.at(-1)[1], darf = !!g && ms < mein && !voll;
     $('t-form').hidden = !darf; if (darf && !$('t-name').value) $('t-name').value = this.u.merke.lies('name', ''); $('t-weg').hidden = !this.eigene().length;
     this.sag(darf ? 'Deine Bestzeit: ' + z : r.ich ? 'Du bist auf Platz ' + r.ich + '.' : g ? 'Deine Bestzeit ' + z + ' reicht noch nicht für die Top 100.' : r.liste.length ? 'Fahre ein Rennen bis ins Ziel, dann kannst du dich eintragen.' : 'Noch keine Einträge. Fahre ein Rennen und sei der Erste!'); $('t-liste').querySelector('.ich')?.scrollIntoView({ block: 'nearest' });
@@ -65,7 +66,7 @@ const Bestenliste = {
   ms: g => Math.floor(g.zeit * 1000 + 1e-6),
   async trageEin() {
     const { $, strecke, runden } = this, g = Rennen.geistVon(strecke, runden), name = $('t-name').value.trim().replace(/\s+/g, ' '); if (!g || this.beschaeftigt) return; if (!this.NAME.test(name)) return this.sag(this.FEHLER.name);
-    const nr = ++this.nr; this.beschaeftigt = true; $('t-ein').disabled = true; this.sag('Wird eingetragen …'); this.u.merke.setz('name', name); { const m = this.alle()[name.toLowerCase()]; if (m && !this.kennung()) this.u.merke.setz('kennung', m); } const r = await this.frage({ was: 'eintragen', strecke, runden, name, kennung: this.kennung(true), ms: this.ms(g), L: g.L, d: g.d }); this.beschaeftigt = false; $('t-ein').disabled = false; this.geister.delete(strecke + '-' + runden); if (!r.fehler || r.fehler === 'platz') this.gemeldet(strecke, runden, this.ms(g));
+    const nr = ++this.nr; this.beschaeftigt = true; $('t-ein').disabled = true; this.sag('Wird eingetragen …'); this.u.merke.setz('name', name); { const m = this.alle()[name.toLowerCase()]; if (m && !this.kennung()) this.u.merke.setz('kennung', m); } const r = await this.frage({ was: 'eintragen', strecke, runden, name, kennung: this.kennung(true), ms: this.ms(g), L: g.L, d: g.d, geraet: this.geraet() }); this.beschaeftigt = false; $('t-ein').disabled = false; this.geister.delete(strecke + '-' + runden); if (!r.fehler || r.fehler === 'platz') this.gemeldet(strecke, runden, this.ms(g));
     if (nr !== this.nr) return; if (r.fehler) return this.sag(this.FEHLER[r.fehler] || 'Das hat nicht geklappt. Deine Zeit bleibt hier gespeichert, versuche es später noch einmal.'); this.zeige(r);
   },
   async loesche() { const nr = ++this.nr; if (!confirm(tx('Alle deine Einträge aus der Top 100 löschen?'))) return; this.sag('Wird gelöscht …'); let r = {}; for (const kennung of new Set(this.eigene())) { r = await this.frage({ was: 'loeschen', kennung }); if (r.fehler) break; } if (r.fehler) { if (nr === this.nr) this.sag('Das Löschen hat nicht geklappt. Bitte später noch einmal versuchen.'); return; } this.geister.clear(); this.u.merke.setz('eingetragen', {}); if (nr === this.nr) this.oeffne(this.strecke, this.runden); },
