@@ -59,11 +59,11 @@ const Rennen = {
   schluessel(id) { return 'rennzeit-' + id + '-' + this.runden; },
 
   // Strecke als Linie auf der Karte. Merkt sich die Umrechnung für die Punkte der Fahrer
-  zeichneKarte(c, s) {
+  zeichneKarte(c, s, pfeile = true) {
     const g = c.getContext('2d'), xs = s.weg.map(p => p[0]), zs = s.weg.map(p => p[1]), { hx, hz } = this.u.D, b = c.width, h = c.height, rand = 45, x0 = Math.min(...xs) - rand, x1 = Math.max(...xs) + rand, z0 = Math.min(...zs) - rand, z1 = Math.max(...zs) + rand, m = Math.min(b / (x1 - x0), h / (z1 - z0)), ox = b / 2 - (x0 + x1) / 2 * m, oz = h / 2 - (z0 + z1) / 2 * m, f = p => [p[0] * m + ox, p[1] * m + oz];
     g.fillStyle = '#8aa35e'; g.fillRect(0, 0, b, h); g.drawImage(this.u.grund, -hx * m + ox, -hz * m + oz, 2 * hx * m, 2 * hz * m); g.lineJoin = g.lineCap = 'round';
     for (const [d, farbe] of [[9, '#fff'], [5, '#e0201b']]) { g.lineWidth = d; g.strokeStyle = farbe; g.beginPath(); s.weg.forEach(p => g.lineTo(...f(p))); g.stroke(); }
-    for (let i = 1; i <= 7; i++) { const q = this.ort(s, s.L * i / 8), [x, y] = f([q.x, q.z]); g.save(); g.translate(x, y); g.rotate(Math.atan2(Math.cos(q.w), Math.sin(q.w))); g.beginPath(); g.moveTo(9, 0); g.lineTo(-6, -8); g.lineTo(-6, 8); g.closePath(); g.fillStyle = '#ffcc00'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#16181a'; g.stroke(); g.restore(); }
+    if (pfeile) for (let i = 1; i <= 7; i++) { const q = this.ort(s, s.L * i / 8), [x, y] = f([q.x, q.z]); g.save(); g.translate(x, y); g.rotate(Math.atan2(Math.cos(q.w), Math.sin(q.w))); g.beginPath(); g.moveTo(9, 0); g.lineTo(-6, -8); g.lineTo(-6, 8); g.closePath(); g.fillStyle = '#ffcc00'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#16181a'; g.stroke(); g.restore(); }
     const [x, y] = f(s.weg[0]); g.beginPath(); g.arc(x, y, 8, 0, TAU); g.fillStyle = '#16181a'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); return f;
   },
 
