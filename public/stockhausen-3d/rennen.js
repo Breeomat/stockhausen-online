@@ -13,7 +13,7 @@ const Rennen = {
   FARBEN: ['#c8321f', '#1d5fb8', '#8fd0f5'], NEU: ['R', 'Eingabetaste'],
   laeuft: false, runden: 1, komma: Sprache.en ? '.' : ',',
 
-  // u: Werkzeuge aus fahrt.js (szene, ren, kart, raeder, lenkrad, stoffe, lampe, tasten, stick, merke, route, nahe, grund, D, handy, piep, beginn, ende)
+  // u: Werkzeuge aus fahrt.js (szene, ren, kart, stoffe, lampe, tasten, stick, merke, route, nahe, grund, D, handy, piep, beginn, ende)
   init(u) {
     this.u = u; const $ = i => document.getElementById(i); this.$ = $;
     for (const s of Object.values(this.STRECKEN)) { const p = s.punkte.map(q => u.nahe(...q)), w = [p[0]]; for (let i = 1; i < p.length; i++) w.push(...u.route(p[i - 1], p[i]).slice(1)); s.weg = w.map(q => [q.x, q.z]); s.lang = [0]; for (let i = 1; i < w.length; i++) s.lang.push(s.lang[i - 1] + Math.hypot(w[i].x - w[i - 1].x, w[i].z - w[i - 1].z)); s.L = s.lang.at(-1); }
@@ -39,7 +39,7 @@ const Rennen = {
     const G = this.geist, K = this.geistkart; if (!K) return; K.g.visible = !!G && this.t < G.zeit + 1.5; if (!K.g.visible) return;
     const { d } = G, letzte = d.length / 4 - 1, zeit = i => i === letzte ? G.zeit : i * this.TAKT, t = klemm(this.t, 0, G.zeit), i = Math.min(letzte - 1, Math.floor(t / this.TAKT)), u = klemm((t - zeit(i)) / (zeit(i + 1) - zeit(i) || 1), 0, 1), a = i * 4, w = (k, q) => (d[a + k] + (d[a + 4 + k] - d[a + k]) * q) / 100, dw = (d[a + 6] - d[a + 2]) / 100;
     const x = w(0, u), z = w(1, u), r = d[a + 2] / 100 + Math.atan2(Math.sin(dw), Math.cos(dw)) * u, sx = Math.sin(r), sz = Math.cos(r), y = Welt.fahrHoehe(x, z), v = Math.hypot(d[a + 4] - d[a], d[a + 5] - d[a + 1]) / 100 / (zeit(i + 1) - zeit(i) || 1), f = this.dabei[0]; K.y = K.neu || Math.abs(y - K.y) > 2 ? y : K.y + (y - K.y) * Math.min(1, dt * 16); K.neu = false;
-    K.g.position.set(x, K.y, z); K.g.rotation.y = r; K.k.rotation.x = -Math.atan((Welt.fahrHoehe(x + sx * 2, z + sz * 2) - Welt.fahrHoehe(x - sx * 2, z - sz * 2)) / 4); if (this.t > 0) for (const q of K.raeder) q.rotation.x += v * dt / .15;
+    K.g.position.set(x, K.y, z); K.g.rotation.y = r; K.k.rotation.x = -Math.atan((Welt.fahrHoehe(x + sx * 2, z + sz * 2) - Welt.fahrHoehe(x - sx * 2, z - sz * 2)) / 4); { const dr = Math.atan2(Math.sin(dw), Math.cos(dw)) / (zeit(i + 1) - zeit(i) || 1); K.lenk = (K.lenk || 0) + (klemm(dr / Math.min(1.9, 17 / Math.max(1, v)), -1, 1) - (K.lenk || 0)) * Math.min(1, dt * 8); Gokart.bewege(K.teile, { v: this.t > 0 ? v : 0, lenk: K.lenk, dreh: dr, x, z, w: r, fest: true, boden: Welt.fahrHoehe }, dt); }
     const nah = klemm((Math.hypot(x - f.x, z - f.z) - 1) / 4, 0, 1), ende = klemm((G.zeit + 1.5 - this.t) / 1.5, 0, 1); for (const m of K.stoffe) m.opacity = (.15 + .55 * nah) * ende; // dicht am eigenen Gokart fast unsichtbar, damit er nicht stört
   },
   // Sekunden Vorsprung (+) oder Rückstand (-) gegenüber dem Geist an derselben Stelle der Strecke
@@ -75,12 +75,12 @@ const Rennen = {
 
   // Zweites Gokart als Kopie des vorhandenen, mit eigener Farbe
   baueKarts() {
-    if (this.fahrer) return; const { kart, raeder, lenkrad, stoffe, szene } = this.u, liste = o => { const l = []; o.traverse(q => l.push(q)); return l; }, alt = liste(kart);
-    this.fahrer = [0, 1].map(nr => { const g = new THREE.Group(), k = kart.clone(true), neu = liste(k), rot = new THREE.MeshLambertMaterial({ color: this.FARBEN[nr] }), helm = new THREE.MeshLambertMaterial({ color: nr ? '#f4f1ea' : '#ffcc00' }), von = o => neu[alt.indexOf(o)]; for (const o of neu) if (o.material === stoffe.rot) o.material = rot; else if (o.material === stoffe.helm) o.material = helm; k.visible = true; k.rotation.set(0, 0, 0); g.add(k); g.visible = false; szene.add(g);
-      return { nr, g, k, raeder: raeder.map(([h, w, v]) => [von(h), von(w), v]), lenkrad: von(lenkrad), kam: new THREE.PerspectiveCamera(62, 1, .3, 14000), licht: new THREE.Matrix4(), schatten: null }; });
+    if (this.fahrer) return; const { kart, stoffe, szene } = this.u, liste = o => { const l = []; o.traverse(q => l.push(q)); return l; };
+    this.fahrer = [0, 1].map(nr => { const g = new THREE.Group(), k = kart.clone(true), neu = liste(k), rot = stoffe.kart.clone(), helm = new THREE.MeshLambertMaterial({ color: nr ? '#f4f1ea' : '#ffcc00' }); rot.color.set(this.FARBEN[nr]); for (const o of neu) if (o.material === stoffe.kart) o.material = rot; else if (o.material === stoffe.helm) o.material = helm; k.visible = true; k.rotation.set(0, 0, 0); g.add(k); g.visible = false; szene.add(g);
+      return { nr, g, k, teile: Gokart.teile(k), kam: new THREE.PerspectiveCamera(62, 1, .3, 14000), licht: new THREE.Matrix4(), schatten: null }; });
   },
   baueGeist() {
-    if (this.geistkart) return; const { kart, raeder, szene } = this.u, liste = o => { const l = []; o.traverse(q => l.push(q)); return l; }, alt = liste(kart), g = new THREE.Group(), k = kart.clone(true), neu = liste(k), glas = new Map(); for (const o of neu) if (o.isMesh) { if (!glas.has(o.material)) { const m = o.material.clone(); m.color.lerp(new THREE.Color('#4fb4ff'), .7); m.transparent = true; m.depthWrite = false; glas.set(o.material, m); } o.material = glas.get(o.material); o.castShadow = false; } k.visible = true; k.rotation.set(0, 0, 0); g.add(k); g.visible = false; szene.add(g); this.geistkart = { g, k, raeder: raeder.map(q => neu[alt.indexOf(q[1])]), stoffe: [...glas.values()], y: 0 };
+    if (this.geistkart) return; const { kart, szene } = this.u, liste = o => { const l = []; o.traverse(q => l.push(q)); return l; }, g = new THREE.Group(), k = kart.clone(true), neu = liste(k), glas = new Map(); for (const o of neu) if (o.isMesh) { if (!glas.has(o.material)) { const m = o.material.clone(); m.color.lerp(new THREE.Color('#4fb4ff'), .7); m.transparent = true; m.depthWrite = false; glas.set(o.material, m); } o.material = glas.get(o.material); o.castShadow = false; } k.visible = true; k.rotation.set(0, 0, 0); g.add(k); g.visible = false; szene.add(g); this.geistkart = { g, k, teile: Gokart.teile(k), stoffe: [...glas.values()], y: 0 };
   },
 
   start(id) {
@@ -98,9 +98,9 @@ const Rennen = {
   // Fahren wie das Gokart in fahrt.js (u.tempo = Tempo gegenüber dem Fahrrad, das Lenken wächst mit), nur ohne Umschalttaste
   fahre(f, dt) {
     const { tasten, stick } = this.u, T = this.TASTEN[f.nr], solo = this.n === 1, an = k => tasten.has(k) || solo && tasten.has(this.TASTEN[1][Object.keys(T).find(q => T[q] === k)]), frei = this.t >= 0 && f.zeit === null, tp = this.u.tempo, gas = !frei ? 0 : an(T.vor) ? 1 : solo ? Math.max(0, stick.y) : 0, br = f.zeit !== null ? 1 : !frei ? 0 : an(T.rueck) ? 1 : solo ? Math.max(0, -stick.y - .25) * 1.3 : 0, lenk = this.t < 0 ? 0 : f.zeit !== null ? this.ausrollen(f, dt) : (an(T.links) ? 1 : 0) - (an(T.rechts) ? 1 : 0) || (solo ? -stick.x * Math.abs(stick.x) : 0);
-    if (this.t < 0) return this.zeige(f, 0, 0, 0);
+    f.gas = gas; if (this.t < 0) return this.zeige(f, 0, 0, 0);
     const wg = Welt.weg(f.x, f.z), auf = wg && wg.rand < .6, fest = auf && wg.s.s, nass = !(auf && wg.s.br) && Welt.nass(f.x, f.z), sx = Math.sin(f.w), sz = Math.cos(f.w), hF = auf ? Welt.fahrHoehe : Welt.hoehe, steig = (hF(f.x + sx * 3, f.z + sz * 3) - hF(f.x - sx * 3, f.z - sz * 3)) / 6;
-    const v = f.v / tp, vmax = 8.6 * (nass ? .25 : fest ? 1 : auf ? .85 : .6); let a = gas * 3 * Math.max(0, 1 - v / vmax) - klemm(steig, -.3, .3) * (gas || v > .5 ? 5 : 0) - .012 * v * v - (nass ? 2.2 : fest ? .12 : auf ? .25 : .7) * Math.sign(v) * Math.min(1, Math.abs(v)); if (v > vmax * 1.05 && !fest) a -= (v - vmax) * 1.2; if (gas && v < 1.6) a = Math.max(a, 1.6); if (br) a -= v > .15 ? 5.6 * br : f.zeit === null && v > -1.4 ? 1.8 : 0; else if (v < 0 && !gas) a += 3;
+    f.fest = fest; const v = f.v / tp, vmax = 8.6 * (nass ? .25 : fest ? 1 : auf ? .85 : .6); let a = gas * 3 * Math.max(0, 1 - v / vmax) - klemm(steig, -.3, .3) * (gas || v > .5 ? 5 : 0) - .012 * v * v - (nass ? 2.2 : fest ? .12 : auf ? .25 : .7) * Math.sign(v) * Math.min(1, Math.abs(v)); if (v > vmax * 1.05 && !fest) a -= (v - vmax) * 1.2; if (gas && v < 1.6) a = Math.max(a, 1.6); if (br) a -= v > .15 ? 5.6 * br : f.zeit === null && v > -1.4 ? 1.8 : 0; else if (v < 0 && !gas) a += 3;
     f.v += a * tp * dt; if (f.zeit !== null) f.v = Math.max(0, f.v); if (!gas && !br && Math.abs(f.v) < .12 && Math.abs(steig) < .12) f.v = 0; f.v = klemm(f.v, -3, 34);
     const dreh = lenk * Math.sign(f.v || 1) * Math.min(1.9, Math.abs(f.v) / (.9 + .5 * Math.abs(f.v)) + (gas && Math.abs(f.v) < 1 ? .35 : 0), 7 * tp / Math.max(1, Math.abs(f.v))); f.w += dreh * dt; f.lenk += (lenk - f.lenk) * Math.min(1, dt * 8);
     const { hx, hz } = this.u.D; f.x = klemm(f.x + Math.sin(f.w) * f.v * dt, -hx + 12, hx - 12); f.z = klemm(f.z + Math.cos(f.w) * f.v * dt, -hz + 12, hz - 12);
@@ -111,7 +111,7 @@ const Rennen = {
       if (f.l > this.L - .6) { f.zeit = this.t; f.l = this.L; this.u.piep(1046, .5); this.ziel(); } }
     this.zeige(f, dt, steig, dreh);
   },
-  zeige(f, dt, steig, dreh) { const y = Welt.fahrHoehe(f.x, f.z); f.y += (y - f.y) * Math.min(1, dt * 16); if (Math.abs(y - f.y) > 2) f.y = y; f.nick += (Math.atan(steig) - f.nick) * Math.min(1, dt * 8); f.g.position.set(f.x, f.y, f.z); f.g.rotation.y = f.w; f.k.rotation.set(-f.nick, 0, klemm(dreh * f.v * .004, -.05, .05)); for (const [h, w, vorn] of f.raeder) { w.rotation.x += f.v * dt / .15; if (vorn) h.rotation.y = f.lenk * .4; } f.lenkrad.rotation.z = -f.lenk * 1.1; },
+  zeige(f, dt, steig, dreh) { const y = Welt.fahrHoehe(f.x, f.z); f.y += (y - f.y) * Math.min(1, dt * 16); if (Math.abs(y - f.y) > 2) f.y = y; f.nick += (Math.atan(steig) - f.nick) * Math.min(1, dt * 8); f.g.position.set(f.x, f.y, f.z); f.g.rotation.y = f.w; f.k.rotation.set(-f.nick, 0, 0); Gokart.bewege(f.teile, { v: f.v, lenk: f.lenk, dreh, x: f.x, z: f.z, w: f.w, fest: f.fest, boden: Welt.fahrHoehe }, dt); Klang.motor(f.nr, { v: f.v, gas: f.gas, quer: dreh * f.v, fest: f.fest, seite: this.n === 1 ? 0 : f.nr ? .6 : -.6, laut: this.n === 1 ? 1 : .7 }); },
   zeitText(t) { const h = Math.floor(t * 100 + 1e-6); return Math.floor(h / 6000) + ':' + String(Math.floor(h / 100) % 60).padStart(2, '0') + this.komma + String(h % 100).padStart(2, '0'); },
   ziel() { const [a, b] = this.fahrer, { $, u } = this; $('r-andere').textContent = tx(this.id === 'kurz' ? 'Lange Strecke' : 'Kurze Strecke'); const zeigen = () => { this.fertig = true; setTimeout(() => { if (this.laeuft && this.fertig) $('r-ergebnis').hidden = false; }, 1500); };
     if (this.n === 1) { const k = this.schluessel(this.id), alt = u.merke.lies(k, null), neu = alt === null || a.zeit < alt; if (neu) u.merke.setz(k, a.zeit); this.sichereGeist(a); this.waehle(this.runden); $('r-sieger').style.color = ''; $('r-sieger').textContent = tx(neu && alt !== null ? 'Neue Bestzeit!' : 'Im Ziel!'); $('r-n0').textContent = tx('Deine Zeit'); $('r-n1').textContent = tx(neu ? 'Alte Bestzeit' : 'Bestzeit'); $('r-z0').textContent = this.zeitText(a.zeit); $('r-z1').textContent = alt === null ? tx('noch keine') : this.zeitText(alt); $('r-abstand').textContent = tx(alt === null ? 'Deine erste Bestzeit ist gespeichert.' : neu ? this.zeitText(alt - a.zeit) + ' schneller' : this.zeitText(a.zeit - alt) + ' langsamer als deine Bestzeit'); return zeigen(); }
@@ -119,8 +119,8 @@ const Rennen = {
   taste(code) { if (this.t < 0) return; for (const f of this.dabei) if (f.zeit === null && (this.n === 1 ? this.TASTEN : [this.TASTEN[f.nr]]).some(T => T.neu.includes(code))) this.stelle(f, f.l, 0); },
 
   kamera(f, dt) {
-    let e = f.w - f.kw; e = Math.atan2(Math.sin(e), Math.cos(e)); f.kw += e * (1 - Math.exp(-dt * 4)); const dist = 5.4 + Math.abs(f.v) * .13, sx = -Math.sin(f.kw), sz = -Math.cos(f.kw); let d = dist; for (let s = 1; s <= dist; s += .4) if (Welt.imHaus(f.x + sx * (s + .4), f.z + sz * (s + .4))) { d = Math.max(1.2, s - .3); break; }
-    f.kd ??= d; f.kd += (d - f.kd) * Math.min(1, dt * (d < f.kd ? 14 : 3)); const p = f.kam.position; p.set(f.x + sx * f.kd, f.y + 1.75, f.z + sz * f.kd); p.y = Math.max(p.y, Welt.hoehe(p.x, p.z) + .8); f.kam.lookAt(f.x - sx * 2.4, f.y + .95, f.z - sz * 2.4);
+    let e = f.w - f.kw; e = Math.atan2(Math.sin(e), Math.cos(e)); f.kw += e * (1 - Math.exp(-dt * 4)); const dist = 4.3 + Math.abs(f.v) * .12, sx = -Math.sin(f.kw), sz = -Math.cos(f.kw); let d = dist; for (let s = 1; s <= dist; s += .4) if (Welt.imHaus(f.x + sx * (s + .4), f.z + sz * (s + .4))) { d = Math.max(1.2, s - .3); break; }
+    f.kd ??= d; f.kd += (d - f.kd) * Math.min(1, dt * (d < f.kd ? 14 : 3)); const p = f.kam.position; p.set(f.x + sx * f.kd, f.y + 1.6, f.z + sz * f.kd); p.y = Math.max(p.y, Welt.hoehe(p.x, p.z) + .8); f.kam.lookAt(f.x - sx * 2.4, f.y + .95, f.z - sz * 2.4);
   },
 
   // Ein Bild: beide fahren lassen, dann jede Hälfte zeichnen. Meldet true, wenn die schöne Ansicht gerade umgeschaltet hat
