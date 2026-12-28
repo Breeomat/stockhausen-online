@@ -1,5 +1,5 @@
 // Top 100 für das Rennen allein auf Zeit. Gespeichert in einer Google-Tabelle, Gegenstück: bestenliste/Code.gs.
-// Verbindung zu Google erst, wenn jemand die Liste öffnet oder gegen Platz 1 fährt (so steht es im Datenschutz).
+// Verbindung zu Google erst, wenn jemand die Liste öffnet, sich einträgt oder gegen Platz 1 fährt (so steht es im Datenschutz).
 // Ohne ADRESSE oder auf fremden Seiten (Claude-Seite) bleibt alles ausgeblendet.
 'use strict';
 const Bestenliste = {
@@ -12,7 +12,7 @@ const Bestenliste = {
     this.u = u; this.$ = $; const test = location.hostname === '127.0.0.1'; this.adresse = test && !/echt/.test(location.search) ? 'http://127.0.0.1:8792/' : test || this.SEITEN.test(location.hostname) ? this.ADRESSE : ''; this.aktiv = !!this.adresse; document.body.classList.toggle('mitliste', this.aktiv); if (!this.aktiv) return;
     $('r-top').onclick = $('r-top2').onclick = () => this.oeffne(Rennen.laeuft ? Rennen.id : 'kurz', Rennen.runden); $('t-zu').onclick = () => this.zu();
     for (const s of ['kurz', 'lang']) $('t-' + s).onclick = () => this.oeffne(s, this.runden); for (const r of [1, 2, 3]) $('t-r' + r).onclick = () => this.oeffne(this.strecke, r);
-    $('t-form').onsubmit = e => { e.preventDefault(); this.trageEin(); }; $('t-weg').onclick = () => this.loesche();
+    $('t-form').onsubmit = e => { e.preventDefault(); this.trageEin(); }; $('z-form').onsubmit = e => { e.preventDefault(); this.vomZiel(); }; $('t-weg').onclick = () => this.loesche();
   },
   kennung(neu) { let k = this.u.merke.lies('kennung', null); if (!k && neu) { k = crypto.randomUUID(); this.u.merke.setz('kennung', k); } return k || undefined; },
   async frage(o) {
@@ -20,10 +20,22 @@ const Bestenliste = {
     try { const r = await (await fetch(this.adresse, { method: 'POST', body: JSON.stringify(o), signal: c.signal })).json(); return r.ok ? r : { fehler: r.fehler || 'fehler' }; } catch { return { fehler: 'netz' }; } finally { clearTimeout(w); }
   },
 
-  zu() { this.nr++; this.$('toptafel').hidden = true; (Rennen.laeuft ? this.$('r-nochmal') : this.$('r-top')).focus({ preventScroll: true }); },
+  // Eintragen gleich im Ergebnis nach dem Ziel. Fragt nur, solange die eigene beste Fahrt nicht eingetragen ist, und ohne Verbindung zu Google
+  NAME: /^[\p{L}\p{N}][\p{L}\p{N} ._-]{1,15}$/u,
+  gemeldet(s, r, ms) { const m = this.u.merke.lies('eingetragen', {}), k = s + '-' + r; if (ms === undefined) return m[k]; m[k] = ms; this.u.merke.setz('eingetragen', m); },
+  amZiel(neu) {
+    const { $ } = this, { id, runden } = Rennen, g = this.aktiv && Rennen.n === 1 && Rennen.geistVon(id, runden), da = !!g && !(this.gemeldet(id, runden) <= this.ms(g)); $('z-form').hidden = !da; if (!da) return;
+    $('z-info').textContent = tx(neu ? 'Trag dich in die Top 100 ein!' : 'Deine Bestzeit ' + Rennen.zeitText(this.ms(g) / 1000) + ' in die Top 100 eintragen?'); if (!$('z-name').value) $('z-name').value = this.u.merke.lies('name', '');
+  },
+  vomZiel() { const { $ } = this, name = $('z-name').value.trim().replace(/\s+/g, ' '); if (!this.NAME.test(name)) { $('z-info').textContent = tx(this.FEHLER.name); return; } $('z-name').blur(); $('t-name').value = name; this.fenster(Rennen.id, Rennen.runden); $('t-form').hidden = false; this.trageEin(); },
+
+  zu() { if (Rennen.laeuft && Rennen.fertig) this.amZiel(false); this.nr++; this.$('toptafel').hidden = true; (Rennen.laeuft ? this.$('r-nochmal') : this.$('r-top')).focus({ preventScroll: true }); },
+  fenster(strecke, runden) {
+    const { $ } = this; this.strecke = strecke; this.runden = runden; this.daten = null; $('toptafel').hidden = false; for (const s of ['kurz', 'lang']) $('t-' + s).setAttribute('aria-pressed', s === strecke); for (const r of [1, 2, 3]) $('t-r' + r).setAttribute('aria-pressed', r === runden);
+    $('t-liste').replaceChildren(); $('t-form').hidden = true; $('t-weg').hidden = !this.kennung();
+  },
   async oeffne(strecke, runden) {
-    const { $ } = this, nr = ++this.nr; this.strecke = strecke; this.runden = runden; this.daten = null; $('toptafel').hidden = false; for (const s of ['kurz', 'lang']) $('t-' + s).setAttribute('aria-pressed', s === strecke); for (const r of [1, 2, 3]) $('t-r' + r).setAttribute('aria-pressed', r === runden);
-    $('t-liste').replaceChildren(); $('t-form').hidden = true; $('t-weg').hidden = !this.kennung(); this.sag('Wird geladen …'); const r = await this.frage({ was: 'liste', strecke, runden, kennung: this.kennung() }); if (nr !== this.nr) return; if (r.fehler) return this.sag('Die Bestenliste ist gerade nicht erreichbar.'); this.zeige(r);
+    const nr = ++this.nr; this.fenster(strecke, runden); this.sag('Wird geladen …'); const r = await this.frage({ was: 'liste', strecke, runden, kennung: this.kennung() }); if (nr !== this.nr) return; if (r.fehler) return this.sag('Die Bestenliste ist gerade nicht erreichbar.'); this.zeige(r);
   },
   sag(t) { this.$('t-info').textContent = tx(t); },
   zeige(r) {
@@ -34,11 +46,11 @@ const Bestenliste = {
   },
   ms: g => Math.floor(g.zeit * 1000 + 1e-6),
   async trageEin() {
-    const { $, strecke, runden } = this, g = Rennen.geistVon(strecke, runden), name = $('t-name').value.trim().replace(/\s+/g, ' '); if (!g || this.beschaeftigt) return; if (!/^[\p{L}\p{N}][\p{L}\p{N} ._-]{1,15}$/u.test(name)) return this.sag(this.FEHLER.name);
-    const nr = ++this.nr; this.beschaeftigt = true; $('t-ein').disabled = true; this.sag('Wird eingetragen …'); this.u.merke.setz('name', name); const r = await this.frage({ was: 'eintragen', strecke, runden, name, kennung: this.kennung(true), ms: this.ms(g), L: g.L, d: g.d }); this.beschaeftigt = false; $('t-ein').disabled = false; this.geister.delete(strecke + '-' + runden);
+    const { $, strecke, runden } = this, g = Rennen.geistVon(strecke, runden), name = $('t-name').value.trim().replace(/\s+/g, ' '); if (!g || this.beschaeftigt) return; if (!this.NAME.test(name)) return this.sag(this.FEHLER.name);
+    const nr = ++this.nr; this.beschaeftigt = true; $('t-ein').disabled = true; this.sag('Wird eingetragen …'); this.u.merke.setz('name', name); const r = await this.frage({ was: 'eintragen', strecke, runden, name, kennung: this.kennung(true), ms: this.ms(g), L: g.L, d: g.d }); this.beschaeftigt = false; $('t-ein').disabled = false; this.geister.delete(strecke + '-' + runden); if (!r.fehler || r.fehler === 'platz') this.gemeldet(strecke, runden, this.ms(g));
     if (nr !== this.nr) return; if (r.fehler) return this.sag(this.FEHLER[r.fehler] || 'Das hat nicht geklappt. Deine Zeit bleibt hier gespeichert, versuche es später noch einmal.'); this.zeige(r);
   },
-  async loesche() { const nr = ++this.nr; if (!confirm(tx('Alle deine Einträge aus der Top 100 löschen?'))) return; this.sag('Wird gelöscht …'); const r = await this.frage({ was: 'loeschen', kennung: this.kennung() }); if (r.fehler) { if (nr === this.nr) this.sag('Das Löschen hat nicht geklappt. Bitte später noch einmal versuchen.'); return; } this.geister.clear(); if (nr === this.nr) this.oeffne(this.strecke, this.runden); },
+  async loesche() { const nr = ++this.nr; if (!confirm(tx('Alle deine Einträge aus der Top 100 löschen?'))) return; this.sag('Wird gelöscht …'); const r = await this.frage({ was: 'loeschen', kennung: this.kennung() }); if (r.fehler) { if (nr === this.nr) this.sag('Das Löschen hat nicht geklappt. Bitte später noch einmal versuchen.'); return; } this.geister.clear(); this.u.merke.setz('eingetragen', {}); if (nr === this.nr) this.oeffne(this.strecke, this.runden); },
 
   // Fahrt von Platz 1 holen, höchstens alle 5 Minuten neu
   geist(strecke, runden) {
