@@ -5,7 +5,7 @@
 const Bestenliste = {
   ADRESSE: 'https://script.google.com/macros/s/AKfycbz6dICWlRGRLmetg5zvCCXmrByeBIewdj8vWFZv8qDrXjfhWqnI9RYmyLTDbascjOgRNA/exec', // Web-App-Adresse aus Apps Script, endet auf /exec
   SEITEN: /(^|\.)(ahne|stockhausen-online)\.de$/,
-  FEHLER: { name: 'Bitte 2 bis 16 Buchstaben oder Zahlen eingeben.', zeit: 'Diese Zeit konnte nicht geprüft werden.', platz: 'Das reicht leider nicht für die Top 100.', voll: 'Gerade ist viel los. Bitte gleich noch einmal versuchen.' },
+  FEHLER: { name: 'Bitte 2 bis 16 Buchstaben oder Zahlen eingeben.', zeit: 'Diese Zeit konnte nicht geprüft werden.', platz: 'Das reicht leider nicht für die Top 100.', alt: 'Die Liste hat sich gerade geändert. Bitte noch einmal antippen.', voll: 'Gerade ist viel los. Bitte gleich noch einmal versuchen.' },
   strecke: 'kurz', runden: 1, nr: 0, geister: new Map(),
 
   init(u, $) {
@@ -51,17 +51,23 @@ const Bestenliste = {
   zu() { if (Rennen.laeuft && Rennen.fertig) this.amZiel(false); this.nr++; this.$('toptafel').hidden = true; (Rennen.laeuft ? this.$('r-nochmal') : this.$('r-top')).focus({ preventScroll: true }); },
   fenster(strecke, runden) {
     const { $ } = this; this.strecke = strecke; this.runden = runden; this.daten = null; $('toptafel').hidden = false; for (const s of ['kurz', 'lang']) $('t-' + s).setAttribute('aria-pressed', s === strecke); for (const r of [1, 2, 3]) $('t-r' + r).setAttribute('aria-pressed', r === runden);
-    $('t-liste').replaceChildren(); $('t-form').hidden = true; $('t-weg').hidden = !this.eigene().length;
+    $('t-liste').replaceChildren(); $('t-tipp').hidden = true; $('t-form').hidden = true; $('t-weg').hidden = !this.eigene().length;
   },
   async oeffne(strecke, runden) {
     const nr = ++this.nr; this.fenster(strecke, runden); this.sag('Wird geladen …'); const r = await this.frage({ was: 'liste', strecke, runden, kennung: this.kennung() }); if (nr !== this.nr) return; if (r.fehler) return this.sag('Die Bestenliste ist gerade nicht erreichbar.'); this.zeige(r);
   },
   sag(t) { this.$('t-info').textContent = tx(t); },
   zeige(r) {
-    const { $ } = this; this.daten = r; $('t-liste').replaceChildren(...r.liste.map(([name, ms, geraet], i) => { const l = document.createElement('li'); for (const [k, t] of [['i', i + 1 + '.'], ['span', name], ['b', Rennen.zeitText(ms / 1000)]]) { const e = document.createElement(k); e.textContent = t; l.append(e); } if (geraet) { const e = document.createElement('small'); e.textContent = tx(geraet); l.children[1].after(e); } if (i + 1 === r.ich) l.className = 'ich'; return l; }));
+    const { $ } = this; this.daten = r; $('t-liste').replaceChildren(...r.liste.map(([name, ms, geraet], i) => { const li = document.createElement('li'), l = document.createElement('button'); li.append(l); l.title = tx('Fahrt ansehen'); l.onclick = () => this.schau(i + 1, name, ms); for (const [k, t] of [['i', i + 1 + '.'], ['span', name], ['b', Rennen.zeitText(ms / 1000)]]) { const e = document.createElement(k); e.textContent = t; l.append(e); } if (geraet) { const e = document.createElement('small'); e.textContent = tx(geraet); l.children[1].after(e); } if (i + 1 === r.ich) l.className = 'ich'; return li; })); $('t-tipp').hidden = !r.liste.length;
     const g = Rennen.geistVon(this.strecke, this.runden), ms = g && this.ms(g), mein = r.ich ? r.liste[r.ich - 1][1] : Infinity, z = g && Rennen.zeitText(ms / 1000), voll = r.liste.length >= 100 && ms >= r.liste.at(-1)[1], darf = !!g && ms < mein && !voll;
     $('t-form').hidden = !darf; if (darf && !$('t-name').value) $('t-name').value = this.u.merke.lies('name', ''); $('t-weg').hidden = !this.eigene().length;
     this.sag(darf ? 'Deine Bestzeit: ' + z : r.ich ? 'Du bist auf Platz ' + r.ich + '.' : g ? 'Deine Bestzeit ' + z + ' reicht noch nicht für die Top 100.' : r.liste.length ? 'Fahre ein Rennen bis ins Ziel, dann kannst du dich eintragen.' : 'Noch keine Einträge. Fahre ein Rennen und sei der Erste!'); $('t-liste').querySelector('.ich')?.scrollIntoView({ block: 'nearest' });
+  },
+  // Fahrt aus der Liste ansehen
+  async schau(platz, name, ms) {
+    const { $, strecke, runden } = this; if (this.beschaeftigt) return; if (Rennen.laeuft && Rennen.n === 2 && !$('z-zwei').hidden && [0, 1].some(n => !$('z-f' + n).querySelector('div').hidden) && !confirm(tx('Eure Zeiten sind noch nicht eingetragen und gehen dann verloren. Trotzdem ansehen?'))) return;
+    const nr = ++this.nr; this.sag('Fahrt wird geladen …'); const r = await this.frage({ was: 'fahrt', strecke, runden, platz, ms }); if (nr !== this.nr) return; if (r.fehler === 'alt') { await this.oeffne(strecke, runden); return this.sag(this.FEHLER.alt); } if (r.fehler) return this.sag('Die Fahrt konnte nicht geladen werden.');
+    const g = r.fahrt && { zeit: r.fahrt.ms / 1000, L: r.fahrt.L, d: r.fahrt.d }; if (!Rennen.passt(g, Rennen.STRECKEN[strecke].L * runden)) return this.sag('Von dieser Fahrt gibt es keine Aufnahme.'); $('toptafel').hidden = true; Rennen.schau({ g, name, platz, strecke, runden });
   },
   ms: g => Math.floor(g.zeit * 1000 + 1e-6),
   async trageEin() {
