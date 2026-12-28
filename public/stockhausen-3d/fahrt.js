@@ -58,7 +58,8 @@
 
   // Auswahl: 'rad', 'kart' oder 'fuss' (true/false gilt weiter für Gokart/Fahrrad)
   const NAECHSTES = { rad: 'kart', kart: 'fuss', fuss: 'rad' }, WAHL = { rad: ['Fahrrad', '', 'Aufs Fahrrad'], kart: ['Gokart', 'Bis 60 km/h. Vor Kurven bremsen!', 'Ins Gokart'], fuss: ['Zu Fuß', handy ? 'Knopf ganz nach oben schieben: rennen' : 'Umschalt = rennen', 'Zu Fuß'] };
-  let art = 'rad'; const klingelDa = () => $('klingel').hidden = !(modus === 'rad' && handy && !fuss);
+  let art = 'rad', schnell = 1; const klingelDa = () => { $('klingel').hidden = !(modus === 'rad' && handy && !fuss); $('u-tempo').hidden = modus !== 'auto'; };
+  const rundTempo = n => { schnell = n; $('u-tempo').textContent = tx('Tempo ' + n + '×'); }; // nur in der Rundfahrt
   function fahrzeug(k, still) { art = k === true ? 'kart' : WAHL[k] ? k : 'rad'; gokart = art === 'kart'; fuss = art === 'fuss'; leib.visible = art === 'rad'; kart.visible = gokart; geher.visible = fuss; const e = gokart ? kart : fuss ? geher : leib; e.add(lampe, lampe.target); lampe.position.set(0, gokart ? .5 : fuss ? 1.15 : 1, gokart ? 1.1 : fuss ? .4 : .7); for (const a in WAHL) $('w-' + a).setAttribute('aria-pressed', a === art); $('tausch').textContent = tx(WAHL[NAECHSTES[art]][2]); $('los').textContent = tx(fuss ? 'Losgehen' : 'Losfahren'); $('klingel').textContent = tx(gokart ? 'Hupe' : 'Klingel'); klingelDa(); if (!gokart) f.v = klemm(f.v, -1.5, fuss ? 5 : 13.5); merke.setz('fahrzeug', art); if (!still) sag(WAHL[art][0], WAHL[art][1]); }
 
   // ---------- Zustand ----------
@@ -77,15 +78,15 @@
   const KASSE = { id: 'kasse', name: tx('Spar- und Darlehnskasse'), zusatz: 'Altefeldstraße 4', k: nahe(291, 80.3), sx: 296.3, sz: 28.5 };
   // Halle mit rotem Dach am Kehrweg: nur bis zur Kreuzung davor, dann weiter zur Kirche
   const HALLE = { id: 'halle', name: tx('Halle am Kehrweg'), zusatz: tx('mit Steinen im Hof'), k: nahe(350.4, -238.3), sx: 351, sz: -232 };
-  let dorfrunde; const dorfweg = () => { // kurze Runde: Schloss, Lädchen, im Süden zur Sparkasse, Sportplatz, Halle am Kehrweg, Kirche, Schloss
-    if (dorfrunde) return dorfrunde; const ort = id => ORTE.find(o => o.id === id); let a = ort('schloss').k; const weg = [a]; for (const o of [ort('laedchen'), KASSE, SPORT, HALLE, ort('kirche')]) { weg.push(...route(a, o.k).slice(1), ...(o.runde || [])); a = o.k; } weg.push(...route(a, weg[0]).slice(1)); return dorfrunde = weg; };
+  let dorfrunde; const dorfweg = () => { // Schloss, Lädchen, im Süden über den Struthgrund und den Feldweg außen um den Sportplatz, Runde auf dem Rasen, Halle am Kehrweg, großer Bogen im Norden über die obere Straße, Schloss
+    if (dorfrunde) return dorfrunde; const punkte = (...l) => l.map(q => ({ k: nahe(...q) })), ort = id => ORTE.find(o => o.id === id); let a = ort('schloss').k; const weg = [a]; for (const o of [ort('laedchen'), ...punkte([291, 98], [418, 125], [544, 155], [594, -54]), SPORT, HALLE, ...punkte([528, -249], [673, -243], [654, -323], [314, -314], [184, -292], [173, -269], [86, -264])]) { weg.push(...route(a, o.k).slice(1), ...(o.runde || [])); a = o.k; } weg.push(...route(a, weg[0]).slice(1)); return dorfrunde = weg; };
   // Rundfahrt: Dorfrunde oder eine der beiden Rennstrecken, dort ohne Pfeile und Pylonen
   function rundWahl() {
     $('liste').hidden = true; for (const id of ['dorf', 'kurz', 'lang']) { const w = Rennen.STRECKEN[id]?.knoten || dorfweg(), s = { weg: w.map(q => [q.x, q.z]) }, b = $('u-' + id); let L = 0; for (let i = 1; i < w.length; i++) L += Math.hypot(w[i].x - w[i - 1].x, w[i].z - w[i - 1].z); if (!b.onclick) { Rennen.zeichneKarte(b.querySelector('canvas'), s, false); b.onclick = () => rundfahrt(id); } b.querySelector('small').textContent = tx((L / 1000).toFixed(1).replace('.', Rennen.komma) + ' km, etwa ' + Math.round(L / (fuss ? 4.1 : gokart ? 13 : 6.3) / 60) + ' Minuten'); }
     $('rundwahl').hidden = false; $('u-dorf').focus({ preventScroll: true }); $('rundwahl').scrollTop = 0;
   }
   function rundfahrt(id) {
-    const weg = Rennen.STRECKEN[id]?.knoten || dorfweg(); $('rundwahl').hidden = true; autos = { weg, i: 1 }; f.x = weg[0].x; f.z = weg[0].z; f.w = Math.atan2(weg[1].x - f.x, weg[1].z - f.z); f.v = 0; wechsel('auto'); sag('Rundfahrt', 'Lehn dich zurück. Lenken übernimmt das Steuer.'); }
+    const weg = Rennen.STRECKEN[id]?.knoten || dorfweg(); $('rundwahl').hidden = true; rundTempo(1); autos = { weg, i: 1 }; f.x = weg[0].x; f.z = weg[0].z; f.w = Math.atan2(weg[1].x - f.x, weg[1].z - f.z); f.v = 0; wechsel('auto'); sag('Rundfahrt', 'Lehn dich zurück. Lenken übernimmt das Steuer.'); }
 
   // ---------- Heißluftballon ----------
   Figuren.stelleHerde(szene, Genau.pferde); Autos.NAH = handy ? 55 : 95; Autos.stelle(szene, [...Genau.autos, ...Genau.wagen]); Ballon.baue(szene, D); const griff = { hoch: false, runter: false }; let rausch;
@@ -106,7 +107,7 @@
 
   // ---------- Bedienung ----------
   fahrzeug(merke.lies('fahrzeug', merke.lies('gokart', false)), true); for (const a in WAHL) $('w-' + a).onclick = () => fahrzeug(a, true); $('tausch').onclick = () => { if (modus === 'ballon') return ballonTausch(); fahrzeug(NAECHSTES[art]); $('bild').focus(); };
-  $('los').onclick = () => losAb(20, -230); $('rund').onclick = rundWahl; $('u-zu').onclick = () => $('rundwahl').hidden = true; $('fliegen').onclick = () => { flug.x = f.x; flug.z = f.z; flug.d = 420; flug.w = f.w + Math.PI; flug.ruhe = false; wechsel('flug'); };
+  $('los').onclick = () => losAb(20, -230); $('rund').onclick = rundWahl; $('u-zu').onclick = () => $('rundwahl').hidden = true; $('u-tempo').onclick = () => rundTempo(schnell === 4 ? 1 : schnell * 2); $('fliegen').onclick = () => { flug.x = f.x; flug.z = f.z; flug.d = 420; flug.w = f.w + Math.PI; flug.ruhe = false; wechsel('flug'); };
   let zeit = merke.lies('zeit', 'tag'), schnee = merke.lies('schnee', false), nebel = merke.lies('nebel', false); if (!Welt.stimmung[zeit]) zeit = 'tag';
   const stimmen = () => { Welt.setzeStimmung(zeit, schnee, nebel); for (const k of ['tag', 'abend', 'nacht']) $('z-' + k).setAttribute('aria-pressed', k === zeit); $('schnee').setAttribute('aria-pressed', !!schnee); $('nebel').setAttribute('aria-pressed', !!nebel); lampe.intensity = zeit === 'nacht' ? (schnee ? 35 : 90) : zeit === 'abend' ? 8 : 0; merke.setz('zeit', zeit); merke.setz('schnee', schnee); merke.setz('nebel', nebel); };
   for (const k of ['tag', 'abend', 'nacht']) $('z-' + k).onclick = () => { zeit = k; stimmen(); }; $('schnee').onclick = () => { schnee = !schnee; stimmen(); }; $('nebel').onclick = () => { nebel = !nebel; stimmen(); }; stimmen();
@@ -196,7 +197,7 @@
   function bildlauf(jetzt) {
     const roh = (jetzt - alt) / 1000, dt = Math.min(.05, roh); alt = jetzt;
     if (modus === 'rennen') { flocken(dt, jetzt); Welt.himmel.material.uniforms.zeit.value = Schoen.uniform.uZeit.value = jetzt / 1000; uhren(); Figuren.grase(jetzt / 1000, null); Autos.sicht(Rennen.dabei.map(q => [q.x, q.z])); if (Rennen.bild(klemm(roh, 0, .1), p => { Welt.himmel.position.copy(p); Welt.flocken.position.copy(p); })) schaerfe(); Klang.ruhe(); messen(roh); return; }
-    const hoch = modus === 'ballon'; if (hoch) ballonFahre(dt); else if (modus !== 'flug') { const n = gokart ? klemm(Math.ceil(Math.abs(f.v) * dt / .25), 2, 5) : 2; for (let i = 0; i < n; i++) fahre(dt / n); } kamera(dt, jetzt); const p = kam.position, licht = bilder % (hoch ? 4 : modus === 'flug' || Schoen.aktiv ? 3 : 2) === 0; ren.shadowMap.needsUpdate = licht;
+    const hoch = modus === 'ballon', mal = modus === 'auto' ? schnell : 1; if (hoch) ballonFahre(dt); else if (modus !== 'flug') { const n = gokart ? klemm(Math.ceil(Math.abs(f.v) * dt / .25), 2, 5) : 2; for (let i = 0; i < n || i < n * mal && modus === 'auto'; i++) fahre(dt / n); } kamera(dt * mal, jetzt); const p = kam.position, licht = bilder % (hoch ? 4 : modus === 'flug' || Schoen.aktiv ? 3 : 2) === 0; ren.shadowMap.needsUpdate = licht;
     if (Schoen.wach(p, ren, szene, modus === 'flug' ? flug.x : f.x + Math.sin(f.w) * 22, modus === 'flug' ? flug.z : f.z + Math.cos(f.w) * 22)) schaerfe(); // jede Ansicht merkt sich ihre eigene Bildschärfe
     if (modus === 'flug') { marken(); if (licht) Welt.lichtBei(flug.x, kz.y, flug.z, klemm(flug.d * .75, 45, 620)); Welt.sicht(p.x, p.z, handy ? (flug.d < 110 ? 210 : 0) : flug.d < 260 ? 330 : 0); }
     else if (hoch) { marken(); const h = Ballon.h, r = klemm(50 + h, 60, handy ? 110 : 150); if (licht) Welt.lichtBei(f.x + Math.sin(f.w) * r * .7, Welt.hoehe(f.x, f.z), f.z + Math.cos(f.w) * r * .7, r); Welt.sicht(p.x, p.z, h < 130 ? (handy ? 170 : 230) : 0); if ((bilder & 1) === 0) karteZeichnen(); } else { if (licht) Welt.lichtBei(f.x + Math.sin(f.w) * 35, f.y, f.z + Math.cos(f.w) * 35, handy ? 60 : Schoen.aktiv ? 68 : 85); Welt.sicht(p.x, p.z, handy ? 210 : 330); if ((bilder & 1) === 0) karteZeichnen(); }
