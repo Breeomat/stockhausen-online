@@ -58,15 +58,38 @@ function stoff(opt, boden, faktor = 1, laub = false) {
         diffuseColor.rgb *= ${boden === 2 ? '.88+.24*r1' : boden === 3 ? '(.8+.4*r1)*(.9+.2*r2)' : '(.72+.56*r1)*(.8+.4*r2)*(.86+.28*r3)'};` : ''}
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86,.9,.97), smoothstep(.42,.75,vOben)*uSchnee*${faktor.toFixed(2)});`);
     if (Schoen.aktiv) Schoen.shader(s, boden | 0, laub === true, Schoen.handy);
+    if (m.glas) Welt.spiegel(s, 'glas');
   };
   Welt.stoffe.push(m);
-  m.customProgramCacheKey = () => 'k' + (boden | 0) + faktor + laub + Schoen.aktiv;
+  m.customProgramCacheKey = () => 'k' + (boden | 0) + faktor + laub + Schoen.aktiv + (m.glas ? 'glas' : '');
   return m;
 }
 // Einfache Bäume dort weglassen, wo die schöne Ansicht eigene zeichnet (uMitte.z = Umkreis, 0 = nirgends)
 Welt.ausblenden = s => { s.uniforms.uMitte = Schoen.uniform.uMitte; s.vertexShader = 'uniform vec3 uMitte;\n' + s.vertexShader.replace('#include <project_vertex>', '#ifdef USE_INSTANCING\nif (distance(instanceMatrix[3].xz, uMitte.xy) < uMitte.z) transformed *= 0.;\n#endif\n#include <project_vertex>'); };
 function leinwand(b, h, mal) { const c = document.createElement('canvas'); c.width = b; c.height = h; mal(c.getContext('2d'), b, h); return c; }
 
+// Spiegelungen (29.12.2026): Fensterglas und Wasser rechnen den Spielhimmel (Farbe, Wolken, Sonne) in Blickrichtung nach. Kein zweites Bild nötig, darum schnell genug fürs Handy.
+// Flach gespiegelte Blicke treffen Häuser und Ufer: dort ein ruhiger dunkler Ton statt Himmel
+Welt.spiegel = (s, art) => {
+  const u = Welt.himmel.material.uniforms; for (const [a, b] of [['hOben', 'oben'], ['hUnten', 'unten'], ['hSonne', 'sonne'], ['hGlanz', 'glanz'], ['hWolke', 'wolke'], ['hZeit', 'zeit']]) s.uniforms[a] = u[b];
+  const kopf = `uniform vec3 hOben, hUnten, hSonne, hGlanz; uniform float hWolke, hZeit;
+      vec3 himmelBild(vec3 d, float matt){ float h = max(d.y, 0.); vec3 c = mix(hUnten, hOben, pow(h, .55)); float k = max(dot(d, hSonne), 0.); c += hGlanz*(pow(k, mix(900., 120., matt))*1.6 + pow(k, 12.)*.25);
+        vec2 p = d.xz/(h + .12); float w = texture2D(uRausch, p*.05 + hZeit*.0004).r*.6 + texture2D(uRausch, p*.13 + hZeit*.0007).r*.4; w = smoothstep(mix(.35, .5, matt), mix(.95, .78, matt), w)*smoothstep(.02, .22, h)*hWolke; return mix(c, mix(hUnten, vec3(1.), .55), w*.8); }`;
+  if (art === 'glas') {
+    s.fragmentShader = s.fragmentShader.replace('void main() {', kopf + '\nvoid main() {').replace('#include <opaque_fragment>', `{ vec3 t = sampledDiffuseColor.rgb; float glas = smoothstep(1.2, 1.55, t.b/max(t.r, .001))*(1. - smoothstep(.25, .5, t.b));
+        if (glas > 0.) { vec3 V = normalize(cameraPosition - vOrt), N = normalize(cross(dFdx(vOrt), dFdy(vOrt))); if (dot(N, V) < 0.) N = -N; N = normalize(N + (vec3(texture2D(uRausch, vOrt.xz*.09 + vOrt.y*.05).r, texture2D(uRausch, vOrt.zx*.07 - vOrt.y*.06).r, texture2D(uRausch, vOrt.xz*.06 + .4).r) - .5)*.12);
+          vec3 R = reflect(-V, N); float F = .34 + .56*pow(1. - max(dot(N, V), 0.), 3.); vec3 b = mix(dot(hUnten, vec3(.33))*vec3(.2, .19, .16), himmelBild(normalize(vec3(R.x, abs(R.y) + .06, R.z)), 1.), smoothstep(-.04, .2, R.y));
+          outgoingLight = mix(outgoingLight - totalEmissiveRadiance, b, F*glas) + totalEmissiveRadiance; } }
+      #include <opaque_fragment>`); return; }
+  s.uniforms.uRausch = Welt.uniform.uRausch;
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOrt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOrt = (modelMatrix*vec4(transformed, 1.)).xyz;');
+  s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vOrt; uniform sampler2D uRausch;' + kopf + '\nvoid main() {').replace('#include <opaque_fragment>', `{ vec3 V = normalize(cameraPosition - vOrt); float weit = distance(cameraPosition, vOrt), z = hZeit; vec2 q = vOrt.xz; float e = .12;
+        #define WELLE(P) (texture2D(uRausch, (P)*.045 + vec2(z*.006, z*.004)).r + texture2D(uRausch, (P)*.13 - vec2(z*.006, z*.011)).r*.45)
+        float w0 = WELLE(q); vec2 g = vec2(WELLE(q + vec2(e, 0.)) - w0, WELLE(q + vec2(0., e)) - w0)/e; vec3 N = normalize(vec3(-g.x, 1., -g.y)*vec3(.05/(1. + weit*.03), 1., .05/(1. + weit*.03)));
+        vec3 R = reflect(-V, N); R.y = abs(R.y); float F = .04 + .82*pow(1. - max(dot(N, V), 0.), 3.2), hell = dot(hUnten, vec3(.33)); vec3 ufer = hell*vec3(.1, .13, .07);
+        outgoingLight = mix(outgoingLight*vec3(.8, .76, .6), mix(ufer, himmelBild(R, 0.), smoothstep(.02, .3, R.y + (w0 - .72)*.16)), F); diffuseColor.a = max(diffuseColor.a, .94); }
+      #include <opaque_fragment>`);
+};
 // Licht wie im Film (29.12.2026): weiche Kurve für Hell und Dunkel, gilt für alles außer Himmel und Dunst. Muss vor dem ersten Bild laufen
 Welt.film = ren => {
   const C = THREE.ShaderChunk, a = 'vec3 CustomToneMapping( vec3 color ) { return color; }'; Welt.ren = ren; if (!C.tonemapping_pars_fragment.includes(a)) return;
@@ -189,7 +212,7 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
     const n = new THREE.Mesh(G.geo(), m); n.receiveShadow = true; szene.add(n); }
   const blau = F('#3b494d'); for (const s of D.wasser) band(W, s.p, s.b + (s.b >= 2 ? 1.6 : .4), s.b >= 2 ? .55 : .12, blau, a => roh(a[0], a[1]));
   for (const t of teiche) { const pt = []; for (let i = 0; i < t.p.length - 2; i += 2) pt.push(new THREE.Vector2(t.p[i], t.p[i + 1])); for (const d of THREE.ShapeUtils.triangulateShape(pt, [])) W.dreieck(...d.map(i => [pt[i].x, t.y, pt[i].y]), blau); }
-  { const m = new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, shininess: 60, specular: 0x2c353c, transparent: true, opacity: .9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); szene.add(new THREE.Mesh(W.geo(), m)); }
+  { const m = new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, shininess: 60, specular: 0x2c353c, transparent: true, opacity: .9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); m.onBeforeCompile = s => Welt.spiegel(s, 'wasser'); m.customProgramCacheKey = () => 'wasser'; szene.add(new THREE.Mesh(W.geo(), m)); }
 
   // ---------- Häuser ----------
   await pause(D.haeuser.length + ' Häuser');
@@ -313,6 +336,7 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
   const tex = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }, tag = tex(atlas(false)), nachtT = tex(atlas(true));
   const mw = stoff({ vertexColors: true, side: THREE.DoubleSide }), md = stoff({ vertexColors: true, side: THREE.DoubleSide }), mf = stoff({ map: tag, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   Welt.mLicht = stoff({ map: tag, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: nachtT, emissiveIntensity: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  mf.glas = Welt.mLicht.glas = true;
   for (const [n, m, s] of [[wand, mw, 1], [dach, md, 1], [fen, mf, 0], [licht, Welt.mLicht, 0], [Br, mw, 1]]) { const q = new THREE.Mesh(n.geo(), m); q.castShadow = !!s; q.receiveShadow = true; szene.add(q); }
 
   for (const c of Welt.zellen.values()) if (c.N) { const q = c.netz = new THREE.Mesh(c.N.geo(), md); q.castShadow = q.receiveShadow = true; q.userData.keinBild = true; szene.add(q); c.N = null; }
