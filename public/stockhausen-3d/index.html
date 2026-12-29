@@ -30,7 +30,7 @@ button:focus-visible{outline:3px solid #1463c9;outline-offset:2px}
 [hidden]{display:none!important}
 .tafel{position:fixed;left:16px;top:16px;background:var(--gelb);border-radius:9px;padding:5px;box-shadow:0 3px 14px #0005;text-align:center}
 .tafel div{border:3px solid var(--ink);border-radius:6px;padding:5px 20px 8px}
-.tafel h1{margin:0;font-size:34px;line-height:1.05;font-weight:700}.tafel p{margin:2px 0 0;font-size:17px;line-height:1.15}.tafel small{display:block;font-size:12px;line-height:1.3;white-space:nowrap}
+.tafel{user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.tafel h1{margin:0;font-size:34px;line-height:1.05;font-weight:700}.tafel p{margin:2px 0 0;font-size:17px;line-height:1.15}.tafel small{display:block;font-size:12px;line-height:1.3;white-space:nowrap}
 .leiste{position:fixed;right:16px;top:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 280px)}
 .gruppe{display:flex;background:var(--weiss);border-radius:9px;overflow:hidden;box-shadow:0 2px 10px #0004}
 .gruppe button[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -88,7 +88,7 @@ body.rennen #knueppel{bottom:30px}
 <body>
 <canvas id="bild" tabindex="0" aria-label="3D-Ansicht von Stockhausen"></canvas>
 <div id="marken"></div>
-<header class="tafel"><div><h1>Stockhausen</h1><p>in 3D</p><a href="/" style="color:inherit;font-size:14px;display:block;padding:4px 0 2px">← stockhausen-online.de</a><small id="version">Version 96 · 29.12.2026</small></div></header>
+<header class="tafel"><div><h1>Stockhausen</h1><p>in 3D</p><a href="/" style="color:inherit;font-size:14px;display:block;padding:4px 0 2px">← stockhausen-online.de</a><small id="version">Version 97 · 29.12.2026</small></div></header>
 <nav class="leiste">
   <span class="gruppe" id="zeiten"><button id="z-tag" aria-pressed="true">Tag</button><button id="z-abend" aria-pressed="false">Abend</button><button id="z-nacht" aria-pressed="false">Nacht</button></span>
   <span class="gruppe"><button id="schnee" aria-pressed="false">Schnee</button><button id="nebel" aria-pressed="false">Nebel</button></span>
@@ -115,18 +115,18 @@ body.rennen #knueppel{bottom:30px}
 <section id="r-ergebnis" role="dialog" aria-label="Ergebnis" hidden><div class="renntafel"><h2 id="r-sieger"></h2><table><tr><td id="r-n0">Spieler 1</td><td><b id="r-z0"></b></td></tr><tr><td id="r-n1">Spieler 2</td><td><b id="r-z1"></b></td></tr></table><p id="r-abstand"></p><form id="z-form" class="eintrag" hidden><b id="z-info" role="status"></b><div><input id="z-name" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Spitzname" aria-label="Spitzname"><button class="topknopf">Eintragen</button></div><small>Spitzname, Gerät, Zeit und Fahrt sind für alle sichtbar und werden bei Google gespeichert. Bitte nicht den echten Namen nehmen. <a href="/datenschutz/" target="_blank" rel="noopener">Datenschutz</a></small></form><div id="z-zwei" class="eintrag" hidden><b id="z-info2"></b><form id="z-f0"><div><label for="z-n0">Spieler 1</label><input id="z-n0" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Spitzname"><button class="topknopf">Eintragen</button></div><p role="status"></p></form><form id="z-f1"><div><label for="z-n1">Spieler 2</label><input id="z-n1" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Spitzname"><button class="topknopf">Eintragen</button></div><p role="status"></p></form><small>Spitzname, Gerät, Zeit und Fahrt sind für alle sichtbar und werden bei Google gespeichert. Bitte nicht den echten Namen nehmen. <a href="/datenschutz/" target="_blank" rel="noopener">Datenschutz</a></small></div><div class="knoepfe"><button class="gross" id="r-nochmal">Nochmal</button><button class="gross hell" id="r-andere"></button><button class="gross hell nurliste" id="r-top2">Top 100</button><button class="gross hell" id="r-raus">Beenden</button></div></div></section></div>
 <div id="quelle">Karte © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a> · Gelände, Häuser, Luftbild: <a href="https://hvbg.hessen.de">HVBG</a>, bearbeitet</div>
 <div id="laden"><strong>Stockhausen</strong><span id="schritt">Karte wird geladen</span><div><i id="balken"></i></div></div>
-<script src="three.min.js?v=96"></script>
-<script src="sprache.js?v=96"></script>
-<script src="schoen.js?v=96"></script>
-<script src="genau.js?v=96"></script>
-<script src="welt.js?v=96"></script>
-<script src="gokart.js?v=96"></script>
-<script src="figuren.js?v=96"></script>
-<script src="autos.js?v=96"></script>
-<script src="klang.js?v=96"></script>
-<script src="ballon.js?v=96"></script>
-<script src="bestenliste.js?v=96"></script>
-<script src="absperrung.js?v=96"></script><script src="rennen.js?v=96"></script>
-<script src="marken.js?v=96"></script><script src="fahrt.js?v=96"></script>
+<script src="three.min.js?v=97"></script>
+<script src="sprache.js?v=97"></script>
+<script src="schoen.js?v=97"></script>
+<script src="genau.js?v=97"></script>
+<script src="welt.js?v=97"></script>
+<script src="gokart.js?v=97"></script>
+<script src="figuren.js?v=97"></script>
+<script src="autos.js?v=97"></script>
+<script src="klang.js?v=97"></script>
+<script src="ballon.js?v=97"></script>
+<script src="bestenliste.js?v=97"></script>
+<script src="absperrung.js?v=97"></script><script src="rennen.js?v=97"></script>
+<script src="marken.js?v=97"></script><script src="fahrt.js?v=97"></script>
 </body>
 </html>
