@@ -12,11 +12,11 @@ const Schoen = {
   // Von Hand gebaute große Flächen (Genau) bekommen ihre Oberfläche nach Lage und Farbe
   auto(flaeche, ny, f) { if (flaeche < 9) return 0; ny = Math.abs(ny); return ny > .97 ? 7 : ny > .3 ? (f.r > f.b * 1.25 ? 1 : 10) : ny < .1 ? 2 : 0; },
   pflanze(x, z, r, f) { return r >= .3 && (f.g > f.r && f.g > f.b * 1.5 || f.r > f.g * 1.12 && f.b > f.g); },
-  uniform: { uMuster: { value: null }, uHoch: { value: null }, uHof: { value: null }, uRaum: { value: null }, uMitte: { value: null }, uZeit: { value: 0 } },
+  uniform: { uMuster: { value: null }, uHoch: { value: null }, uHof: { value: null }, uRaum: { value: null }, uMitte: { value: null }, uFoto: { value: 0 }, uZeit: { value: 0 } },
 
   // ---------- Muster: fünf Schichten, Rot/Grün = Neigung, Blau = Helligkeit, Alpha = Fuge ----------
   muster() {
-    const n = 512, R = zufall(99), lagen = 7, out = new Uint8Array(n * n * 4 * lagen);
+    const n = 512, R = zufall(99), lagen = 14, out = new Uint8Array(n * n * 4 * lagen);
     const gitter = m => { const a = new Float32Array(m * m).map(R); return (x, y) => { const u = x / n * m, v = y / n * m, i = u | 0, j = v | 0, f = u - i, g = v - j, s = f * f * (3 - 2 * f), t = g * g * (3 - 2 * g), i1 = (i + 1) % m, j1 = (j + 1) % m; return (a[j * m + i] * (1 - s) + a[j * m + i1] * s) * (1 - t) + (a[j1 * m + i] * (1 - s) + a[j1 * m + i1] * s) * t; }; };
     const g4 = gitter(4), g16 = gitter(16), g64 = gitter(64), g200 = gitter(200), h = new Float32Array(n * n), b = new Float32Array(n * n), a = new Float32Array(n * n), wert = (m, q) => { const t = new Float32Array(m * q).map(R); return (i, j) => t[(j % q) * m + i % m]; };
     const ablegen = (k, st) => { const o = k * n * n * 4; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x, dx = (h[y * n + (x + 1) % n] - h[y * n + (x + n - 1) % n]) * st, dy = (h[((y + 1) % n) * n + x] - h[((y + n - 1) % n) * n + x]) * st, q = o + i * 4; out[q] = klemm(-dx * .5 + .5, 0, 1) * 255; out[q + 1] = klemm(-dy * .5 + .5, 0, 1) * 255; out[q + 2] = klemm(b[i] * .5, 0, 1) * 255; out[q + 3] = klemm(a[i], 0, 1) * 255; } };
@@ -35,7 +35,10 @@ const Schoen = {
     jedes((x, y, i) => { const k = g200(x, y), q = g64(y, x); h[i] = k * .7 + q * .3; b[i] = (.76 + .48 * k) * (.88 + .24 * g16(x, y)); a[i] = 0; }); ablegen(5, 1.6);
     // 6 Bretter: 8 senkrechte Latten mit Maserung
     { const t = wert(8, 1), s = 64; jedes((x, y, i) => { const j = x / s | 0, fx = x % s, d = Math.min(fx, s - fx), m = klemm((d - 1) / 3, 0, 1), ms = g64((x * 3 + g16(x, y) * 40) % n, (y * .12 + j * 61) % n); h[i] = m + ms * .2; b[i] = (.5 + .5 * m) * (.84 + t(j, 0) * .32) * (.78 + .44 * ms); a[i] = 0; }); ablegen(6, 1.6); }
-    const tx = new THREE.DataArrayTexture(out, n, n, lagen); tx.format = THREE.RGBAFormat; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.magFilter = THREE.LinearFilter; tx.minFilter = THREE.LinearMipmapLinearFilter; tx.generateMipmaps = true; tx.anisotropy = 8; tx.needsUpdate = true; return tx;
+    const tx = new THREE.DataArrayTexture(out, n, n, lagen); tx.format = THREE.RGBAFormat; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.magFilter = THREE.LinearFilter; tx.minFilter = THREE.LinearMipmapLinearFilter; tx.generateMipmaps = true; tx.anisotropy = 8; tx.needsUpdate = true;
+    // Schichten 7 bis 13: dieselben Oberflächen aus echten Fotos (oberflaechen.jpg, siehe werkzeug/oberflaechen). Fehlt das Bild, bleiben die gerechneten Muster
+    const bild = new Image(); bild.onload = () => { const l = document.createElement('canvas'); l.width = n; l.height = n * 7; const c = l.getContext('2d', { willReadFrequently: true }); c.drawImage(bild, 0, 0); const d = c.getImageData(0, 0, n, n * 7).data, o = n * n * 4 * 7; for (let i = 0; i < d.length; i += 4) { out[o + i] = d[i]; out[o + i + 1] = d[i + 1]; out[o + i + 2] = d[i + 2]; out[o + i + 3] = klemm((92 - d[i + 2]) * 5, 0, 255); } tx.needsUpdate = true; this.uniform.uFoto.value = 1; }; bild.src = 'oberflaechen.jpg';
+    return tx;
   },
 
   // ---------- Zusatz für das gemeinsame Material (aus welt.js aufgerufen) ----------
@@ -46,7 +49,7 @@ const Schoen = {
         ${laub ? 'transformed += sin(uZeit*vec3(1.3,1.7,1.1) + ow.xyz*.9)*.025;' : ''}
         vOben = abs(`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        uniform highp sampler2DArray uMuster; uniform sampler2D uHoch; uniform vec4 uHof, uRaum; varying float vArt; varying vec3 vNw; vec3 dNw = vec3(0.); float hofM = 0., raumM = 0.;
+        uniform highp sampler2DArray uMuster; uniform float uFoto; uniform sampler2D uHoch; uniform vec4 uHof, uRaum; varying float vArt; varying vec3 vNw; vec3 dNw = vec3(0.); float hofM = 0., raumM = 0.;
         float hofAO(vec3 P, vec3 N){ vec3 p = P + N*mix(.8, .22, abs(N.y)); float s = 0., g = 0.; vec2 n2 = N.xz;
           for (int i = 0; i < ${handy ? 5 : 6}; i++) { float w = float(i)*${(TAU / (handy ? 5 : 6)).toFixed(5)} + .3; vec2 d = vec2(cos(w), sin(w)); float k = max(0., .35 + dot(d, n2)); g += k;
             float o = 0.; for (int j = 0; j < 2; j++) { float r = j==0 ? .5 : 2.6; float e = texture2D(uHoch, (p.xz + d*r - uRaum.xy)/uRaum.z).r + uRaum.w - p.y; float q = e/(r*3. + 1.); o = max(o, clamp(e/(r + .25), 0., 1.)/(1. + q*q)); } s += o*k; }
@@ -57,11 +60,13 @@ const Schoen = {
           vec2 uv0 = vec2(dot(vOrt, T), dot(vOrt, B)), dx = dFdx(uv0), dy = dFdy(uv0); int a = ${boden === 3 ? '5' : 'int(vArt + .5)'}; if (flach && (a == 1 || a == 6 || a == 10)) a = 7; float weit = distance(vOrt, cameraPosition);
           float M = a == 3 ? hofM : 1.;
           ${boden === 3 ? 'M = 1. - smoothstep(45., 130., weit); float gruen = mix(smoothstep(-.012, .02, diffuseColor.g - diffuseColor.r), 1., hofM);' : ''} if (a > 0 && M > 0.) { float L = 0., S = 1.2, K = .9; if (a == 2) { L = 1.; S = 2.6; K = .35; } else if (a == 3) { L = 2.; S = 1.7; K = .75; } else if (a == 4) { L = 4.; S = 2.7; K = .7; } else if (a == 5) { L = 3.; S = 1.9; K = .5; } else if (a == 6) { S = .9; K = .3; } else if (a == 7) { L = 5.; S = 1.3; K = .3; } else if (a == 11) { L = 5.; S = .9; K = .35; } else if (a == 8) { L = 6.; S = 1.3; K = .5; } else if (a == 9) { L = 4.; S = .78; K = .5; }
+            if (uFoto > .5 && a != 9 && a != 10 && a != 4) { L += 7.; if (a == 1 || a == 6) S = 4.4; else if (a == 2) { S = 2.2; K = .5; } else if (a == 3) { S = 1.6; K = .85; } else if (a == 5) { S = 2.; K = .6; } else if (a == 7 || a == 11) { S = 1.7; K = .5; } else if (a == 8) S = 1.1; }
             float g1 = texture2D(uRausch, uv0*.037).r, g2 = texture2D(uRausch, uv0*.13).r;
             if (a == 5) diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.085,.15,.03), vec3(.17,.22,.06), g1), .78*hofM*M);
             ${boden === 2 ? '#ifdef USE_COLOR\nif (a == 11) diffuseColor.rgb = mix(vColor.rgb, vec3(.155,.156,.162), .62);\n#endif' : ''}
             if (a == 3) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.14,.146,.158), .85*hofM);
             vec4 m = textureGrad(uMuster, vec3(uv0/S, L), dx/S, dy/S); vec3 c = diffuseColor.rgb*m.b*2.; ${boden === 3 ? 'vec4 m2 = textureGrad(uMuster, vec3(uv0/1.7, 5.), dx/1.7, dy/1.7); c = mix(diffuseColor.rgb*m2.b*2., c, gruen); float fleck = textureGrad(uMuster, vec3(uv0.yx/11., 3.), dx.yx/11., dy.yx/11.).b*2.; c *= mix(1., fleck, .55)*mix(.86, 1.12, g2); m.rg = mix(m2.rg, m.rg, gruen);' : ''}
+            if (uFoto > .5 && a == 4) { vec4 k = textureGrad(uMuster, vec3(uv0/1.6, 11.), dx/1.6, dy/1.6); c *= mix(1., k.b*2., .8); m.rg += (k.rg - .5)*.7; }
             if (a == 3) c = mix(c, vec3(.21,.19,.15), m.a*.55); if (a == 4) c = mix(c, vec3(.42,.34,.27), m.a*.6); if (a == 9) c = mix(c, vec3(.4,.36,.31), m.a*.5); if (a == 7) c *= mix(.86, 1.12, g1); if (a == 11) c *= mix(.9, 1.08, g1); if (a == 8) c *= mix(.85, 1.1, g1);
             if (a == 10) { float t = uv0.x*31.4, nahe = 1. - smoothstep(.6, 2.2, fwidth(t)); c = diffuseColor.rgb*(1. + .13*sin(t)*nahe)*mix(.93, 1.06, g1); m.rg = vec2(.5 + .4*cos(t)*nahe, .5); }
             if (a == 1) c *= mix(.68, 1.16, g1)*mix(.84, 1.08, g2); if (a == 2) c *= mix(.96, 1.03, texture2D(uRausch, vec2(uv0.x*.17, uv0.y*.05)).r)*mix(.9, 1.07, g1)*mix(.96, 1.03, g2); if (a == 3) c *= mix(.8, 1.2, g1);
