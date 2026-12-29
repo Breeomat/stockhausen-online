@@ -414,7 +414,7 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
   // Darum wird sie ohne die Fahrzeuge (Welt.laeufer) gerechnet und als map.ruhe gemerkt. In jedem Bild wird sie zurückkopiert und nur das Fahrzeug dazugezeichnet
   Welt.laeufer = [];
   Welt.schattenlauf = (ren, szene) => { const sm = ren.shadowMap, o = sm.render, gl = ren.getContext(); if (!ren.capabilities.isWebGL2) return; const fb = t => ren.properties.get(t).__webglFramebuffer;
-    sm.render = (lichter, sz, kam) => {
+    sm.render = (lichter, sz, kam) => { if (sz.overrideMaterial) return; /* Hilfsbild (Schoen.hoehenbild, etwa alle 18 m): Fahrzeug ist dabei ausgeblendet, sonst fehlt sein Schatten ein Bild lang und es blitzt */
       const L = Welt.laeufer.filter(g => g?.visible), s = Welt.sonne; if (sz !== szene || !L.length || !lichter.includes(s)) return o.call(sm, lichter, sz, kam);
       let k = s.shadow.map; const neu = sm.needsUpdate || !k?.ruhe; if (neu) { sm.needsUpdate = true; for (const g of L) g.visible = false; o.call(sm, lichter, sz, kam); for (const g of L) g.visible = true; k = s.shadow.map; if (!k) return; }
       if (!k.ruhe) { const r = k.ruhe = new THREE.WebGLRenderTarget(k.width, k.height, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), a = [ren.getRenderTarget(), ren.getActiveCubeFace(), ren.getActiveMipmapLevel()]; k.addEventListener('dispose', () => r.dispose()); ren.setRenderTarget(r); ren.setRenderTarget(...a); }
