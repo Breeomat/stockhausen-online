@@ -189,3 +189,25 @@ const Schoen = {
   }
 };
 Schoen.uniform.uMitte.value = window.THREE && new THREE.Vector3(0, 0, 0);
+
+// Bildschärfe nach der Rechenzeit regeln. Ziel: scharf bleiben, nur bei dauerhaftem Ruckeln senken und danach wieder hochgehen.
+// Gemessen wird der mittlere Wert aus 60 Bildern (Median), einzelne Hänger zählen nicht. 30 Bilder je Sekunde (Stromsparmodus) sind in Ordnung.
+class Schaerfe {
+  constructor(voll, handy) { Object.assign(this, { voll, unten: Math.min(voll, handy ? 1 : .7), not: Math.min(voll, handy ? .75 : .6), stufe: 0, notfall: false, z: [], weg: 20, gut: 0, pause: 12, seit: 1e9, sperre: 0, probe: null }); }
+  get dichte() { return this.notfall ? this.not : Math.max(this.unten, this.voll * .82 ** this.stufe); }
+  neu() { this.z = []; this.weg = 20; }
+  setze(n) { this.stufe = n; this.neu(); return true; }
+  // dt = Dauer des Bildes in Sekunden; true, wenn sich die Schärfe geändert hat
+  bild(dt) {
+    if (dt > .5) return false; if (this.weg > 0) { this.weg--; return false; } this.z.push(dt); if (this.z.length < 60) return false;
+    const l = this.z.sort((a, b) => a - b), m = l[30], dauer = l.reduce((a, b) => a + b, 0); this.z = []; this.seit += dauer; this.sperre -= dauer; const tief = this.dichte <= this.unten + 1e-6;
+    // Hat das Senken geholfen? Wenn zwei Stufen nichts bringen, liegt es nicht an der Schärfe: zurück und eine Weile so lassen
+    if (this.probe) { const p = this.probe; if (m < p.m * .9) this.probe = null; else if (p.n > 1 || tief) { this.probe = null; this.sperre = 60; this.notfall = false; return this.setze(p.stufe); } }
+    if (m > .04 && this.sperre <= 0) {
+      this.gut = 0; if (this.seit < 15) this.pause = Math.min(240, this.pause * 2); this.seit = 1e9;
+      if (!tief) { this.probe = { m: this.probe?.m ?? m, n: (this.probe?.n || 0) + 1, stufe: this.probe?.stufe ?? this.stufe }; const d = this.dichte; this.setze(this.stufe + 1); if (this.dichte > d * .9 && this.probe.n < 2) this.probe = null; /* kleiner letzter Schritt: nicht beurteilen */ return true; }
+      if (m > .07 && !this.notfall && this.not < this.unten) { this.probe = { m, n: 2, stufe: this.stufe }; this.notfall = true; return this.setze(this.stufe); }
+    } else if (m < .036 && (this.stufe || this.notfall)) { this.gut += dauer; if (this.gut > this.pause) { this.gut = 0; this.seit = 0; this.probe = null; if (this.notfall) { this.notfall = false; return this.setze(this.stufe); } return this.setze(this.stufe - 1); } }
+    return false;
+  }
+}

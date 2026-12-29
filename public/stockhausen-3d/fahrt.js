@@ -205,14 +205,14 @@
   function rennenEnde() { if (modus !== 'rennen') return; Rennen.ende(); saeulen.visible = markenAn; document.body.classList.remove('rennen'); $('rennanzeige').hidden = true; f.x = 30; f.z = -221; fahrzeug(art, true); flug.x = f.x; flug.z = f.z; flug.d = 420; flug.ruhe = false; wechsel('flug'); ueber = null; }
   Rennen.init({ tempo: TEMPO, handy, stick, merke, szene, ren, kart, stoffe: M, lampe, tasten, route, nahe, grund, D, piep, beginn: rennenBeginn, ende: rennenEnde }); $('rennen').hidden = false; $('rennen').onclick = () => { $('liste').hidden = true; $('rennwahl').hidden = false; $('r-kurz').focus({ preventScroll: true }); $('rennwahl').scrollTop = 0; };
 
-  let alt = performance.now(), bilder = 0, summe = 0, sparen = 0, stufe = { dichte: dichteVoll, sparen: 0 };
+  let alt = performance.now(), bilder = 0, regler = new Schaerfe(dichteVoll, handy), andere = new Schaerfe(dichteVoll, handy);
   // Schattenkarte: am schönen Hof feiner, bei Ruckeln gröber
-  const schatten = () => { const s = Welt.sonne.shadow, g = sparen >= 3 ? 1024 : handy ? (Schoen.aktiv ? 1536 : 1024) : 2048; if (s.mapSize.x !== g) { s.mapSize.set(g, g); s.map?.dispose(); s.map = null; ren.shadowMap.needsUpdate = true; } };
-  const schaerfe = () => { [stufe, dichte, sparen] = [{ dichte, sparen }, stufe.dichte, stufe.sparen]; summe = 0; bilder = 1; ren.setPixelRatio(dichte); groesse(); schatten(); };
+  const schatten = () => { const s = Welt.sonne.shadow, g = regler.stufe >= 3 ? 1024 : handy ? (Schoen.aktiv ? 1536 : 1024) : 2048; if (s.mapSize.x !== g) { s.mapSize.set(g, g); s.map?.dispose(); s.map = null; ren.shadowMap.needsUpdate = true; } };
+  const scharf = () => { dichte = regler.dichte; ren.setPixelRatio(dichte); groesse(); schatten(); }, schaerfe = () => { [regler, andere] = [andere, regler]; regler.neu(); bilder = 1; scharf(); };
   const uhren = () => { const d = new Date(), m = d.getMinutes() + d.getSeconds() / 60, h = d.getHours() % 12 + m / 60; Welt.uhren.forEach(u => { u.children[0].rotation.z = -h / 12 * TAU; u.children[1].rotation.z = -m / 60 * TAU; }); };
   const flocken = (dt, jetzt) => { if (!Welt.flocken.visible) return; const a = Welt.flocken.geometry.attributes.position, q = a.array; for (let i = 0; i < q.length; i += 3) { q[i + 1] -= dt * (1.6 + (i % 7) * .12); q[i] += Math.sin(jetzt / 900 + i) * dt * .5; if (q[i + 1] < -30) q[i + 1] += 60; } a.needsUpdate = true; };
-  // Bei langsamen Geräten die Auflösung senken
-  const messen = roh => { bilder++; if (roh < .5) summe += roh; if (bilder % 60 === 0) { const s = summe / 60; summe = 0; if (s > .034 && sparen < 5 && !document.hidden) { sparen++; if (sparen === 3) schatten(); dichte = Math.max(.6, dichte * .82); ren.setPixelRatio(dichte); groesse(); } } };
+  // Bei langsamen Geräten die Auflösung senken, später wieder anheben (Schaerfe in schoen.js)
+  const messen = roh => { bilder++; if (document.hidden) regler.neu(); else if (regler.bild(roh)) scharf(); };
   function bildlauf(jetzt) {
     const roh = (jetzt - alt) / 1000, dt = Math.min(.05, roh); alt = jetzt;
     if (modus === 'rennen') { flocken(dt, jetzt); Welt.himmel.material.uniforms.zeit.value = Schoen.uniform.uZeit.value = jetzt / 1000; uhren(); Figuren.grase(jetzt / 1000, null); Autos.sicht(Rennen.dabei.map(q => [q.x, q.z])); if (Rennen.bild(klemm(roh, 0, .1), p => { Welt.himmel.position.copy(p); Welt.flocken.position.copy(p); })) schaerfe(); Klang.ruhe(); messen(roh); return; }
