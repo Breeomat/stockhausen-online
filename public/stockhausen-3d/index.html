@@ -46,7 +46,7 @@ button:focus-visible{outline:3px solid #1463c9;outline-offset:2px}
 #knueppel{position:fixed;left:22px;bottom:104px;width:132px;height:132px;border-radius:50%;background:#fffdf766;border:3px solid #fffdf7cc;touch-action:none}
 #knueppel i{position:absolute;left:36px;top:36px;width:54px;height:54px;border-radius:50%;background:var(--gelb);box-shadow:0 2px 8px #0006}
 #klingel{position:fixed;right:26px;bottom:200px;width:62px;height:62px;border-radius:50%;background:var(--weiss);font-weight:600;font-size:14px;padding:0;box-shadow:0 2px 10px #0005}
-#ballonknoepfe{position:fixed;right:16px;bottom:200px;display:flex;gap:10px}#ballonknoepfe button{width:74px;height:74px;border-radius:50%;padding:0;background:var(--weiss);font-weight:600;font-size:15px;box-shadow:0 2px 10px #0005;touch-action:none}#ballonknoepfe #brenner{background:var(--gelb)}#ballonknoepfe button:active{background:var(--ink);color:#fff}
+#klingel[aria-pressed=true]{background:#1f4fd0;color:#fff}#ballonknoepfe{position:fixed;right:16px;bottom:200px;display:flex;gap:10px}#ballonknoepfe button{width:74px;height:74px;border-radius:50%;padding:0;background:var(--weiss);font-weight:600;font-size:15px;box-shadow:0 2px 10px #0005;touch-action:none}#ballonknoepfe #brenner{background:var(--gelb)}#ballonknoepfe button:active{background:var(--ink);color:#fff}
 #quelle{position:fixed;left:50%;bottom:4px;transform:translateX(-50%);font-size:13px;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000;white-space:nowrap}#quelle a{color:inherit}@media(max-width:480px){#quelle{font-size:11px}}
 #laden{position:fixed;inset:0;background:var(--gelb);display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;z-index:9;transition:opacity .6s}
 #laden strong{font-size:clamp(40px,9vw,76px);line-height:1;font-weight:700}#laden>div{width:min(320px,80vw);height:10px;border:2px solid var(--ink);border-radius:6px}#laden>div i{display:block;height:100%;width:3%;background:var(--ink)}
@@ -76,7 +76,7 @@ body.rennen #knueppel{bottom:30px}
 <body>
 <canvas id="bild" tabindex="0" aria-label="3D-Ansicht von Stockhausen"></canvas>
 <div id="marken"></div>
-<header class="tafel"><div><h1>Stockhausen</h1><p>in 3D</p><a href="/" style="color:inherit;font-size:14px;display:block;padding:4px 0 2px">← stockhausen-online.de</a><small id="version">Version 71 · 29.12.2026</small></div></header>
+<header class="tafel"><div><h1>Stockhausen</h1><p>in 3D</p><a href="/" style="color:inherit;font-size:14px;display:block;padding:4px 0 2px">← stockhausen-online.de</a><small id="version">Version 72 · 29.12.2026</small></div></header>
 <nav class="leiste">
   <span class="gruppe" id="zeiten"><button id="z-tag" aria-pressed="true">Tag</button><button id="z-abend" aria-pressed="false">Abend</button><button id="z-nacht" aria-pressed="false">Nacht</button></span>
   <span class="gruppe"><button id="schnee" aria-pressed="false">Schnee</button><button id="nebel" aria-pressed="false">Nebel</button><button id="schoen" aria-pressed="false" title="Schöne Ansicht">Schön</button></span>
@@ -86,7 +86,7 @@ body.rennen #knueppel{bottom:30px}
   <span class="gruppe"><button id="sprache">English</button></span>
   <span class="gruppe" id="fliegwahl" hidden><button id="tausch">Ins Gokart</button><button id="fliegen">Fliegen</button></span>
 </nav>
-<section id="start"><p id="hinweis">Tippe ins Dorf, um dort zu starten.</p><div class="wahl"><span class="gruppe" role="group" aria-label="Unterwegs mit"><button id="w-rad" aria-pressed="true">Fahrrad</button><button id="w-kart" aria-pressed="false">Gokart</button><button id="w-fuss" aria-pressed="false">Zu Fuß</button></span></div><div class="knoepfe"><button class="gross" id="los">Losfahren</button><button class="gross hell" id="rund">Rundfahrt ansehen</button><button class="gross hell" id="ballon">Ballonfahrt</button><button class="gross hell" id="rennen" hidden>Gokart-Rennen</button></div></section>
+<section id="start"><p id="hinweis">Tippe ins Dorf, um dort zu starten.</p><div class="wahl"><span class="gruppe" role="group" aria-label="Unterwegs mit"><button id="w-rad" aria-pressed="true">Fahrrad</button><button id="w-kart" aria-pressed="false">Gokart</button><button id="w-lf" aria-pressed="false">Feuerwehr</button><button id="w-fuss" aria-pressed="false">Zu Fuß</button></span></div><div class="knoepfe"><button class="gross" id="los">Losfahren</button><button class="gross hell" id="rund">Rundfahrt ansehen</button><button class="gross hell" id="ballon">Ballonfahrt</button><button class="gross hell" id="rennen" hidden>Gokart-Rennen</button></div></section>
 <div id="tacho" hidden><span><b id="kmh">0</b> <span id="einheit">km/h</span></span><span id="ort"></span></div>
 <button id="u-tempo" hidden></button>
 <canvas id="minik" width="336" height="336" hidden aria-label="Übersichtskarte"></canvas>
@@ -103,18 +103,18 @@ body.rennen #knueppel{bottom:30px}
 <section id="r-ergebnis" role="dialog" aria-label="Ergebnis" hidden><div class="renntafel"><h2 id="r-sieger"></h2><table><tr><td id="r-n0">Spieler 1</td><td><b id="r-z0"></b></td></tr><tr><td id="r-n1">Spieler 2</td><td><b id="r-z1"></b></td></tr></table><p id="r-abstand"></p><form id="z-form" class="eintrag" hidden><b id="z-info" role="status"></b><div><input id="z-name" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Spitzname" aria-label="Spitzname"><button class="topknopf">Eintragen</button></div><small>Spitzname, Gerät, Zeit und Fahrt sind für alle sichtbar und werden bei Google gespeichert. Bitte nicht den echten Namen nehmen. <a href="/datenschutz/" target="_blank" rel="noopener">Datenschutz</a></small></form><div id="z-zwei" class="eintrag" hidden><b id="z-info2"></b><form id="z-f0"><div><label for="z-n0">Spieler 1</label><input id="z-n0" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Spitzname"><button class="topknopf">Eintragen</button></div><p role="status"></p></form><form id="z-f1"><div><label for="z-n1">Spieler 2</label><input id="z-n1" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Spitzname"><button class="topknopf">Eintragen</button></div><p role="status"></p></form><small>Spitzname, Gerät, Zeit und Fahrt sind für alle sichtbar und werden bei Google gespeichert. Bitte nicht den echten Namen nehmen. <a href="/datenschutz/" target="_blank" rel="noopener">Datenschutz</a></small></div><div class="knoepfe"><button class="gross" id="r-nochmal">Nochmal</button><button class="gross hell" id="r-andere"></button><button class="gross hell nurliste" id="r-top2">Top 100</button><button class="gross hell" id="r-raus">Beenden</button></div></div></section></div>
 <div id="quelle">Karte © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a> · Gelände, Häuser, Luftbild: <a href="https://hvbg.hessen.de">HVBG</a>, bearbeitet</div>
 <div id="laden"><strong>Stockhausen</strong><span id="schritt">Karte wird geladen</span><div><i id="balken"></i></div></div>
-<script src="three.min.js?v=71"></script>
-<script src="sprache.js?v=71"></script>
-<script src="schoen.js?v=71"></script>
-<script src="genau.js?v=71"></script>
-<script src="welt.js?v=71"></script>
-<script src="gokart.js?v=71"></script>
-<script src="figuren.js?v=71"></script>
-<script src="autos.js?v=71"></script>
-<script src="klang.js?v=71"></script>
-<script src="ballon.js?v=71"></script>
-<script src="bestenliste.js?v=71"></script>
-<script src="absperrung.js?v=71"></script><script src="rennen.js?v=71"></script>
-<script src="marken.js?v=71"></script><script src="fahrt.js?v=71"></script>
+<script src="three.min.js?v=72"></script>
+<script src="sprache.js?v=72"></script>
+<script src="schoen.js?v=72"></script>
+<script src="genau.js?v=72"></script>
+<script src="welt.js?v=72"></script>
+<script src="gokart.js?v=72"></script>
+<script src="figuren.js?v=72"></script>
+<script src="autos.js?v=72"></script>
+<script src="klang.js?v=72"></script>
+<script src="ballon.js?v=72"></script>
+<script src="bestenliste.js?v=72"></script>
+<script src="absperrung.js?v=72"></script><script src="rennen.js?v=72"></script>
+<script src="marken.js?v=72"></script><script src="fahrt.js?v=72"></script>
 </body>
 </html>

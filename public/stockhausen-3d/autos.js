@@ -1,4 +1,4 @@
-// Parkende Autos: Kleinwagen, Kompakter, Kombi, Limousine, Geländewagen, Kastenwagen, Lastwagen und Wohnmobil.
+// Parkende Autos: Kleinwagen, Kompakter, Kombi, Limousine, Geländewagen, Kastenwagen, Lastwagen, Wohnmobil und das Löschfahrzeug LF 10 KatS.
 // Ohne Marken und Kennzeichen. Jedes Modell gibt es fein (nah) und grob (fern); gezeichnet wird alles in Sammelnetzen je Modell und Stoff.
 'use strict';
 const Autos = {
@@ -16,7 +16,12 @@ const Autos = {
   stoffe() {
     const c = leinwand(256, 128, k => { const v = k.createLinearGradient(0, 0, 0, 128); for (const [p, f] of [[0, '#7fa6d4'], [.3, '#b9d0e6'], [.47, '#f3f5f4'], [.5, '#6f7a68'], [.56, '#4c5147'], [1, '#2c2d2c']]) v.addColorStop(p, f); k.fillStyle = v; k.fillRect(0, 0, 256, 128); k.fillStyle = '#ffffffb0'; for (const [x, y, b, h] of [[30, 30, 38, 6], [90, 20, 50, 7], [170, 34, 40, 6], [215, 16, 34, 5]]) { k.beginPath(); k.ellipse(x, y, b / 2, h, 0, 0, TAU); k.fill(); } k.fillStyle = '#5b6655'; for (let x = 0; x < 256; x += 11) k.fillRect(x, 58 - (x * 7 % 9), 8, 10); }), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.mapping = THREE.EquirectangularReflectionMapping;
     const P = (f, s, r, mehr) => { const m = new THREE.MeshPhongMaterial({ color: f, shininess: s, specular: '#6a7076', envMap: r ? t : null, reflectivity: r, combine: THREE.MixOperation, ...mehr }); m.spiegel = r; return m; };
-    return { lack: P('#ffffff', 90, .17), glas: P('#14191d', 120, .36), chrom: P('#c6cbd0', 100, .3), dunkel: new THREE.MeshLambertMaterial({ color: '#1c1e20' }), grau: new THREE.MeshLambertMaterial({ color: '#33373a' }), licht: P('#eef1f0', 120, .22), rot: P('#a3161a', 110, .12), weiss: new THREE.MeshLambertMaterial({ color: '#e9e9e4' }), gelb: P('#e58a1c', 90, .1) };
+    // Löschfahrzeug: Rollladen, Schrift (oben Seitenband, unten Front und Tür) und Warnstreifen am Heck
+    const bild = (b, h, f, w) => { const q = new THREE.CanvasTexture(leinwand(b, h, f)); q.colorSpace = THREE.SRGBColorSpace; q.anisotropy = 8; if (w) q.wrapS = q.wrapT = THREE.RepeatWrapping; return q; }, gelb = '#e6e32a';
+    const rollo = bild(8, 128, k => { for (let i = 0; i < 8; i++) { const v = k.createLinearGradient(0, i * 16, 0, i * 16 + 16); for (const [p, f] of [[0, '#8d9397'], [.14, '#c9cdd0'], [.5, '#c3c7ca'], [.86, '#b1b6b9'], [1, '#7d8387']]) v.addColorStop(p, f); k.fillStyle = v; k.fillRect(0, i * 16, 8, 16); } }, 1);
+    const schrift = bild(2048, 256, k => { k.clearRect(0, 0, 2048, 256); k.fillStyle = k.strokeStyle = gelb; k.textBaseline = 'middle'; const T = (s, x, y, g, b) => { k.font = `700 ${g}px Arial, Helvetica, sans-serif`; k.textAlign = 'center'; k.save(); k.translate(x, y); k.scale(b / k.measureText(s).width, 1); k.fillText(s, 0, 0); k.restore(); }; k.fillRect(0, 12, 520, 22); k.fillRect(1500, 12, 548, 22); T('FEUERWEHR', 870, 66, 112, 640); T('112', 1400, 66, 112, 150); k.lineWidth = 9; k.beginPath(); k.arc(1262, 64, 40, 0, TAU); k.stroke(); k.lineWidth = 15; k.beginPath(); k.arc(1284, 42, 34, 1.75, 2.95); k.stroke(); k.beginPath(); k.arc(1246, 54, 10, 0, TAU); k.arc(1272, 80, 10, 0, TAU); k.fill(); T('FEUERWEHR', 512, 194, 120, 980); T('Freiwillige', 1536, 160, 74, 640); T('Feuerwehr', 1536, 224, 74, 640); });
+    const warn = bild(128, 454, k => { k.fillStyle = '#b81a1c'; k.fillRect(0, 0, 128, 454); k.fillStyle = gelb; for (let y = -128; y < 600; y += 68) { k.beginPath(); k.moveTo(0, y); k.lineTo(128, y + 128); k.lineTo(128, y + 162); k.lineTo(0, y + 34); k.fill(); } });
+    return { rollo: P('#ffffff', 60, .1, { map: rollo }), schrift: new THREE.MeshLambertMaterial({ map: schrift, alphaTest: .45 }), warn: new THREE.MeshLambertMaterial({ map: warn }), leucht: new THREE.MeshLambertMaterial({ color: gelb }), alu: P('#b4babe', 70, .16), blau: P('#1c4fe0', 120, .16), lack: P('#ffffff', 90, .17), glas: P('#14191d', 120, .36), chrom: P('#c6cbd0', 100, .3), dunkel: new THREE.MeshLambertMaterial({ color: '#1c1e20' }), grau: new THREE.MeshLambertMaterial({ color: '#33373a' }), licht: P('#eef1f0', 120, .22), rot: P('#a3161a', 110, .12), weiss: new THREE.MeshLambertMaterial({ color: '#e9e9e4' }), gelb: P('#e58a1c', 90, .1) };
   },
   linie(l, z) { let i = 0; while (i < l.length - 2 && l[i + 1][0] < z) i++; const [a, b] = [l[i], l[i + 1]], t = klemm((z - a[0]) / (b[0] - a[0]), 0, 1); return a[1] + (b[1] - a[1]) * t; },
   netz(g, m, p, ix) { const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); o.setIndex(ix); o.computeVertexNormals(); const n = new THREE.Mesh(o, m); g.add(n); return n; },
@@ -66,17 +71,112 @@ const Autos = {
     k(S.dunkel, 1.95, .26, .22, 0, .56, 2.95); k(S.weiss, .5, .11, .012, 0, .56, 3.066); k(S.weiss, .5, .11, .012, 0, .62, wohn ? -3.01 : -3.13); for (const s of [-1, 1]) { k(S.licht, .3, .17, .05, s * .74, wohn ? .78 : .84, wohn ? 2.96 : 3.05); k(S.rot, .16, .32, .04, s * .9, .74, wohn ? -3.01 : -3.12); k(S.dunkel, .07, .42, .2, s * 1.22, wohn ? 1.55 : 1.85, 2.45); F.stab(g, S.dunkel, [s * .95, wohn ? 1.4 : 1.7, 2.5], [s * 1.2, wohn ? 1.5 : 1.75, 2.46], .018, .018, 6); k(S.dunkel, .03, .3, 2.1, s * .98, .5, .1); for (const z of [2.05, -1.95]) this.rad(g, s * .9, z, R, z < 0 && !wohn ? .4 : .24, fein); }
     return this.flach(g);
   },
+  // Löschfahrzeug LF 10 KatS der Feuerwehr Stockhausen (seit April 2017): Allrad-Fahrgestell, Gruppenkabine, Kofferaufbau mit Rollläden.
+  // Maße nach Datenblatt: 7,3 x 2,5 x 3,3 m, Radstand 3,95 m. Ohne Kennzeichen, Wappen und Firmenzeichen. +x = Fahrerseite
+  baueLF(fein, ohneRad) {
+    const S = this.S, F = Figuren, g = new THREE.Group(), va = 2.2, ha = -1.75, R = .54, Ra = .67, YM = .56, n = fein ? 14 : 6;
+    const k = (m, b, h, l, x, y, z, r = .012) => { const c = fein ? Math.min(r, b * .3, h * .3, l * .3) : 0; if (c < .004) return F.add(g, new THREE.BoxGeometry(b, h, l), m, x, y, z); const s = new THREE.Shape([[-b / 2 + c, -h / 2], [b / 2 - c, -h / 2], [b / 2, -h / 2 + c], [b / 2, h / 2 - c], [b / 2 - c, h / 2], [-b / 2 + c, h / 2], [-b / 2, h / 2 - c], [-b / 2, -h / 2 + c]].map(q => new THREE.Vector2(...q))); return F.add(g, new THREE.ExtrudeGeometry(s, { depth: l - 2 * c, bevelSize: c, bevelOffset: -c, bevelThickness: c, bevelSegments: 1 }).translate(0, 0, c - l / 2), m, x, y, z); };
+    // Seitenriss [z, y] quer durch das Fahrzeug von x0 bis x1
+    const riss = (m, l, x0, x1, r = .03) => { const c = fein ? r : 0, o = new THREE.ExtrudeGeometry(new THREE.Shape(l.map(q => new THREE.Vector2(...q))), { depth: x1 - x0 - 2 * c, bevelEnabled: c > 0, bevelSize: c, bevelOffset: -c, bevelThickness: c, bevelSegments: 2 }); return F.add(g, o.rotateY(-Math.PI / 2).translate(x1 - c, 0, 0), m); };
+    const bogen = (z, von, bis, r = Ra) => Array.from({ length: n + 1 }, (_, i) => { const a = von + (bis - von) * i / n; return [z + Math.cos(a) * r, YM + Math.sin(a) * r]; });
+    // ebene Fläche: l in 2D, ort(u, v) gibt den Punkt; aussen = Blickrichtung nach außen, box für Bilder [u0, v0, u1, v1, Bildausschnitt]
+    const flaeche = (m, l, ort, aussen, box) => { const ix = THREE.ShapeUtils.triangulateShape(l.map(q => new THREE.Vector2(...q)), []), p = l.map(q => ort(...q)), P = [], U = [], a = new THREE.Vector3(), b = new THREE.Vector3(); for (const d of ix) { const [q, r, s] = d.map(i => new THREE.Vector3(...p[i])), kehr = a.subVectors(r, q).cross(b.subVectors(s, q)).dot(aussen) < 0; for (const i of kehr ? [d[0], d[2], d[1]] : d) { P.push(...p[i]); if (box) { const [u0, v0, u1, v1, x0, y0, x1, y1] = box; U.push(x0 + (l[i][0] - u0) / (u1 - u0) * (x1 - x0), y0 + (l[i][1] - v0) / (v1 - v0) * (y1 - y0)); } } } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); if (box) o.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); o.computeVertexNormals(); return F.add(g, o, m); };
+    const eck = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]], seite = (m, s, x, l, box) => flaeche(m, l, (z, y) => [s * x, y, z], new THREE.Vector3(s, 0, 0), box), heck = (m, z, l, box) => flaeche(m, l, (x, y) => [x, y, z], new THREE.Vector3(0, 0, -1), box);
+    // Fahrgestell
+    k(S.dunkel, .9, .3, 6.6, 0, .78, -.05); k(S.dunkel, 1.7, .5, 3.2, 0, 1.0, .1); for (const z of [va, ha]) { F.stab(g, S.dunkel, [-.95, YM, z], [.95, YM, z], .09, .09, 10); if (fein) F.kugel(g, S.dunkel, .12, YM, z, .2, .2, .2, 12); } k(S.dunkel, 1.75, .9, 1.3, 0, 1.12, ha); k(S.dunkel, 1.9, .6, 1.3, 0, 1.1, va);
+    // Kofferaufbau, Gruppenkabine, Fahrerhaus
+    riss(S.lack, [[-3.6, .86], [-2.98, .68], ...bogen(ha, Math.PI - .18, .18), [.36, .68], [.36, 3.05], [-3.6, 3.05]], -1.25, 1.25);
+    riss(S.lack, [[.39, 1.02], [1.44, 1.02], [1.6, 1.3], [2.12, 1.34], [2.12, 3.02], [.39, 3.05]], -1.25, 1.25);
+    riss(S.lack, [[2.14, 1.25], [3.5, 1.12], [3.6, 1.2], [3.63, 1.5], [3.61, 1.86], [3.43, 2.66], [3.3, 2.8], [2.14, 2.86]], -1.15, 1.15, .07);
+    F.huelle(g, S.lack, [[1.9, 2.3, .34, 2.86], [2.2, 2.2, .34, 2.86], [2.75, 1.9, .3, 2.84], [3.2, 1.6, .12, 2.79]], 6, fein ? 24 : 12, fein ? 4 : 1);
+    for (const s of [-1, 1]) {
+      // weiße Radläufe, Stoßfänger außen
+      const x = [s * 1.0, s * 1.262].sort((a, b) => a - b); riss(S.weiss, [[1.4, .64], [1.42, 1.0], [1.62, 1.29], [1.9, 1.4], [2.62, 1.4], [2.96, 1.2], [3.55, 1.12], [3.55, .76], [2.9, .7], ...bogen(va, .12, Math.PI - .12)], ...x, .02);
+      const h = [s * 1.2, s * 1.268].sort((a, b) => a - b); riss(S.weiss, [[ha - .82, .7], [ha - .82, 1.4], [ha + .82, 1.4], [ha + .82, .7], ...bogen(ha, .2, Math.PI - .2)], ...h, .012);
+      // Rollläden mit Rahmen und Griffstange
+      for (const [z0, z1, y0] of [[-3.5, -2.52, 1.02], [-2.46, -1.04, 1.46], [-.98, .28, 1.02]]) { seite(S.rollo, s, 1.256, eck(z0, y0, z1, 2.64), [z0, y0, z1, 2.64, 0, y0 / .4, 1, 2.64 / .4]); if (fein) { for (const z of [z0, z1]) k(S.alu, .02, 2.66 - y0, .03, s * 1.258, (2.64 + y0) / 2, z); k(S.alu, .035, .035, z1 - z0 - .08, s * 1.27, y0 + .05, (z0 + z1) / 2); k(S.dunkel, .02, .016, z1 - z0, s * 1.256, 2.65, (z0 + z1) / 2); } }
+      // Lichtleiste oben, Schriftband, Streifen
+      k(S.alu, .02, .17, 3.86, s * 1.256, 2.955, -1.62); seite(S.schrift, s, 1.257, eck(-3.56, 2.66, .33, 2.86), s > 0 ? [.33, 2.66, -3.56, 2.86, 0, .5, 1, 1] : [-3.56, 2.66, .33, 2.86, 0, .5, 1, 1]);
+      for (const l of [eck(-3.59, .92, -3.545, 2.8), eck(.305, .72, .35, 2.8), eck(-.9, .7, .35, .74), eck(.41, 1.34, 1.6, 1.39)]) seite(S.leucht, s, 1.259, l); seite(S.leucht, s, 1.158, eck(2.2, 1.44, 3.4, 1.49));
+      // Kabinentür: großes Fenster, vorderes Fenster mit schräger Unterkante, Fahrertür
+      seite(S.glas, s, 1.257, eck(.56, 1.74, 1.46, 2.93)); seite(S.glas, s, 1.257, [[1.54, 1.74], [1.66, 1.74], [2.04, 2.28], [2.04, 2.93], [1.54, 2.93]]); seite(S.dunkel, s, 1.154, [[2.24, 1.9], [3.5, 1.84], [3.36, 2.56], [3.26, 2.68], [2.24, 2.7]]); seite(S.glas, s, 1.158, [[2.3, 1.96], [3.43, 1.9], [3.31, 2.53], [3.22, 2.63], [2.3, 2.64]]);
+      if (fein) { seite(S.schrift, s, 1.16, eck(2.4, 1.54, 3.36, 1.82), s > 0 ? [3.36, 1.54, 2.4, 1.82, .5, 0, 1, .5] : [2.4, 1.54, 3.36, 1.82, .5, 0, 1, .5]);
+        for (const z of [.48, 1.5]) seite(S.dunkel, s, 1.2565, eck(z - .006, 1.04, z + .006, 3.0)); seite(S.dunkel, s, 1.2565, eck(1.5, 1.6, 2.1, 1.61)); for (const z of [2.18, 3.42]) seite(S.dunkel, s, 1.156, eck(z - .006, 1.3, z + .006, 1.92)); k(S.dunkel, .04, .16, .07, s * 1.27, 1.52, .62); k(S.dunkel, .05, .1, .16, s * 1.165, 1.62, 2.32); F.stab(g, S.alu, [s * 1.29, 1.45, 1.4], [s * 1.29, 2.1, 1.5], .014, .014, 8);
+        for (const z of [-3.3, -2.2, -1.2, 0]) k(S.gelb, .015, .035, .09, s * 1.262, .84 + (z < -3 ? .08 : 0), z === -1.2 ? -.8 : z === -2.2 ? -2.75 : z); }
+      // Einstieg: zwei Trittstufen aus Riffelblech
+      k(S.dunkel, .3, .5, .95, s * .95, .82, .9); for (const [y, b] of [[.46, .34], [.76, .26]]) k(S.alu, b, .05, .98, s * (1.24 - b / 2), y, .9); if (fein) for (const z of [.43, 1.37]) k(S.alu, .3, .4, .025, s * 1.08, .62, z);
+      // Scheinwerfer, Blaulichter, Spiegel
+      k(S.dunkel, .46, .3, .05, s * .92, .94, 3.7, .03); k(S.licht, .4, .12, .05, s * .93, 1.01, 3.712, .03); k(S.licht, .26, .09, .05, s * .88, .87, 3.712, .03); k(S.gelb, .06, .1, .05, s * 1.12, .87, 3.71); k(S.blau, .16, .05, .03, s * .5, 1.3, 3.665);
+      F.stab(g, S.dunkel, [s * .82, 2.82, 3.12], [s * .82, 2.9, 3.12], .13, .12, 16); F.add(g, new THREE.CylinderGeometry(.1, .115, .19, fein ? 20 : 10), S.blau, s * .82, 2.99, 3.12); if (fein) F.add(g, new THREE.CylinderGeometry(.06, .1, .03, 20), S.blau, s * .82, 3.1, 3.12);
+      k(S.dunkel, .22, .5, .13, s * 1.42, 2.3, 3.42, .04); k(S.dunkel, .22, .24, .13, s * 1.42, 1.9, 3.42, .04); if (fein) { for (const [y, h] of [[2.3, .44], [1.9, .18]]) k(S.chrom, .17, h, .01, s * 1.42, y, 3.352, 0); for (const y of [2.52, 1.8]) F.stab(g, S.dunkel, [s * 1.12, y, 3.36], [s * 1.42, y, 3.42], .018, .018, 8); }
+      // Heck: Warnstreifen, Leuchten
+      heck(S.warn, -3.603, eck(s > 0 ? .68 : -1.21, .92, s > 0 ? 1.21 : -.68, 2.8), s > 0 ? [.68, .92, 1.21, 2.8, 0, 0, 1, 1] : [-.68, .92, -1.21, 2.8, 0, 0, 1, 1]); k(S.rot, .13, .3, .06, s * 1.14, .74, -3.64, .02); k(S.gelb, .13, .09, .062, s * 1.14, .9, -3.64, .02); k(S.gelb, .1, .1, .04, s * 1.14, 2.9, -3.62); k(S.dunkel, .03, .42, .55, s * 1.04, .5, ha - .85);
+      if (!ohneRad) for (const z of [va, ha]) this.radLkw(g, s * 1.06, YM, z, R, .36, fein);
+    }
+    // Front: Scheibe, Schrift, Kühlergrill, Stoßfänger
+    { const w = (x, v) => [x, 1.9 + v * .77, 3.622 - v * .172 + .012], vorn = new THREE.Vector3(0, 0, 1); flaeche(S.dunkel, [[-1.09, 0], [1.09, 0], [1.05, .95], [.98, 1], [-.98, 1], [-1.05, .95]], w, vorn); flaeche(S.glas, [[-1.03, .05], [1.03, .05], [.98, .93], [-.98, .93]], (x, v) => { const p = w(x, v); p[2] += .006; return p; }, vorn); if (fein) for (const x of [-.75, 0, .6]) F.stab(g, S.dunkel, [x, 1.92, 3.65], [x + .5, 2.0, 3.64], .011, .008, 6);
+      flaeche(S.schrift, eck(-.86, 1.62, .86, 1.84), (x, y) => [x, y, 3.641], vorn, [-.86, 1.62, .86, 1.84, 0, 0, .5, .5]); }
+    k(S.dunkel, 1.6, .38, .05, 0, 1.4, 3.632, .02); k(S.chrom, 1.62, .045, .05, 0, 1.585, 3.645); if (fein) for (let i = 0; i < 4; i++) k(S.grau, 1.5, .025, .04, 0, 1.28 + i * .07, 3.65, .005);
+    F.huelle(g, S.weiss, [[3.3, 2.5, .44, .92], [3.5, 2.5, .46, .92], [3.66, 2.44, .44, .92], [3.72, 2.3, .38, .92]], 9, fein ? 26 : 12, fein ? 3 : 1); k(S.dunkel, .95, .2, .04, 0, .88, 3.712); k(S.dunkel, 1.1, .16, .5, 0, .62, 3.4); k(S.weiss, .5, .11, .02, 0, 1.07, 3.73, 0);
+    // Dach: Balken, Lampen, Leitern, Kasten, Lichtmast
+    k(S.dunkel, 2.05, .06, .3, 0, 2.83, 3.18, .02); for (const x of fein ? [-.3, 0, .3] : []) { F.stab(g, S.dunkel, [x, 2.93, 3.1], [x, 2.93, 3.26], .05, .07, 12); F.stab(g, S.licht, [x, 2.93, 3.255], [x, 2.93, 3.27], .062, .062, 12); }
+    const leiter = (x, b, y, z0, z1) => { for (const s of [-1, 1]) k(S.alu, .035, .08, z1 - z0, x + s * b / 2, y, (z0 + z1) / 2); for (let z = z0 + .15; z < z1; z += fein ? .3 : .9) F.stab(g, S.alu, [x - b / 2, y, z], [x + b / 2, y, z], .016, .016, 6); };
+    leiter(-.92, .36, 3.2, -3.62, 1.9); leiter(-.92, .3, 3.29, -3.5, 1.2); leiter(-.42, .4, 3.2, -3.5, -.6); k(S.alu, .02, .13, 3.8, 1.2, 3.11, -1.65); k(S.alu, .02, .13, 3.8, -1.2, 3.11, -1.65); k(S.alu, .62, .26, 1.5, .72, 3.19, -1.2, .02); for (const z of [-3.2, -1.4, .3]) k(S.alu, 1.1, .04, .05, -.7, 3.12, z);
+    F.stab(g, S.alu, [.15, 3.14, -2.9], [.15, 3.14, -1.5], .05, .05, 10); for (const x of [-.02, .32]) k(S.dunkel, .28, .2, .12, x, 3.2, -3.05, .03); for (const x of [-.02, .32]) k(S.licht, .24, .16, .02, x, 3.2, -3.115, .01);
+    if (fein) for (const x of [-.55, .5]) F.stab(g, S.dunkel, [x, 3.0, 1.95], [x * 1.1, 3.62, 1.65], .006, .003, 5);
+    // Heck: Rollladen, Aufstiegsleiter, Tritt, Blaulicht
+    heck(S.rollo, -3.604, eck(-.62, 1.06, .62, 2.62), [-.62, 1.06, .62, 2.62, 0, 1.06 / .4, 1, 2.62 / .4]); for (const x of [-.64, .64]) k(S.alu, .04, 1.62, .03, x, 1.85, -3.61); k(S.alu, 1.3, .04, .05, 0, 1.1, -3.62); k(S.leucht, 1.3, .035, .02, 0, 1.02, -3.605);
+    for (const x of [.74, 1.08]) { F.stab(g, S.alu, [x, .72, -3.78], [x, 3.36, -3.72], .02, .02, 8); if (fein) for (const y of [1.0, 2.75]) F.stab(g, S.alu, [x, y, -3.76], [x, y, -3.6], .015, .015, 6); } for (let i = 0; i < 8; i++) F.stab(g, S.alu, [.74, .85 + i * .3, -3.775], [1.08, .85 + i * .3, -3.775], .016, .016, 6);
+    k(S.alu, 2.3, .1, .2, 0, .56, -3.66, .02); k(S.dunkel, 1.9, .3, .2, 0, .78, -3.5); k(S.weiss, .5, .11, .02, -.86, .82, -3.645, 0); F.stab(g, S.dunkel, [.5, 2.78, -3.64], [.5, 2.84, -3.64], .08, .08, 14); F.add(g, new THREE.CylinderGeometry(.065, .075, .15, fein ? 18 : 8), S.blau, .5, 2.915, -3.65); k(S.blau, .2, .06, .04, -.5, 2.88, -3.615);
+    return this.flach(g);
+  },
+  // Lkw-Rad mit grobem Profil, silberne Felge mit Löchern
+  radLkw(g, x, y, z, R, b, fein) {
+    const S = this.S, F = Figuren, s = Math.sign(x), e = F.gruppe(g, x, y, z), n = fein ? 32 : 14, u = b / 2, r = R * .56, V = q => new THREE.Vector2(...q), a = -s; e.rotation.z = Math.PI / 2;
+    F.add(e, new THREE.LatheGeometry([[r, -u * .8], [R * .8, -u], [R * .95, -u * .94], [R, -u * .8], [R, u * .8], [R * .95, u * .94], [R * .8, u], [r, u * .8]].map(V), n), S.dunkel);
+    if (fein) for (let i = 0; i < 26; i++) for (const t of [-1, 1]) { const w = (i + (t > 0 ? .5 : 0)) / 26 * TAU, m = F.add(e, new THREE.BoxGeometry(.03, u * .75, .062), S.dunkel, Math.cos(w) * R, t * u * .52, Math.sin(w) * R); m.rotation.y = -w; }
+    F.add(e, new THREE.LatheGeometry([[r * 1.02, a * u * .72], [r * 1.02, a * u * .84], [r * .93, a * u * .82], [r * .86, a * u * .4], [r * .62, a * u * .34], [r * .42, a * u * .5], [.001, a * u * .5]].map(V), n), S.felge);
+    F.add(e, new THREE.CylinderGeometry(r * .3, r * .34, u * .5, 16), S.grau, 0, a * u * .66, 0); if (!fein) return;
+    for (let i = 0; i < 10; i++) { const w = i / 10 * TAU; F.add(e, new THREE.CylinderGeometry(.013, .013, .035, 6), S.chrom, Math.cos(w) * r * .42, a * u * .52, Math.sin(w) * r * .42); F.add(e, new THREE.CylinderGeometry(.026, .026, .012, 10), S.dunkel, Math.cos(w + .3) * r * .74, a * u * .375, Math.sin(w + .3) * r * .74); }
+  },
   // liste: [x, z, Richtung, Farbe, Art, Längenmaß]
   stelle(szene, liste) {
     this.S = this.stoffe(); this.S.felge = this.S.chrom.clone(); this.S.felge.side = THREE.DoubleSide; this.S.felge.spiegel = .3; const m = new THREE.Matrix4(), q = new THREE.Quaternion(), arten = ['kompakt', 'kombi', 'klein', 'gelaende', 'limousine', 'kompakt', 'klein', 'kombi', 'limousine', 'gelaende', 'kompakt'], nach = {}; let i = 0;
     for (const [x, z, w, f, art, l] of liste) { const a = art || arten[(i++ * 7 + Math.floor(Math.abs(x) * 3)) % arten.length], r = Math.PI / 2 - w, sx = Math.sin(r), sz = Math.cos(r), H = (u, v) => Welt.hoehe(x + sx * u + sz * v, z + sz * u - sx * v), vo = (H(1.3, .7) + H(1.3, -.7)) / 2, hi = (H(-1.3, .7) + H(-1.3, -.7)) / 2, li = (H(1.3, .7) + H(-1.3, .7)) / 2, re = (H(1.3, -.7) + H(-1.3, -.7)) / 2; q.setFromEuler(new THREE.Euler(-Math.atan((vo - hi) / 2.6), r, Math.atan((li - re) / 1.4), 'YXZ')); m.compose(new THREE.Vector3(x, (vo + hi) / 2 + .075, z), q, new THREE.Vector3(1, 1, l || 1)); (nach[a] ||= []).push({ x, z, m: m.clone(), f: new THREE.Color(f) }); }
-    for (const [a, st] of Object.entries(nach)) for (const fein of [1, 0]) { const g = this.ART[a] ? this.baue(this.ART[a], fein) : this.baueGross(a, fein), n = g.children.filter(o => o.isMesh).map(o => { const k = new THREE.InstancedMesh(o.geometry, o.material, st.length); k.count = 0; k.castShadow = !!fein; k.receiveShadow = !!fein && o.material === this.S.lack; k.frustumCulled = false; if (o.material === this.S.lack) k.setColorAt(0, st[0].f); szene.add(k); return k; }); this.netze.push({ st, fein, n }); }
+    for (const [a, st] of Object.entries(nach)) for (const fein of [1, 0]) { const g = this.ART[a] ? this.baue(this.ART[a], fein) : a === 'lf10' ? this.baueLF(fein) : this.baueGross(a, fein), n = g.children.filter(o => o.isMesh).map(o => { const k = new THREE.InstancedMesh(o.geometry, o.material, st.length); k.count = 0; k.castShadow = !!fein; k.receiveShadow = !!fein && o.material === this.S.lack; k.frustumCulled = false; if (o.material === this.S.lack) k.setColorAt(0, st[0].f); szene.add(k); return k; }); this.netze.push({ a, st, fein, n }); }
     this.sicht([[1e6, 1e6]], true);
   },
   // Nahe Autos fein, ferne grob; neu verteilt wird erst, wenn sich der Blickpunkt um einige Meter bewegt hat
   sicht(orte, sofort) {
     if (!this.S) return; const k = Welt.zeitart; if (k !== this.zeitart) { this.zeitart = k; for (const m of Object.values(this.S)) if (m.spiegel) m.reflectivity = m.spiegel * (k === 'nacht' ? .06 : k === 'abend' ? .45 : 1); }
     if (!sofort && this.alt && this.alt.length === orte.length && orte.every((o, i) => Math.hypot(o[0] - this.alt[i][0], o[1] - this.alt[i][1]) < 6)) return; this.alt = orte.map(o => [...o]);
-    for (const { st, fein, n } of this.netze) { let c = 0; for (const s of st) { const nah = orte.some(o => Math.hypot(o[0] - s.x, o[1] - s.z) < this.NAH); if (nah !== !!fein) continue; for (const o of n) { o.setMatrixAt(c, s.m); if (o.instanceColor) o.setColorAt(c, s.f); } c++; } for (const o of n) { o.count = c; o.visible = c > 0; o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; } }
+    for (const { a, st, fein, n } of this.netze) { let c = 0; for (const s of st) { if (a === 'lf10' && this.lfWeg) continue; const nah = orte.some(o => Math.hypot(o[0] - s.x, o[1] - s.z) < this.NAH); if (nah !== !!fein) continue; for (const o of n) { o.setMatrixAt(c, s.m); if (o.instanceColor) o.setColorAt(c, s.f); } c++; } for (const o of n) { o.count = c; o.visible = c > 0; o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; } }
+  }
+};
+
+// Das Löschfahrzeug zum Selberfahren: Nullpunkt ist die Hinterachse, vorn = +z. Räder drehen und lenken, der Aufbau federt, Blaulicht mit Martinshorn.
+const Loeschauto = {
+  ACHSE: 3.95, R: .54, blau: false, t: 0, g: null,
+  // Kreise für Zusammenstöße: Abstand von der Hinterachse, dazu der Radius
+  KREISE: [-.75, .9, 2.55, 4.2], BREIT: 1.2,
+  baue() {
+    if (this.g) return this.g; const S = Autos.S, neu = (n, f, mehr) => { const m = S[n] = S[f].clone(); m.spiegel = S[f].spiegel; Object.assign(m, mehr); return m; }; neu('lflack', 'lack').color.set('#c8171c'); neu('lfblau', 'blau').emissive.set('#2f6bff'); neu('lflicht', 'licht').emissive.set('#fff0cc'); S.lfblau.emissiveIntensity = S.lflicht.emissiveIntensity = 0; Autos.zeitart = null;
+    const tausch = new Map([[S.lack, S.lflack], [S.blau, S.lfblau], [S.licht, S.lflicht]]), g = this.g = new THREE.Group(), auf = this.auf = new THREE.Group(), k = Autos.baueLF(1, true); for (const o of k.children) if (tausch.has(o.material)) o.material = tausch.get(o.material);
+    auf.position.set(0, .9, 1.975); k.position.set(0, -.92, -.225); auf.add(k); g.add(auf);
+    this.raeder = []; for (const s of [-1, 1]) for (const z of [0, this.ACHSE]) { const h = new THREE.Group(), l = new THREE.Group(), t = new THREE.Group(); Autos.radLkw(h, s * 1.06, 0, 0, this.R, .36, 1); const r = Autos.flach(h); for (const o of r.children) o.geometry.translate(-s * 1.06, 0, 0); t.add(r); l.add(t); l.position.set(s * 1.06, this.R, z); g.add(l); this.raeder.push({ l, t, vorn: z > 0, x: s * 1.06, z }); }
+    // Lichtschein um die Blaulichter
+    const c = new THREE.CanvasTexture(leinwand(64, 64, q => { const v = q.createRadialGradient(32, 32, 0, 32, 32, 32); for (const [p, f] of [[0, '#cfe0ff'], [.18, '#4f86ff'], [.5, '#1238a066'], [1, '#00000000']]) v.addColorStop(p, f); q.fillStyle = v; q.fillRect(0, 0, 64, 64); })); c.colorSpace = THREE.SRGBColorSpace;
+    this.schein = [[.82, 3, 3.16, 1.7], [-.82, 3, 3.16, 1.7], [.5, 2.93, -3.72, 1.5], [.5, 1.3, 3.74, .7], [-.5, 1.3, 3.74, .7]].map(([x, y, z, b]) => { const p = new THREE.Sprite(new THREE.SpriteMaterial({ map: c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); p.position.set(x, y, z); p.scale.setScalar(b); p.visible = false; k.add(p); return p; });
+    Object.assign(this, { ph: 0, neig: 0, nick: 0, roll: 0, vn: 0, vr: 0, v: 0, be: 0, w: 0 }); return g;
+  },
+  // s: v Tempo, lenk -1 bis 1, dreh Drehrate, x/z/w Lage der Hinterachse. Nur das Bild, nicht das Fahrverhalten
+  bewege(s, dt) {
+    if (!(dt > 0)) return; const v = s.v, sx = Math.sin(s.w), sz = Math.cos(s.w), h = this.raeder.map(r => Welt.fahrHoehe(s.x + sz * r.x + sx * r.z, s.z - sx * r.x + sz * r.z)), nah = (a, b, k) => a + (b - a) * Math.min(1, dt * k); // Reihenfolge: rechts hinten, rechts vorn, links hinten, links vorn
+    this.ph = nah(this.ph, Math.atan((h[1] + h[3] - h[0] - h[2]) / 2 / this.ACHSE), 9); this.neig = nah(this.neig, Math.atan((h[2] + h[3] - h[0] - h[1]) / 2 / 2.12), 9); this.g.rotation.set(-this.ph, 0, this.neig);
+    this.be = nah(this.be, klemm((v - this.v) / dt, -9, 5), 6); this.v = v; const q = klemm(s.dreh * v, -8, 8);
+    this.vr += ((q * .0065 - this.roll) * 60 - this.vr * 7) * dt; this.roll += this.vr * dt; this.vn += ((-this.be * .004 - this.nick) * 60 - this.vn * 7) * dt; this.nick += this.vn * dt; this.auf.rotation.set(this.nick, 0, this.roll);
+    this.w = nah(this.w, Math.abs(v) > 1 ? klemm(Math.atan(this.ACHSE * s.dreh / v), -.7, .7) : s.lenk * .6, 10); for (const r of this.raeder) { r.t.rotation.x += v * dt / this.R; if (r.vorn) r.l.rotation.y = this.w; }
+    // Blaulicht: ruhiges Pulsen, höchstens zweimal in der Sekunde
+    this.t += dt; const a = this.blau ? Math.max(0, Math.sin(this.t * TAU * 1.8)) ** 1.5 : 0, n = Welt.zeitart === 'nacht' ? 1 : Welt.zeitart === 'abend' ? .8 : .55; Autos.S.lfblau.emissiveIntensity = a * 1.6; for (const p of this.schein) { p.visible = a > .01; p.material.opacity = a * n; } Autos.S.lflicht.emissiveIntensity = Welt.zeitart === 'nacht' ? .9 : Welt.zeitart === 'abend' ? .5 : 0;
   }
 };

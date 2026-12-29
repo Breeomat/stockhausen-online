@@ -1,4 +1,4 @@
-// Töne: ein gemeinsamer Tonausgang mit Ausschalter, dazu der Motor des Gokarts (alles gerechnet, keine Tondateien).
+// Töne: ein gemeinsamer Tonausgang mit Ausschalter, dazu die Motoren von Gokart und Löschfahrzeug und das Martinshorn (alles gerechnet, keine Tondateien).
 'use strict';
 const Klang = {
   an: true, ctx: null, m: [],
@@ -17,11 +17,13 @@ const Klang = {
   },
   // s: v Tempo in m/s, gas 0 bis 1, quer Querbeschleunigung, fest Straße ja/nein, seite -1 bis 1, laut
   stelle(M, s, t) {
-    const v = Math.min(20, Math.abs(s.v)), g = s.gas ? 1 : 0, p = (q, x, z = .06) => q.setTargetAtTime(x, t, z), f = 42 + v * 6.6 + g * (12 + 10 * Math.max(0, 1 - v / 8)), quietsch = s.fest ? klemm((Math.abs(s.quer) - 11.5) / 6, 0, 1) : 0;
+    const v = Math.min(20, Math.abs(s.v)), g = s.gas ? 1 : 0, p = (q, x, z = .06) => q.setTargetAtTime(x, t, z), gang = v < 3 ? v / 3 : v < 7 ? (v - 1.5) / 5.5 : v < 12 ? (v - 3.5) / 8.5 : (v - 6) / 14, f = s.diesel ? 44 + gang * 46 + g * 8 : 42 + v * 6.6 + g * (12 + 10 * Math.max(0, 1 - v / 8)), quietsch = s.fest && !s.diesel ? klemm((Math.abs(s.quer) - 11.5) / 6, 0, 1) : 0;
     p(M.a.frequency, f, .09); p(M.b.frequency, f / 2, .09); p(M.tief.frequency, 260 + v * 45 + g * 420, .08); p(M.laut.gain, .2 + .1 * g + v * .004, .08); p(M.wt.gain, 3 - Math.min(2.2, v * .4), .1); p(M.rg.gain, Math.min(.16, v * (s.fest ? .006 : .013))); p(M.rf.frequency, s.fest ? 380 + v * 28 : 210 + v * 10); p(M.qg.gain, quietsch * .5, .05); p(M.qf.frequency, 1000 + v * 16); if (M.seite.pan) p(M.seite.pan, s.seite || 0); p(M.aus.gain, .3 * (s.laut ?? 1), .12);
   },
+  // Martinshorn: zwei Töne im Wechsel (tief, hoch, tief, hoch in 3 Sekunden)
+  horn() { try { const c = this.da(); let H = this.h; if (!H) { H = this.h = { g: c.createGain(), o: [] }; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2200; H.g.gain.value = 0; for (const [k, l] of [[1, .5], [2.003, .25], [3.01, .2]]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.value = 435 * k; g.gain.value = l; o.connect(g).connect(f); o.start(); H.o.push([o, k]); } f.connect(H.g).connect(c.destination); } if (!H.lief) H.t = c.currentTime; const hoch = Math.floor((c.currentTime - H.t) / .75) % 2; for (const [o, k] of H.o) o.frequency.setTargetAtTime(hoch ? 580 * k : 435 * k, c.currentTime, .008); H.g.gain.setTargetAtTime(.045, c.currentTime, .03); H.neu = true; } catch { } },
   motor(i, s) { try { const c = this.da(); const M = this.m[i] ||= this.baue(c, c.destination); M.neu = true; this.stelle(M, s, c.currentTime); } catch { } },
   // am Ende jedes Bildes: Motoren, die gerade keiner fährt, verstummen
-  ruhe() { for (const M of this.m) if (M) { if (!M.neu && M.lief) M.aus.gain.setTargetAtTime(0, this.ctx.currentTime, .1); M.lief = M.neu; M.neu = false; } }
+  ruhe() { for (const M of this.m) if (M) { if (!M.neu && M.lief) M.aus.gain.setTargetAtTime(0, this.ctx.currentTime, .1); M.lief = M.neu; M.neu = false; } const H = this.h; if (H) { if (!H.neu && H.lief) H.g.gain.setTargetAtTime(0, this.ctx.currentTime, .04); H.lief = H.neu; H.neu = false; } }
 };
 document.addEventListener('visibilitychange', () => { if (Klang.ctx) document.hidden || !Klang.an ? Klang.ctx.suspend() : Klang.ctx.resume(); });
