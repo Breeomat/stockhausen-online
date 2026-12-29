@@ -154,7 +154,7 @@ const Rennen = {
     const { u, $ } = this, { ren, szene } = u; if (this.schauen) dt *= this.schnell; this.t += dt; const z = Math.max(0, Math.ceil(-this.t)); if (z < this.zaehler && z <= 3) { this.zaehler = z; u.piep(z ? 523 : 1046, z ? .18 : .5); }
     for (const f of this.dabei) { if (this.schauen) { const n = Math.ceil(dt / .034) || 1; for (let i = 1; i <= n; i++) this.spiele(f, this.t - dt + dt * i / n, dt / n); this.kamera(f, dt); continue; } const n = klemm(Math.ceil(Math.abs(f.v) * dt / .25), 2, 9); for (let i = 0; i < n; i++) this.fahre(f, dt / n); this.kamera(f, dt); }
     Absperrung.bewege(dt); for (const f of this.dabei) if (!this.schauen && this.t >= 0 && f.zeit === null) this.nimmAuf(f, this.t); if (this.n === 1 && !this.schauen) this.zeigeGeist(dt);
-    const B = innerWidth, H = innerHeight, links = this.n === 1 ? B : Math.floor(B / 2), s = Welt.sonne.shadow; let neu = false; this.nr++;
+    const B = innerWidth, H = innerHeight, links = this.n === 1 ? B : Math.floor(B / 2), s = Welt.sonne.shadow; let neu = false; this.nr++; Welt.laeufer = [...this.dabei.map(f => f.g), this.geistkart?.g];
     for (const f of this.dabei) {
       const x = f.nr ? links : 0, b = f.nr ? B - links : links, asp = b / H; if (Math.abs(f.kam.aspect - asp) > .001) { f.kam.aspect = asp; f.kam.fov = asp < 1 ? 66 : 60; f.kam.updateProjectionMatrix(); }
       // Jede Hälfte hat ihre eigene Schattenkarte. Sie werden abwechselnd erneuert

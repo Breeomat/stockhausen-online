@@ -201,6 +201,7 @@
   function rennenEnde() { if (modus !== 'rennen') return; Rennen.ende(); saeulen.visible = markenAn; document.body.classList.remove('rennen'); $('rennanzeige').hidden = true; f.x = 30; f.z = -221; fahrzeug(art, true); flug.x = f.x; flug.z = f.z; flug.d = 420; flug.ruhe = false; wechsel('flug'); ueber = null; }
   Rennen.init({ tempo: TEMPO, handy, stick, merke, szene, ren, kart, stoffe: M, lampe, tasten, route, nahe, grund, D, piep, beginn: rennenBeginn, ende: rennenEnde }); $('rennen').hidden = false; $('rennen').onclick = () => { $('liste').hidden = true; $('rennwahl').hidden = false; $('r-kurz').focus({ preventScroll: true }); $('rennwahl').scrollTop = 0; };
 
+  Welt.schattenlauf(ren, szene);
   let alt = performance.now(), bilder = 0, regler = new Schaerfe(dichteVoll, handy), andere = new Schaerfe(dichteVoll, handy);
   // Am Rechner bis doppelt so fein wie der Bildschirm, höchstens so viele Bildpunkte wie ein 4K-Bild
   const obergrenze = () => { for (const r of [regler, andere]) r.oben = handy ? dichteVoll : Math.max(dichteVoll, Math.min((devicePixelRatio || 1) * 2, Math.sqrt(8.3e6 / (innerWidth * innerHeight)))); }; obergrenze(); addEventListener('resize', () => { obergrenze(); if (Math.abs(regler.dichte - dichte) > .01) scharf(); });
@@ -220,7 +221,7 @@
     else if (hoch) { marken(); const h = Ballon.h, r = klemm(50 + h, 60, handy ? 110 : 150); if (licht) Welt.lichtBei(f.x + Math.sin(f.w) * r * .7, Welt.hoehe(f.x, f.z), f.z + Math.cos(f.w) * r * .7, r); Welt.sicht(p.x, p.z, h < 130 ? (handy ? 170 : 230) : 0); if ((bilder & 1) === 0) karteZeichnen(); } else { if (licht) Welt.lichtBei(f.x + Math.sin(f.w) * 35, f.y, f.z + Math.cos(f.w) * 35, handy ? 60 : Schoen.aktiv ? 68 : 85); Welt.sicht(p.x, p.z, handy ? 210 : 330); if ((bilder & 1) === 0) karteZeichnen(); }
     Figuren.grase(jetzt / 1000, p); Figuren.bewohne(dt, jetzt / 1000, modus === 'flug' || hoch ? [] : [[f.x, f.z, lf ? 1.9 : gokart ? 1.3 : fuss ? .75 : .95, f.w, f.v, lf ? 5.6 : gokart ? 1 : fuss ? .3 : .9]], p); Autos.sicht([[p.x, p.z]]); Klang.ruhe(); Welt.gras(f.x, f.z, modus !== 'flug' && !(hoch && Ballon.h > 20)); Welt.himmel.position.copy(p); Welt.himmel.material.uniforms.zeit.value = Schoen.uniform.uZeit.value = jetzt / 1000; for (const o of ORTE) o.ring.rotation.y = jetzt / 900;
     uhren(); flocken(dt, jetzt); Welt.flocken.position.copy(p);
-    ren.render(szene, kam); messen(roh);
+    Welt.laeufer = modus === 'flug' || hoch ? [] : [rad]; ren.render(szene, kam); messen(roh);
   }
   window.Spiel = { SPORT, f, flug, D, ORTE, netz, route, losAb, rundfahrt, ballonfahrt, fahrzeug, fahre, ren, kam, stand: () => ({ modus, art, dichte, i: autos?.i, n: autos?.weg.length, stempel: gesammelt.size, gesehen: autos?.gesehen?.size }), ueberAus: () => ueber = null, haltan: () => ren.setAnimationLoop(null), bild: t => bildlauf(t), setz: (z, s, n = false) => { zeit = z; schnee = s; nebel = n; stimmen(); } };
   // Stand über eine neue Fassung der Seite hinweg behalten
