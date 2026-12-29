@@ -221,15 +221,18 @@ Schoen.uniform.uMitte.value = window.THREE && new THREE.Vector3(0, 0, 0);
 
 // Bildschärfe nach der Rechenzeit regeln. Ziel: scharf bleiben, nur bei dauerhaftem Ruckeln senken und danach wieder hochgehen.
 // Gemessen wird der mittlere Wert aus 60 Bildern (Median), einzelne Hänger zählen nicht. 30 Bilder je Sekunde (Stromsparmodus) sind in Ordnung.
+// Am Rechner geht es auch über die normale Schärfe hinaus (plus, bis oben): nur wenn das Bild durchgehend flüssig ist (rund 60 Bilder). Wird es dadurch langsamer, sofort zurück und lange nicht mehr probieren.
 class Schaerfe {
-  constructor(voll, handy) { Object.assign(this, { voll, unten: Math.min(voll, handy ? 1 : .7), not: Math.min(voll, handy ? .75 : .6), stufe: 0, notfall: false, z: [], weg: 20, gut: 0, pause: 12, seit: 1e9, sperre: 0, probe: null }); }
-  get dichte() { return this.notfall ? this.not : Math.max(this.unten, this.voll * .82 ** this.stufe); }
+  constructor(voll, handy) { Object.assign(this, { voll, unten: Math.min(voll, handy ? 1 : .7), not: Math.min(voll, handy ? .75 : .6), stufe: 0, notfall: false, z: [], weg: 20, gut: 0, pause: 12, seit: 1e9, sperre: 0, probe: null, oben: voll, plus: 0, frei: 0, eng: 0, hoch: 5 }); }
+  get dichte() { return this.notfall ? this.not : this.plus ? Math.max(this.voll, Math.min(this.oben, this.voll * [1, 1.25, 1.5, 2][this.plus])) : Math.max(this.unten, this.voll * .82 ** this.stufe); }
   neu() { this.z = []; this.weg = 20; }
   setze(n) { this.stufe = n; this.neu(); return true; }
   // dt = Dauer des Bildes in Sekunden; true, wenn sich die Schärfe geändert hat
   bild(dt) {
     if (dt > .5) return false; if (this.weg > 0) { this.weg--; return false; } this.z.push(dt); if (this.z.length < 60) return false;
     const l = this.z.sort((a, b) => a - b), m = l[30], dauer = l.reduce((a, b) => a + b, 0); this.z = []; this.seit += dauer; this.sperre -= dauer; const tief = this.dichte <= this.unten + 1e-6;
+    if (this.plus && m > .0192) { this.frei = 0; if (!this.frisch && ++this.eng < 2 && m < .03) return false; this.eng = 0; this.frisch = false; this.plus--; this.hoch = Math.min(900, this.hoch * 6); return this.setze(this.stufe); } this.eng = 0; this.frisch = false;
+    if (m < .0185 && !this.stufe && !this.notfall && !this.probe && this.plus < 3 && this.dichte < this.oben - .05) { this.frei += dauer; if (this.frei > this.hoch) { this.frei = 0; this.plus++; this.frisch = true; return this.setze(0); } } else this.frei = 0;
     // Hat das Senken geholfen? Wenn zwei Stufen nichts bringen, liegt es nicht an der Schärfe: zurück und eine Weile so lassen
     if (this.probe) { const p = this.probe; if (m < p.m * .9) this.probe = null; else if (p.n > 1 || tief) { this.probe = null; this.sperre = 60; this.notfall = false; return this.setze(p.stufe); } }
     if (m > .04 && this.sperre <= 0) {
