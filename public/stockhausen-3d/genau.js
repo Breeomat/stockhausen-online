@@ -1436,7 +1436,7 @@ const Genau = {
     const tuer = (r, q, b, y0, y1) => { const p = r.p(q, .14); kleb(p[0], p[1], r.w, b, y0, y1, 'tuer'); };
     const tor = (r, a, b, y0, y1, f, li, s = .25) => { leiste(r, y0, y1, f, a, b, .03, .06); rippen(r, a, b, y0, y1, s, li, .1, .012); };
     const gitter = (P, y, h) => { for (let i = 1; i < P.length; i++) { const [a, b] = [P[i - 1], P[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), w = Math.atan2(b[1] - a[1], b[0] - a[0]), mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, n = Math.round(l / .2); for (const t of [.1, h]) wand.quader(mx, mz, w, l / 2, .025, y + t - .04, y + t, eisen); for (let k = 0; k <= n; k++) wand.quader(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n, w, k % 9 ? .011 : .028, k % 9 ? .011 : .028, y, y + h, eisen, false); } };
-    const kamin = (x, z, y0, y1, f) => { wand.quader(x, z, .12, .32, .32, y0, y1, f); wand.quader(x, z, .12, .4, .4, y1, y1 + .1, F('#4a4a4c')); };
+    const kamin = (x, z, y0, y1, f) => { Welt.kamine.push([x, y1 + .1, z]); wand.quader(x, z, .12, .32, .32, y0, y1, f); wand.quader(x, z, .12, .4, .4, y1, y1 + .1, F('#4a4a4c')); };
     const antenne = (x, z, y) => { wand.quader(x, z, 0, .02, .02, y - .5, y + 2, c.grau, false); for (const [h, l] of [[1.9, .7], [1.5, .55], [1.15, .4]]) { wand.quader(x, z, .5, l, .012, y + h, y + h + .025, c.grau); wand.quader(x, z, 2.07, l * .6, .012, y + h, y + h + .025, c.grau); } };
 
     // ----- Großes Fachwerkhaus mit Dachterrasse -----
@@ -2847,7 +2847,7 @@ const Genau = {
         for (const s of [-1, 1]) { const E = b + ue, he = T - ue * st, L = l + ue, k = [[-L, 0, H], [L, 0, H], [L, s * E, he], [-L, s * E, he]], auf = k.map(q => Q(q[0], q[1], q[2] + d)), ab = k.map(q => Q(q[0], q[1], q[2])); dach.art = o.dachart ?? 1; beid(dach, ...auf, df); dach.art = 0; beid(dach, ...ab, o.kante || putz); beid(dach, auf[3], auf[2], ab[2], ab[3], rinne); for (const [i, j] of [[0, 3], [1, 2]]) beid(dach, auf[i], auf[j], ab[j], ab[i], o.kante || putz); }
       }
       wand.art = dach.art = 0;
-      if (o.kamin) { const p = P(...o.kamin), h = H - Math.abs(o.kamin[1]) * st; wand.quader(p[0], p[1], w, .3, .3, h - .5, H + .75, F('#7a7674')); }
+      if (o.kamin) { const p = P(...o.kamin), h = H - Math.abs(o.kamin[1]) * st; wand.quader(p[0], p[1], w, .3, .3, h - .5, H + .75, F('#7a7674')); Welt.kamine.push([p[0], H + .75, p[1]]); }
       const seite = (n, s, aus = 0) => { const a = w + n * Math.PI / 2, hb = n & 1 ? l : b, m = P(...[[s, -b], [l, s], [-s, b], [-l, -s]][n]); return [m[0] + Math.sin(a) * aus, m[1] - Math.cos(a) * aus, a]; };
       // Fenster mit dunklem Rahmen: Seite, Lage, Breite, unten, oben
       const fe = (n, s, br, u, h, art = 'fenster') => { const r = seite(n, s, .02), q = seite(n, s, .075); wand.quader(r[0], r[1], r[2], br / 2 + .07, .04, y + u - .07, y + h + .07, rahmen); kleb(q[0], q[1], q[2], br, y + u, y + h, art, Math.round(x + s * 7 + u * 3 + n) % 3 === 0); };
