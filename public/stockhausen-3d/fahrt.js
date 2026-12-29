@@ -122,13 +122,8 @@
   let zeit = merke.lies('zeit', 'tag'), schnee = merke.lies('schnee', false), nebel = merke.lies('nebel', false); if (!Welt.stimmung[zeit]) zeit = 'tag';
   const stimmen = () => { Welt.setzeStimmung(zeit, schnee, nebel); for (const k of ['tag', 'abend', 'nacht']) $('z-' + k).setAttribute('aria-pressed', k === zeit); $('schnee').setAttribute('aria-pressed', !!schnee); $('nebel').setAttribute('aria-pressed', !!nebel); lampe.intensity = zeit === 'nacht' ? (schnee ? 35 : 90) : zeit === 'abend' ? 8 : 0; merke.setz('zeit', zeit); merke.setz('schnee', schnee); merke.setz('nebel', nebel); };
   for (const k of ['tag', 'abend', 'nacht']) $('z-' + k).onclick = () => { zeit = k; stimmen(); }; $('schnee').onclick = () => { schnee = !schnee; stimmen(); }; $('nebel').onclick = () => { nebel = !nebel; stimmen(); }; stimmen();
-  // Schöne Ansicht: Oberflächen, Licht und echte Bäume (schoen.js)
-  const schoen = (an, still) => {
-    Schoen.setze(an, ren, szene, kam, handy); $('schoen').setAttribute('aria-pressed', an); merke.setz('schoen', an); if (still) return;
-    sag(an ? 'Schöne Ansicht' : 'Einfache Ansicht', an ? 'Im ganzen Dorf' : 'Läuft überall flüssig');
-    if (an && modus === 'flug') { ueber = { t: 0, p: kam.position.clone(), z: kz.clone() }; flug.d = Math.min(flug.d, 130); flug.n = Math.min(flug.n, .45); flug.ruhe = false; }
-  };
-  if (ren.capabilities.isWebGL2) { $('schoen').onclick = () => schoen(!Schoen.an); if (merke.lies('schoen', false)) schoen(true, true); } else $('schoen').hidden = true;
+  // Schöne Ansicht (schoen.js): Oberflächen, Licht und echte Bäume, seit 29.12.2026 immer an
+  if (ren.capabilities.isWebGL2) Schoen.setze(true, ren, szene, kam, handy);
   const listeNeu = () => { $('zahl').textContent = gesammelt.size + '/' + ORTE.length; $('listeninhalt').replaceChildren(...ORTE.map(o => { const b = document.createElement('button'), n = document.createElement('b'), s = document.createElement('span'), k = document.createElement('small'); n.textContent = o.nr || '•'; n.style.background = GRUPPEN[o.g3]; s.textContent = o.name; k.textContent = [o.zusatz, ...o.auch].filter(Boolean).join(' · '); s.append(k); b.append(n, s); if (gesammelt.has(o.id)) { const i = document.createElement('i'); i.textContent = tx('Stempel'); b.append(i); } b.onclick = () => losAb(o.sx, o.sz, o); return b; })); ORTE.forEach(o => { const da = gesammelt.has(o.id); o.b.classList.toggle('da', da); o.ring.material = da ? smd : sm; }); }; listeNeu();
   $('marker').onclick = () => markenSchalten(!markenAn); markenSchalten(markenAn, true);
   $('orte').onclick = () => { const a = $('liste').hidden; $('liste').hidden = !a; $('orte').setAttribute('aria-expanded', a); };
@@ -224,7 +219,7 @@
     uhren(); flocken(dt, jetzt); Welt.flocken.position.copy(p);
     ren.render(szene, kam); messen(roh);
   }
-  window.Spiel = { schoen, SPORT, f, flug, D, ORTE, netz, route, losAb, rundfahrt, ballonfahrt, fahrzeug, fahre, ren, kam, stand: () => ({ modus, art, dichte, i: autos?.i, n: autos?.weg.length, stempel: gesammelt.size, gesehen: autos?.gesehen?.size }), ueberAus: () => ueber = null, haltan: () => ren.setAnimationLoop(null), bild: t => bildlauf(t), setz: (z, s, n = false) => { zeit = z; schnee = s; nebel = n; stimmen(); } };
+  window.Spiel = { SPORT, f, flug, D, ORTE, netz, route, losAb, rundfahrt, ballonfahrt, fahrzeug, fahre, ren, kam, stand: () => ({ modus, art, dichte, i: autos?.i, n: autos?.weg.length, stempel: gesammelt.size, gesehen: autos?.gesehen?.size }), ueberAus: () => ueber = null, haltan: () => ren.setAnimationLoop(null), bild: t => bildlauf(t), setz: (z, s, n = false) => { zeit = z; schnee = s; nebel = n; stimmen(); } };
   // Stand über eine neue Fassung der Seite hinweg behalten
   const hot = window.claude?.hot; hot?.snapshot?.(() => ({ modus: modus === 'rennen' ? 'flug' : modus, x: f.x, z: f.z, w: f.w })); hot?.ready?.(d => { if (d?.modus && d.modus === 'ballon') ballonfahrt(); else if (d?.modus && d.modus !== 'flug') { losAb(d.x, d.z); f.x = d.x; f.z = d.z; f.w = d.w; } });
   $('hinweis').textContent = tx(handy ? 'Tippe ins Dorf, um dort zu starten. Mit zwei Fingern drehst und zoomst du.' : 'Klick ins Dorf, um dort zu starten. Ziehen verschiebt, rechte Maustaste dreht, Mausrad zoomt.');

@@ -1,5 +1,5 @@
 // Schöne Ansicht für das ganze Dorf: Oberflächen mit Tiefe, weiche Umgebungsschatten, Bäume und Büsche mit Ästen und Blättern.
-// Wird erst beim ersten Einschalten gebaut. an = Knopf gedrückt, aktiv = Kamera tief genug über dem Boden.
+// Wird erst beim ersten Einschalten gebaut. an = eingeschaltet (immer, seit 29.12.2026 ohne Knopf), aktiv = Kamera tief genug über dem Boden.
 // Ausgeschaltet oder hoch oben laufen die alten, schnellen Farben. Die feine Darstellung wandert mit der Kamera mit (folge).
 'use strict';
 const Schoen = {
