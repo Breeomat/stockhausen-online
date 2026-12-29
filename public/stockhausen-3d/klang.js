@@ -22,6 +22,22 @@ const Klang = {
   },
   // Martinshorn: zwei Töne im Wechsel (tief, hoch, tief, hoch in 3 Sekunden)
   horn() { try { const c = this.da(); let H = this.h; if (!H) { H = this.h = { g: c.createGain(), o: [] }; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2200; H.g.gain.value = 0; for (const [k, l] of [[1, .5], [2.003, .25], [3.01, .2]]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.value = 435 * k; g.gain.value = l; o.connect(g).connect(f); o.start(); H.o.push([o, k]); } f.connect(H.g).connect(c.destination); } if (!H.lief) H.t = c.currentTime; const hoch = Math.floor((c.currentTime - H.t) / .75) % 2; for (const [o, k] of H.o) o.frequency.setTargetAtTime(hoch ? 580 * k : 435 * k, c.currentTime, .008); H.g.gain.setTargetAtTime(.045, c.currentTime, .03); H.neu = true; } catch { } },
+  // Vogelstimmen: seite -1 bis 1, laut 0 bis 1. Nur, wenn schon einmal getippt oder geklickt wurde (sonst sperrt der Browser den Ton)
+  vogel(art, seite = 0, laut = 1) {
+    if (laut < .02 || !(navigator.userActivation?.hasBeenActive ?? this.ctx)) return; try {
+      const c = this.da(), aus = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : c.createGain(), R = Math.random; if (p.pan) p.pan.value = seite; aus.gain.value = laut * .05; aus.connect(p).connect(c.destination); let t = c.currentTime + .03;
+      // ein Pfiff: Tonhöhen gleichmäßig über die Dauer verteilt
+      const pfiff = (h, d, l = 1, form = 'sine') => { const o = c.createOscillator(), g = c.createGain(); o.type = form; o.frequency.setValueAtTime(h[0], t); h.slice(1).forEach((f, i) => o.frequency.exponentialRampToValueAtTime(f, t + d * (i + 1) / (h.length - 1))); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(l, t + Math.min(.02, d * .25)); g.gain.setValueAtTime(l, t + d * .6); g.gain.linearRampToValueAtTime(0, t + d); o.connect(g).connect(aus); o.start(t); o.stop(t + d + .02); t += d; };
+      if (art === 'spatz') for (let i = 0, n = 2 + R() * 5; i < n; i++) { pfiff([2900, 4700 + R() * 500, 3000], .07 + R() * .03, .8, 'triangle'); t += .09 + R() * .16; }
+      else if (art === 'rotkehl') { let f = 6200 + R() * 900; for (let i = 0; i < 13; i++) { pfiff([f, f * (.82 + R() * .3)], .045 + R() * .07, .5 + R() * .4); f = klemm(f * (.8 + R() * .34), 2300, 7200); t += R() * .035; } }
+      else if (art === 'amsel') { for (let i = 0; i < 5; i++) { const f = 1650 + R() * 1000; pfiff([f, f * (.8 + R() * .5), f * (.9 + R() * .25)], .14 + R() * .16, 1); t += .03 + R() * .05; } for (let i = 0; i < 4; i++) pfiff([4200 + R() * 1600, 3600 + R() * 1200], .035, .35); }
+      else if (art === 'schwalbe') { for (let i = 0; i < 12; i++) { const f = 3400 + R() * 2200; pfiff([f, f * (.75 + R() * .5)], .03 + R() * .035, .5); t += R() * .03; } for (let i = 0; i < 7; i++) pfiff([3300, 2900], .02, .35); }
+      else if (art === 'bussard') { aus.gain.value *= 1.3; pfiff([2300, 2900, 2500, 2000, 1500, 1250], .85, .8, 'triangle'); }
+      else if (art === 'eule') { aus.gain.value *= 2; pfiff([400, 430, 385], .75, .8); t += 1.1; pfiff([390, 400], .16, .5); t += .12; pfiff([380, 415, 400, 360], 1.1, .8); }
+      else if (art === 'storch') { const n = this.rauschen(c), f = c.createBiquadFilter(), g = c.createGain(); f.type = 'bandpass'; f.frequency.value = 1300; f.Q.value = 3; g.gain.value = 0; for (let i = 0; i < 30; i++) { g.gain.setValueAtTime(7, t); g.gain.exponentialRampToValueAtTime(.05, t + .035); t += .085 - i * .0009; } g.gain.setValueAtTime(0, t); n.connect(f).connect(g).connect(aus); n.stop(t + .05); }
+      setTimeout(() => aus.disconnect(), (t - c.currentTime + 1) * 1000);
+    } catch { }
+  },
   motor(i, s) { try { const c = this.da(); const M = this.m[i] ||= this.baue(c, c.destination); M.neu = true; this.stelle(M, s, c.currentTime); } catch { } },
   // am Ende jedes Bildes: Motoren, die gerade keiner fährt, verstummen
   ruhe() { for (const M of this.m) if (M) { if (!M.neu && M.lief) M.aus.gain.setTargetAtTime(0, this.ctx.currentTime, .1); M.lief = M.neu; M.neu = false; } const H = this.h; if (H) { if (!H.neu && H.lief) H.g.gain.setTargetAtTime(0, this.ctx.currentTime, .04); H.lief = H.neu; H.neu = false; } }
