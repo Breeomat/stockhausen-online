@@ -14,7 +14,7 @@
   try { await Promise.race([document.fonts.load('700 40px "Barlow Semi Condensed"'), new Promise(r => setTimeout(r, 1500))]); } catch { }
 
   const szene = new THREE.Scene(), kam = new THREE.PerspectiveCamera(58, 1, .3, 14000); let schritte = 0;
-  await Welt.bauen(D, szene, handy, t => { $('schritt').textContent = tx(t); $('balken').style.width = 50 + ++schritte * 6 + '%'; }, bodenbild);
+  Welt.film(ren); await Welt.bauen(D, szene, handy, t => { $('schritt').textContent = tx(t); $('balken').style.width = 50 + ++schritte * 6 + '%'; }, bodenbild);
   const dichteVoll = Math.min(devicePixelRatio || 1, handy ? 1.6 : 1.75); let dichte = dichteVoll; ren.setPixelRatio(dichte); ren.shadowMap.enabled = true; ren.shadowMap.autoUpdate = false; ren.shadowMap.type = THREE.PCFSoftShadowMap;
   const groesse = () => { ren.setSize(innerWidth, innerHeight, false); kam.aspect = innerWidth / innerHeight; kam.fov = kam.aspect < 1 ? 70 : 58; kam.updateProjectionMatrix(); }; addEventListener('resize', groesse); groesse();
 
@@ -210,7 +210,7 @@
   // Bei langsamen Geräten die Auflösung senken, später wieder anheben (Schaerfe in schoen.js)
   const messen = roh => { bilder++; if (document.hidden) regler.neu(); else if (regler.bild(roh)) scharf(); };
   function bildlauf(jetzt) {
-    const roh = (jetzt - alt) / 1000, dt = Math.min(.05, roh); alt = jetzt;
+    const roh = (jetzt - alt) / 1000, dt = Math.min(.05, roh); alt = jetzt; if (Welt.fern) szene.fog.far = Welt.fern + (modus === 'rennen' ? 0 : Math.max(0, kam.position.y - 380) * 6); // von weit oben weniger Dunst
     if (modus === 'rennen') { flocken(dt, jetzt); Welt.himmel.material.uniforms.zeit.value = Schoen.uniform.uZeit.value = jetzt / 1000; uhren(); Figuren.grase(jetzt / 1000, null); Autos.sicht(Rennen.dabei.map(q => [q.x, q.z])); Figuren.bewohne(dt, jetzt / 1000, Rennen.dabei.map(q => [q.x, q.z, 1.3, q.w, q.v, 1]), Rennen.dabei[0].kam.position); if (Rennen.bild(klemm(roh, 0, .1), p => { Welt.himmel.position.copy(p); Welt.flocken.position.copy(p); })) schaerfe(); Klang.ruhe(); messen(roh); return; }
     const hoch = modus === 'ballon', mal = modus === 'auto' ? schnell : 1; if (hoch) ballonFahre(dt); else if (modus !== 'flug') { const n = gokart || lf ? klemm(Math.ceil(Math.abs(f.v) * dt / .25), 2, 5) : 2; for (let i = 0; i < n || i < n * mal && modus === 'auto'; i++) fahre(dt / n); } kamera(dt * mal, jetzt); const p = kam.position, licht = bilder % (hoch ? 4 : modus === 'flug' || Schoen.aktiv ? 3 : 2) === 0; ren.shadowMap.needsUpdate = licht;
     if (Schoen.wach(p, ren, szene, modus === 'flug' ? flug.x : f.x + Math.sin(f.w) * 22, modus === 'flug' ? flug.z : f.z + Math.cos(f.w) * 22)) schaerfe(); // jede Ansicht merkt sich ihre eigene Bildschärfe
