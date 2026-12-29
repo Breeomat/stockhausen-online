@@ -58,10 +58,11 @@ function stoff(opt, boden, faktor = 1, laub = false) {
         diffuseColor.rgb *= ${boden === 2 ? '.88+.24*r1' : boden === 3 ? '(.8+.4*r1)*(.9+.2*r2)' : '(.72+.56*r1)*(.8+.4*r2)*(.86+.28*r3)'};` : ''}
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86,.9,.97), smoothstep(.42,.75,vOben)*uSchnee*${faktor.toFixed(2)});`);
     if (Schoen.aktiv) Schoen.shader(s, boden | 0, laub === true, Schoen.handy);
+    if (Windkraft.an) Windkraft.schatten(s, 'vOrt');
     if (m.glas) Welt.spiegel(s, 'glas');
   };
   Welt.stoffe.push(m);
-  m.customProgramCacheKey = () => 'k' + (boden | 0) + faktor + laub + Schoen.aktiv + (m.glas ? 'glas' : '');
+  m.customProgramCacheKey = () => 'k' + (boden | 0) + faktor + laub + Schoen.aktiv + (m.glas ? 'glas' : '') + (Windkraft.an ? 'w' : '');
   return m;
 }
 // Einfache Bäume dort weglassen, wo die schöne Ansicht eigene zeichnet (uMitte.z = Umkreis, 0 = nirgends)
@@ -171,11 +172,11 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
     const nah = (x, z) => Math.abs(x) < hx - 20 && Math.abs(z) < hz - 20;
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * c, z = (j - (n - 1) / 2) * c, h = D.fern[j * n + i]; p.push(x, h - (nah(x, z) ? 60 : Math.abs(x) < hx + 160 && Math.abs(z) < hz + 160 ? 6 : 0), z); const r = Math.sin(x * .0021 + 1.3) * Math.cos(z * .0017) + Math.sin((x + z) * .0043) * .5 + (h - 360) / 160 + R() * .35; f.copy(r > .55 ? g2 : R() < .25 ? g3 : g1); co.push(f.r, f.g, f.b); }
     for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; ix.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(co, 3)); g.setIndex(ix); g.computeVertexNormals(); szene.add(new THREE.Mesh(g, stoff({ vertexColors: true }))); 
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(co, 3)); g.setIndex(ix); g.computeVertexNormals(); Welt.fernNetz = new THREE.Mesh(g, stoff({ vertexColors: true })); szene.add(Welt.fernNetz); 
     // Schürze am Rand der genauen Karte
     const N = new Netz(), f0 = F('#5f6f45'), rand = []; for (let i = 0; i < nx; i++) rand.push([-hx + i * cell, -hz]); for (let j = 1; j < nz; j++) rand.push([hx, -hz + j * cell]); for (let i = nx - 2; i >= 0; i--) rand.push([-hx + i * cell, hz]); for (let j = nz - 2; j >= 0; j--) rand.push([-hx, -hz + j * cell]);
     for (let i = 0; i < rand.length - 1; i++) { const a = rand[i], b = rand[i + 1], w = (q) => [q[0] * 1.13, q[1] * 1.13]; const ya = roh(...a), yb = roh(...b), c1 = w(a), c2 = w(b); N.viereck([a[0], ya, a[1]], [b[0], yb, b[1]], [c2[0], yb - 26, c2[1]], [c1[0], ya - 26, c1[1]], f0); }
-    szene.add(new THREE.Mesh(N.geo(), stoff({ vertexColors: true, side: THREE.DoubleSide }))); }
+    Welt.schuerze = new THREE.Mesh(N.geo(), stoff({ vertexColors: true, side: THREE.DoubleSide })); szene.add(Welt.schuerze); }
 
   // ---------- Straßen ----------
   await pause('Straßen und Bäche');
@@ -439,4 +440,54 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
       ren.clear = () => { if (erst) { erst = false; const [von, nach] = neu ? [k, k.ruhe] : [k.ruhe, k]; gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb(von)); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fb(nach)); gl.blitFramebuffer(0, 0, k.width, k.height, 0, 0, k.width, k.height, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, fb(k)); } };
       try { for (const g of L) { sm.needsUpdate = true; o.call(sm, [s], g, kam); } } finally { ren.clear = leeren; sm.needsUpdate = false; } }; };
   Welt.lichtBei = (x, y, z, r) => { const d = Welt.himmel.material.uniforms.sonne.value, s = Welt.sonne, c = s.shadow.camera; if (c.right !== r) { c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = r * 6 + 300; c.updateProjectionMatrix(); s.shadow.normalBias = r / 500 + .04; } const t = 2 * r / s.shadow.mapSize.x; /* auf ganze Schattenpunkte einrasten, gemessen quer zur Sonne, sonst wandern die Kanten beim Fahren */ const e = d.clone().normalize(), q = new THREE.Vector3(e.z, 0, -e.x).normalize(), h = e.clone().cross(q), p = new THREE.Vector3(x, y, z), a = p.dot(q), b = p.dot(h); p.addScaledVector(q, Math.round(a / t) * t - a).addScaledVector(h, Math.round(b / t) * t - b); ({ x, y, z } = p); s.target.position.set(x, y, z); s.position.set(x + d.x * r * 3, y + d.y * r * 3, z + d.z * r * 3); };
+};
+
+// Gürtel um die genaue Karte (29.12.2026): Hügel, Wald, Straßen und Nachbarorte bis etwa 1 km hinter die Windräder. Nur zum Anschauen.
+// Daten: umland.json und umland.jpg (werkzeug/umland.cjs). Wird erst nach dem Dorf geladen; klappt das nicht, bleibt das grobe Umland
+const Umland = {
+  da: false,
+  platz(i, j) { const D = this.D, a = Math.sin(i * 127.1 + j * 311.7) * 43758.5453, b = Math.sin(i * 269.5 + j * 183.3) * 43758.5453; return [D.x + (i + .12 + .76 * (a - Math.floor(a))) * D.bz, D.z + (j + .12 + .76 * (b - Math.floor(b))) * D.bz]; },
+  // Höhe genau auf den gezeichneten Dreiecken; null außerhalb
+  hoehe(x, z) {
+    const { X, Z, H, D } = this, n = D.nx; if (x < X[0] || z < Z[0] || x >= X[n - 1] || z >= Z[D.nz - 1]) return null; let i = Math.min(n - 2, Math.floor((x - D.x) / D.c)), j = Math.min(D.nz - 2, Math.floor((z - D.z) / D.c)); if (x < X[i]) i--; else if (x >= X[i + 1]) i++; if (z < Z[j]) j--; else if (z >= Z[j + 1]) j++;
+    const u = (x - X[i]) / (X[i + 1] - X[i]), v = (z - Z[j]) / (Z[j + 1] - Z[j]), a = H[j * n + i], b = H[j * n + i + 1], c = H[(j + 1) * n + i], d = H[(j + 1) * n + i + 1]; return u + v < 1 ? a + (b - a) * u + (c - a) * v : d + (c - d) * (1 - u) + (b - d) * (1 - v);
+  },
+  async lade(szene, dorf, handy) {
+    try { const [a, b] = await Promise.all([fetch('umland.json').then(r => { if (!r.ok) throw 0; return r.json(); }), new Promise((ja, nein) => { const b = new Image(); b.onload = () => ja(b); b.onerror = nein; b.src = handy ? 'umland-klein.jpg' : 'umland.jpg'; })]); this.D = a; this.bild = b; } catch { return; }
+    const D = this.D, { hx, hz } = dorf, n = D.nx, m = D.nz, warte = () => new Promise(r => setTimeout(r, 0)), g0 = this.gruppe = new THREE.Group(), netz = (g, mat) => { const o = new THREE.Mesh(g, mat); o.matrixAutoUpdate = false; g0.add(o); return o; };
+    const rast = (k, a, h) => Array.from({ length: k }, (_, i) => { const x = a + i * D.c; return Math.abs(Math.abs(x) - h) < D.c / 2 ? Math.sign(x) * h : x; }); this.X = rast(n, D.x, hx); this.Z = rast(m, D.z, hz); const { X, Z } = this;
+    let w = 0; const H = this.H = Float32Array.from(D.h, v => (w += v) / 10); D.h = null; const drinnen = (x, z) => Math.abs(x) <= hx && Math.abs(z) <= hz;
+    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) if (drinnen(X[i], Z[j])) H[j * n + i] = Welt.hoehe(X[i], Z[j]); // Rand des Dorfs: dieselbe Höhe
+    const tx = new THREE.Texture(this.bild); tx.colorSpace = THREE.SRGBColorSpace; tx.flipY = false; tx.anisotropy = 8; tx.needsUpdate = true; const mat = stoff({ map: tx }, 1), T = 34;
+    for (let tj = 0; tj < m - 1; tj += T) for (let ti = 0; ti < n - 1; ti += T) { const b = Math.min(T, n - 1 - ti), h = Math.min(T, m - 1 - tj), p = [], q = [], u = [], ix = [];
+      for (let j = tj; j <= tj + h; j++) for (let i = ti; i <= ti + b; i++) { const at = (a, c) => H[klemm(c, 0, m - 1) * n + klemm(a, 0, n - 1)], x = at(i - 1, j) - at(i + 1, j), z = at(i, j - 1) - at(i, j + 1), l = Math.hypot(x, 2 * D.c, z); p.push(X[i], H[j * n + i], Z[j]); q.push(x / l, 2 * D.c / l, z / l); u.push((X[i] - X[0]) / (X[n - 1] - X[0]), (Z[j] - Z[0]) / (Z[m - 1] - Z[0])); }
+      for (let j = 0; j < h; j++) for (let i = 0; i < b; i++) { if (drinnen(X[ti + i], Z[tj + j]) && drinnen(X[ti + i + 1], Z[tj + j + 1])) continue; const a = j * (b + 1) + i, c = a + b + 1; ix.push(a, c, a + 1, a + 1, c, c + 1); }
+      if (!ix.length) continue; const g = new THREE.BufferGeometry(); for (const [k, l, s] of [['position', p, 3], ['normal', q, 3], ['uv', u, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(l, s)); g.setIndex(ix); netz(g, mat); }
+    await warte();
+    // Straßen als Bänder auf dem Gelände
+    { const N = new Netz(), f = F('#74777a'); N.art = 5; const h = (x, z) => (this.hoehe(x, z) ?? 0) + .18;
+      for (const [b, ...q] of D.str) { let l = null; const p = []; for (let i = 0; i < q.length - 2; i += 2) { const L = Math.hypot(q[i + 2] - q[i], q[i + 3] - q[i + 1]), k = Math.max(1, Math.ceil(L / 9)); for (let t = i ? 1 : 0; t <= k; t++) p.push([q[i] + (q[i + 2] - q[i]) * t / k, q[i + 1] + (q[i + 3] - q[i + 1]) * t / k]); }
+        p.forEach(([x, z], i) => { const a = p[Math.max(0, i - 1)], c = p[Math.min(p.length - 1, i + 1)], L = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, nx = -(c[1] - a[1]) / L * b / 2, nz = (c[0] - a[0]) / L * b / 2, r = [[x + nx, 0, z + nz], [x - nx, 0, z - nz]]; const y = Math.max(h(x, z), h(r[0][0], r[0][2]), h(r[1][0], r[1][2])); r.forEach(e => e[1] = y); if (l) N.viereck(l[0], r[0], r[1], l[1], f); l = r; }); }
+      netz(N.geo(), stoff({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }, 2)); }
+    // Häuser der Nachbarorte: einfache Körper mit Satteldach
+    { const N = new Netz(), R = zufall(5), wand = ['#e8e2d3', '#ddd6c6', '#f0ece2', '#d9c9a8', '#cfc7b8'].map(F), rot = F('#8a4a37'), grau = F('#5d5f63');
+      for (const [x, z, w, lu, lv, h, c] of D.haus) { const y = Math.min(...ecken(x, z, w, lu, lv).map(e => this.hoehe(...e) ?? 1e9)), y1 = this.hoehe(x, z) + h * .62, fi = y1 + Math.min(h * .55, lv * .85), f = F(c), d = (f.r > f.b * 1.35 ? rot : grau).clone().lerp(f, .55), a = wand[R() * 5 | 0]; N.art = 2; N.quader(x, z, w, lu, lv, y - 1, y1, a, false); const p = (u, v, q) => { const e = lage(x, z, w, u, v); return [e[0], q, e[1]]; }, L = lu + .4, V = lv + .5, s = y1 - .3; N.art = 2; N.dreieck(p(lu, -lv, y1), p(lu, 0, fi - .1), p(lu, lv, y1), a); N.dreieck(p(-lu, lv, y1), p(-lu, 0, fi - .1), p(-lu, -lv, y1), a); N.art = 1; N.viereck(p(-L, V, s), p(L, V, s), p(L, 0, fi), p(-L, 0, fi), d); N.viereck(p(L, -V, s), p(-L, -V, s), p(-L, 0, fi), p(L, 0, fi), d); }
+      netz(N.geo(), stoff({ vertexColors: true, side: THREE.DoubleSide })); }
+    // Kante zum Dorf schließen
+    { const N = new Netz(), f = F('#5f6f45'), k = (a, b) => { const y = q => Welt.hoehe(...q), o = q => Math.max(y(q), this.hoehe(q[0] * 1.0002, q[1] * 1.0002) ?? 0); N.viereck([a[0], y(a) - 8, a[1]], [b[0], y(b) - 8, b[1]], [b[0], o(b), b[1]], [a[0], o(a), a[1]], f); }, c = dorf.cell; for (let x = -hx; x < hx; x += c) for (const z of [-hz, hz]) k([x, z], [x + c, z]); for (let z = -hz; z < hz; z += c) for (const x of [-hx, hx]) k([x, z], [x, z + c]); netz(N.geo(), stoff({ vertexColors: true, side: THREE.DoubleSide })); }
+    await warte();
+    // Wald: je Baum ein Bild (Schoen.baumbilder). Am Handy jeder zweite Baum, dafür breiter. Bäume auf den Bauplätzen der Windräder stehen nur, solange das Windrad aus ist
+    { const q = 40, kach = new Map(), o = new THREE.Object3D(), R = zufall(23), O = Windkraft.ORTE; this.platzbaeume = []; let zahl = 0;
+      for (let j = 0; j < D.bnz; j++) for (let i = 0; i < D.bnx; i++) { const c = D.baum.charCodeAt(j * D.bnx + i); if (c === 46 || handy && (i + j) % 2) continue; const [x, z] = this.platz(i, j), art = c > 96 ? 1 : 0; let k = Math.floor(i / q) + ',' + Math.floor(j / q); O.forEach(([a, b], w) => { const e = D.wind[w]; if (Math.hypot(x - a, z - b) < 48 || strecke(x, z, a, b, e[0], e[1])[0] < 9) k = 'w' + w; }); k += ',' + art; if (!kach.has(k)) kach.set(k, []); kach.get(k).push([x, z, Math.max(3, (c - (art ? 97 : 65)) * 1.5 - .7 + R() * 1.4)]); zahl++; }
+      this.zahl = zahl; this.waelder = []; const farben = [0, 1].map(a => Welt.alleBaeume.filter((b, i) => b.art === a && i % 5 === 0).map(b => b.f)); // dieselben Farben wie die Bäume im Dorf
+      for (const [k, l] of kach) { const art = +k.slice(-1), t = new THREE.InstancedMesh(Schoen.baumgeo[art], Schoen.baumstoff, l.length); let sx = 0, sz = 0, sy = 0; for (let i = l.length - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; }
+        l.forEach(([x, z, h], i) => { const y = this.hoehe(x, z) ?? 0, hs = h / (art ? 12.6 : 10.7), b = Math.min(hs * 1.35, .3 + hs * (art ? .8 : .85)) * (.9 + R() * .25) * (handy ? 1.3 : 1); sx += x; sz += z; sy += y; o.position.set(x, y - .4, z); o.scale.set(b, hs, b); o.updateMatrix(); t.setMatrixAt(i, o.matrix); t.setColorAt(i, farben[art][R() * farben[art].length | 0]); });
+        t.boundingSphere = new THREE.Sphere(new THREE.Vector3(sx / l.length, sy / l.length, sz / l.length), 0); for (const [x, z] of l) t.boundingSphere.radius = Math.max(t.boundingSphere.radius, Math.hypot(x - sx / l.length, z - sz / l.length) + 70); t.userData.keinBild = true; g0.add(t); if (k[0] === 'w') (this.platzbaeume[+k[1]] ||= []).push(t); else this.waelder.push(t); } }
+    await warte();
+    // Grobes Umland unter dem Gürtel absenken und an seine Farben angleichen
+    { const p = Welt.fernNetz.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); if (x > X[0] + 1 && x < X[n - 1] - 1 && z > Z[0] + 1 && z < Z[m - 1] - 1) p.setY(i, p.getY(i) - 70); } p.needsUpdate = true; Welt.schuerze.visible = false; }
+    szene.add(g0); this.da = true; Windkraft.umland();
+  },
+  // Wald im Dunst nicht zeichnen, in der Ferne nur einen Teil der Bäume (die Reihenfolge ist gemischt)
+  sicht(p, weit) { if (this.da) for (const t of this.waelder) { const d = t.boundingSphere.center.distanceTo(p) - t.boundingSphere.radius; t.visible = d < weit; t.count = Math.ceil(t.instanceMatrix.count * klemm(1.25 - d / 2400, .4, 1)); } }
 };
