@@ -39,7 +39,15 @@ const Klang = {
     } catch { }
   },
   motor(i, s) { try { const c = this.da(); const M = this.m[i] ||= this.baue(c, c.destination); M.neu = true; this.stelle(M, s, c.currentTime); } catch { } },
+  // Vorbeifahrendes Fahrzeug: Reifenrauschen und leiser Motor, beim Lastwagen tiefer und kräftiger
+  vorbei(i, s) {
+    if (!(navigator.userActivation?.hasBeenActive ?? this.ctx)) return; try {
+      const c = this.da(), t = c.currentTime; let M = this.m['v' + i]; if (!M) { const G = v => { const g = c.createGain(); g.gain.value = v; return g; }, F = (a, f) => { const b = c.createBiquadFilter(); b.type = a; b.frequency.value = f; b.Q.value = .6; return b; }; M = this.m['v' + i] = { aus: G(0), pan: c.createStereoPanner ? c.createStereoPanner() : G(1), rf: F('bandpass', 700), rg: G(0), o: c.createOscillator(), tief: F('lowpass', 220), mg: G(0) }; M.o.type = 'sawtooth'; M.o.frequency.value = 50; M.o.start(); this.rauschen(c).connect(M.rf).connect(M.rg).connect(M.aus); M.o.connect(M.tief).connect(M.mg).connect(M.aus); M.aus.connect(M.pan).connect(c.destination); (this.vm ||= []).push(M); }
+      const p = (q, x, z = .08) => q.setTargetAtTime(x, t, z), v = s.v, gang = v < 4 ? v / 4 : v < 9 ? (v - 2) / 7 : (v - 5) / 14; p(M.o.frequency, (s.gross > .9 ? 38 : 52) + gang * 45); p(M.tief.frequency, 170 + v * 8 + (s.gas ? 120 : 0)); p(M.mg.gain, .16 + .2 * s.gross + (s.gas ? .1 : 0)); p(M.rg.gain, Math.min(.5, v * .03)); p(M.rf.frequency, 420 + v * 32); if (M.pan.pan) p(M.pan.pan, s.seite); p(M.aus.gain, .2 * s.laut); M.neu = true;
+    } catch { }
+  },
+  hupe(seite = 0, laut = 1) { if (laut < .02 || !(navigator.userActivation?.hasBeenActive ?? this.ctx)) return; try { const c = this.da(), t = c.currentTime + .02, g = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : c.createGain(); if (p.pan) p.pan.value = seite; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.035 * laut, t + .02); g.gain.setValueAtTime(.035 * laut, t + .25); g.gain.linearRampToValueAtTime(0, t + .3); g.connect(p).connect(c.destination); for (const h of [415, 523]) { const o = c.createOscillator(); o.type = 'square'; o.frequency.value = h; o.connect(g); o.start(t); o.stop(t + .32); } } catch { } },
   // am Ende jedes Bildes: Motoren, die gerade keiner fährt, verstummen
-  ruhe() { for (const M of this.m) if (M) { if (!M.neu && M.lief) M.aus.gain.setTargetAtTime(0, this.ctx.currentTime, .1); M.lief = M.neu; M.neu = false; } const H = this.h; if (H) { if (!H.neu && H.lief) H.g.gain.setTargetAtTime(0, this.ctx.currentTime, .04); H.lief = H.neu; H.neu = false; } }
+  ruhe() { for (const M of [...this.m, ...(this.vm || [])]) if (M) { if (!M.neu && M.lief) M.aus.gain.setTargetAtTime(0, this.ctx.currentTime, .1); M.lief = M.neu; M.neu = false; } const H = this.h; if (H) { if (!H.neu && H.lief) H.g.gain.setTargetAtTime(0, this.ctx.currentTime, .04); H.lief = H.neu; H.neu = false; } }
 };
 document.addEventListener('visibilitychange', () => { if (Klang.ctx) document.hidden || !Klang.an ? Klang.ctx.suspend() : Klang.ctx.resume(); });
