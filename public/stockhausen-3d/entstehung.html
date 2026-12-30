@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>So ist Stockhausen in 3D entstanden</title>
+<meta name="description" content="Wie das 3D-Spiel vom Dorf Stockhausen entstanden ist: Schritt für Schritt mit Bildern, auch vorher und nachher.">
+<link rel="canonical" href="https://stockhausen-online.de/stockhausen-3d/entstehung.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>@font-face{font-family:"Barlow Semi Condensed";font-weight:500;font-display:swap;src:url(barlow-500.woff2) format("woff2")}@font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(barlow-600.woff2) format("woff2")}@font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(barlow-700.woff2) format("woff2")}</style>
+<style>
+:root{color-scheme:light;--gelb:#ffcc00;--ink:#16181a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:500 19px/1.5 "Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;overflow-x:clip}
+header,footer{background:var(--gelb)}
+.in{max-width:1100px;margin:0 auto;padding:0 20px}
+header .in{padding-top:18px;padding-bottom:30px}
+h1{font-size:clamp(36px,6vw,60px);line-height:1.05;margin:22px 0 12px;max-width:16ch}
+header p{margin:0;font-size:21px;max-width:46ch}
+h2{font-size:clamp(28px,4vw,38px);line-height:1.1;margin:0 0 12px}
+h3{font-size:22px;margin:24px 0 6px}
+p{margin:0 0 14px;max-width:66ch}
+section{padding:46px 0;border-top:2px solid var(--ink)}
+section.gelb{background:#fff3bf}
+section:first-of-type{border-top:0}
+.tag{display:inline-block;background:var(--ink);color:#fff;font-weight:700;border-radius:6px;padding:3px 11px;margin-bottom:12px}
+a{color:inherit;font-weight:700}
+a:focus-visible,input:focus-visible+.griff{outline:3px solid #1c4fe0;outline-offset:3px}
+.knopf{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;background:var(--ink);color:#fff;border-radius:8px;text-decoration:none}
+.url{font-weight:500;font-size:16px;overflow-wrap:anywhere}
+figure{margin:22px 0 0}
+img{display:block;width:100%;height:auto;border-radius:8px;background:#dfe5e2}
+figcaption{font-size:17px;padding-top:7px;color:#3b4044}
+.zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.zwei img{aspect-ratio:4/3;object-fit:cover}
+.teiler{position:relative;overflow:hidden;border-radius:8px;--x:50%}
+.teiler img{border-radius:0}
+.teiler .vor{position:absolute;inset:0;height:100%;clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+.teiler input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.griff{position:absolute;top:0;bottom:0;left:var(--x);width:4px;margin-left:-2px;background:var(--gelb);pointer-events:none}
+.griff::after{content:"◂ ▸";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:var(--gelb);color:var(--ink);display:grid;place-items:center;font-size:20px;white-space:nowrap}
+.teiler b{position:absolute;top:12px;background:var(--gelb);padding:2px 11px;border-radius:6px;pointer-events:none}
+.teiler b:first-of-type{left:12px}.teiler b:last-of-type{right:12px}
+footer .in{padding-top:30px;padding-bottom:40px}
+@media(max-width:620px){.zwei{grid-template-columns:minmax(0,1fr)}body{font-size:18px}section{padding:34px 0}}
+</style>
+</head>
+<body>
+<header><div class="in"><a class="knopf" href="index.html">Zum Spiel</a>
+<h1>So ist Stockhausen in 3D entstanden</h1>
+<p>Aus einer Frage an Heiligabend 2026 wurde in einer Woche ein ganzes Dorf im Browser.</p>
+<figure><div class="teiler"><img src="doku-dorf-2.webp" width="1264" height="705" alt="Das Dorf heute von oben, mit echtem Luftbild, vielen Bäumen und roten Dächern"><img class="vor" src="doku-dorf-1.webp" width="1264" height="705" alt="Die erste Fassung von oben, mit einfachen grünen Flächen und kleinen Häusern"><b>Vorher</b><b>Nachher</b><input type="range" min="0" max="100" value="50" aria-label="Vorher und nachher vergleichen: das Dorf von oben"><span class="griff"></span></div>
+<figcaption>Dieselbe Stelle, eine Woche Abstand: links die allererste Fassung vom 24. Dezember, rechts der Stand vom 31. Dezember. Am gelben Griff schieben.</figcaption></figure></div></header>
+
+<section><div class="in"><h2>Wie alles anfing</h2>
+<p>Am Anfang stand ein Zeitungsbericht im Internet: Ein Mitarbeiter der Firma Anthropic hatte Manhattan in 3D nachbauen lassen, mit über 100 Helfern der künstlichen Intelligenz Claude.</p>
+<p><a href="https://www.notebookcheck.com/Anthropic-Mitarbeiter-baut-Manhattan-mit-ueber-100-Claude-Opus-5-6-Agenten-in-3D-nach.1487745.0.html" target="_blank" rel="noopener">Der Bericht bei Notebookcheck</a><br><span class="url">https://www.notebookcheck.com/Anthropic-Mitarbeiter-baut-Manhattan-mit-ueber-100-Claude-Opus-5-6-Agenten-in-3D-nach.1487745.0.html</span></p>
+<p>Am 24. Dezember 2026 um 10:23 Uhr schickte Marc diesen Link an Claude, zusammen mit einer einzigen Frage: „Kannst du so etwas mit Stockhausen machen?“</p></div></section>
+
+<section><div class="in"><span class="tag">24. Dezember</span><h2>Das Dorf steht am ersten Tag</h2>
+<p>Schon um 10:41 Uhr, 18 Minuten nach der Frage, war die erste Fassung gespeichert. Knapp 20 Minuten später kamen die amtlichen Vermessungsdaten dazu, um 11:21 Uhr die ersten Häuser nach Drohnenfotos. Am Nachmittag, kurz nach halb drei, ging das Dorf online.</p>
+<h3>Woher die Daten kommen</h3>
+<p>Gelände, Häuser und Luftbild stammen aus den offenen Daten des Landes Hessen. Das Gelände wurde mit Laser aus dem Flugzeug vermessen. Straßen und Wege kommen von OpenStreetMap. So stehen rund 1.200 Häuser und über 20.000 Bäume an ihrem echten Platz, die meisten auch in ihrer echten Höhe.</p>
+<h3>Die Bilder als Vorlage</h3>
+<p>Die Messdaten kennen keine Fenster, Farben, Zäune oder Fachwerkbalken. Dafür wurden rund 400 Bilder angesehen. Fast alle Bilder stammen von Marc privat, denn er betreut schon immer die Webseiten über Stockhausen und die Feuerwehr. Viele davon hat er mit seiner Drohne aufgenommen.</p>
+<p>Die Bilder selbst sind nicht im Spiel. Nach ihnen wurden Formen und Farben nachgebaut, Haus für Haus. Personen, Autokennzeichen und Hausnummern wurden weggelassen. Was auf keinem Bild zu sehen war, zum Beispiel manche Rückseite, ist geschätzt.</p></div></section>
+
+<section class="gelb"><div class="in"><span class="tag">25. Dezember</span><h2>Das Gokart kommt dazu</h2>
+<p>Am ersten Weihnachtstag, kurz vor 1 Uhr nachts, gab es neben dem Fahrrad das Gokart. Drei Tage später wurde es neu gebaut: mit Federung, drehenden Reifen und einem Fahrer, der wirklich lenkt.</p>
+<div class="zwei"><figure><img loading="lazy" src="doku-kart-1.webp" width="780" height="585" alt="Einfaches rotes Gokart aus Kästen"><figcaption>Vorher: das erste Gokart</figcaption></figure><figure><img loading="lazy" src="doku-kart-2.webp" width="512" height="384" alt="Rotes Gokart mit Rohren, Federung und Fahrer mit Händen am Lenkrad"><figcaption>Nachher: das Gokart heute</figcaption></figure></div></div></section>
+
+<section><div class="in"><span class="tag">26. Dezember</span><h2>Echtes Licht und Bäume mit Blättern</h2>
+<p>Zuerst im Schlosshof, dann im ganzen Dorf: Oberflächen mit Tiefe, weiche Schatten, Bäume mit Ästen und Blättern. Am selben Tag konnte man auch zum ersten Mal zu Fuß gehen.</p>
+<figure><div class="teiler"><img loading="lazy" src="doku-hof-2.webp" width="1280" height="800" alt="Schlosshof mit Pflaster, Rasen und belaubten Bäumen"><img loading="lazy" class="vor" src="doku-hof-1.webp" width="1280" height="800" alt="Schlosshof mit glatten Flächen und eckigen Bäumen"><b>Vorher</b><b>Nachher</b><input type="range" min="0" max="100" value="50" aria-label="Vorher und nachher vergleichen: der Schlosshof"><span class="griff"></span></div>
+<figcaption>Der Schlosshof am 26. Dezember, vor und nach dem Umbau</figcaption></figure></div></section>
+
+<section class="gelb"><div class="in"><span class="tag">28. Dezember</span><h2>Ballonfahrt und Rennen</h2>
+<p>Mit dem Heißluftballon geht es in gut sechs Minuten einmal ums Dorf. Dazu kam das Gokart-Rennen: am Rechner auch zu zweit mit geteiltem Bildschirm, mit Geisterfahrer und einer Top 100.</p>
+<div class="zwei"><figure><img loading="lazy" src="doku-ballon.webp" width="1024" height="768" alt="Gelb-roter Heißluftballon mit der Aufschrift Stockhausen über dem Dorf"><figcaption>Der Ballon über der Kirche</figcaption></figure><figure><img loading="lazy" src="doku-rennen.webp" width="1024" height="768" alt="Geteilter Bildschirm mit zwei Gokarts am Start"><figcaption>Rennen zu zweit am Start</figcaption></figure></div></div></section>
+
+<section><div class="in"><span class="tag">29. Dezember</span><h2>Es wird lebendig</h2>
+<p>An diesem Tag kamen das Löschfahrzeug zum Selberfahren, Katzen, Vögel, Störche, Kühe und der Verkehr auf den Straßen. Auch die Oberflächen wurden neu gemacht, und die Bäume in der Ferne bekamen echte Kronen.</p>
+<figure><div class="teiler"><img loading="lazy" src="doku-baum-2.webp" width="1024" height="768" alt="Schlosspark von oben mit natürlichen Baumkronen"><img loading="lazy" class="vor" src="doku-baum-1.webp" width="1024" height="768" alt="Schlosspark von oben mit eckigen Bäumen"><b>Vorher</b><b>Nachher</b><input type="range" min="0" max="100" value="50" aria-label="Vorher und nachher vergleichen: die Bäume am Schlosspark"><span class="griff"></span></div>
+<figcaption>Die Bäume am Schlosspark, vorher eckig, nachher mit Krone</figcaption></figure>
+<div class="zwei"><figure><img loading="lazy" src="doku-storch.webp" width="1024" height="768" alt="Storchennest mit einem Storchenpaar und Jungen"><figcaption>Das Storchennest mit den Jungen</figcaption></figure><figure><img loading="lazy" src="doku-katzen.webp" width="1024" height="768" alt="Drei Katzen in einem Garten"><figcaption>Drei der 20 Katzen im Dorf</figcaption></figure></div></div></section>
+
+<section class="gelb"><div class="in"><span class="tag">30. Dezember</span><h2>Die Menschen</h2>
+<p>Am 29. Dezember stand zuerst nur Marc selbst im Spiel, schon in guter Auflösung und nach einem Bild gebaut. Dann sah er im 3D-Spiel von Fulda, wie echt Menschen im Browser aussehen können.</p>
+<p>Das war der Grund für die neue Version: Am 30. Dezember, kurz nach 8 Uhr morgens, waren die ersten zehn neuen Menschen eingebaut. Sie kommen aus der Sammlung Microsoft Rocketbox, die jeder kostenlos nutzen darf (freie MIT-Lizenz). Auch die Figur von Marc und die Fahrer wurden damit neu gebaut. Am selben Abend waren es 20 verschiedene Menschen.</p>
+<div class="zwei"><figure><img loading="lazy" src="doku-fuss-1.webp" width="1024" height="768" alt="Einfache Spielfigur mit Helm und Rucksack von hinten"><figcaption>Vorher: zu Fuß am 26. Dezember</figcaption></figure><figure><img loading="lazy" src="doku-fuss-2.webp" width="1024" height="768" alt="Realistische Spielfigur im roten Hemd, links geht eine Frau"><figcaption>Nachher: zu Fuß am 30. Dezember</figcaption></figure></div>
+<figure><img loading="lazy" src="doku-laedchen.webp" width="614" height="460" style="max-width:614px" alt="Eine Frau und ein Mann unterhalten sich vor dem Lädchen"><figcaption>Ein Gespräch am Lädchen</figcaption></figure></div></section>
+
+<section><div class="in"><span class="tag">30. Dezember</span><h2>Fluss, Schlosspark und Kirchturm</h2>
+<p>Der Fluss fließt jetzt zwischen gepflasterten Ufern. Der Schlosspark bekam Terrassen, Treppen, Springbrunnen und den Brauweiher. An der Feuerwehr führt die Rampe zum Bach hinunter, und nachts wird der Kirchturm angestrahlt.</p>
+<div class="zwei"><figure><img loading="lazy" src="doku-fluss.webp" width="1280" height="800" alt="Fluss mit gepflasterten Ufern zwischen Häusern"><figcaption>Der Fluss im Dorf</figcaption></figure><figure><img loading="lazy" src="doku-park.webp" width="1280" height="800" alt="Springbrunnen und Terrassen im Schlosspark"><figcaption>Der Schlosspark mit Springbrunnen</figcaption></figure></div>
+<figure><img loading="lazy" src="doku-nacht.webp" width="1264" height="705" alt="Angestrahlter Kirchturm bei Nacht"><figcaption>Der Kirchturm bei Nacht</figcaption></figure></div></section>
+
+<section class="gelb"><div class="in"><h2>Wie gebaut wurde</h2>
+<p>Programmiert hat Claude. Die Wünsche, Fotos und Korrekturen kamen aus dem Dorf, oft vom Handy: „Die Autos vor dem Schloss stehen ineinander“, „Die Pappeln wurden gefällt“ oder „Hier geht die Brücke zu weit“. Danach wurde gebaut, geprüft, ein Bild gezeigt und erst nach einem Ja veröffentlicht. So kamen in einer Woche über 110 Versionen zusammen.</p>
+<h3>Technik</h3>
+<p>Das Spiel läuft ohne Installation im Browser, am Handy und am Rechner. Gezeichnet wird mit der freien Bibliothek Three.js. Die Menschen stammen aus der freien Sammlung Microsoft Rocketbox.</p></div></section>
+<footer><div class="in"><a class="knopf" href="index.html">Zum Spiel</a><p style="margin:18px 0 0;font-size:16px">Karte: © OpenStreetMap-Mitwirkende. Gelände, Häuser und Luftbild: HVBG, bearbeitet. Alle Bilder auf dieser Seite sind im Spiel aufgenommen.</p></div></footer>
+<script>
+for (const e of document.querySelectorAll('.teiler input')) { const stelle = () => e.parentNode.style.setProperty('--x', e.value + '%'); e.addEventListener('input', stelle); stelle(); }
+</script>
+</body>
+</html>

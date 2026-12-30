@@ -105,14 +105,20 @@ const Schoen = {
 
   // Laubbaum, etwa 10,7 m hoch (wird je Baum skaliert)
   laubbaum(saat, dicht) {
-    const R = zufall(saat), H = this.netz(), L = this.netz(), rf = [.52, .45, .38], M = [0, 6.9, 0], spitzen = [], z = v => (R() - .5) * v;
-    const zweig = (a, w, l, r, tief) => { let p = a, d = w; const n = 3; for (let i = 0; i < n; i++) { const e = [0, 1, 2].map(k => p[k] + d[k] * l / n), r1 = r * (1 - .28 * i), r2 = r * (1 - .28 * (i + 1)); H.ast(p, e, r1, Math.max(.012, r2), rf, tief > 1 ? 4 : 6); if (tief < 3 && i > 0) for (let q = 0; q < (tief === 1 ? 2 : 1); q++) { const t = R() * TAU, s = .75, v = [d[0] + Math.cos(t) * s, d[1] + z(.7) + .15, d[2] + Math.sin(t) * s], lv = Math.hypot(...v); zweig(e, v.map(o => o / lv), l * .58, r2 * .62, tief + 1); } p = e; d = [d[0] + z(.35), d[1] + .1 + z(.2), d[2] + z(.35)]; const ld = Math.hypot(...d); d = d.map(o => o / ld); if (tief > 1) spitzen.push(e); } };
-    H.ast([0, -.4, 0], [.05, .9, 0], .44, .29, rf, 9); H.ast([.05, .9, 0], [0, 3.3, .08], .29, .24, rf, 9); H.ast([0, 3.3, .08], [.1, 6.4, 0], .24, .13, rf, 7); H.ast([.1, 6.4, 0], [0, 9.2, 0], .13, .03, rf, 5);
+    const R = zufall(saat), H = this.netz(), G = this.netz(), L = this.netz(), rf = [.52, .45, .38], M = [0, 6.9, 0], spitzen = [], z = v => (R() - .5) * v;
+    const zweig = (a, w, l, r, tief) => { let p = a, d = w; const n = 3; for (let i = 0; i < n; i++) { const e = [0, 1, 2].map(k => p[k] + d[k] * l / n), r1 = r * (1 - .28 * i), r2 = r * (1 - .28 * (i + 1)); H.ast(p, e, r1, Math.max(.012, r2), rf, tief > 1 ? 4 : 6); if (tief < 2) G.ast(p, e, r1, Math.max(.012, r2), rf, 3); if (tief < 3 && i > 0) for (let q = 0; q < (tief === 1 ? 2 : 1); q++) { const t = R() * TAU, s = .75, v = [d[0] + Math.cos(t) * s, d[1] + z(.7) + .15, d[2] + Math.sin(t) * s], lv = Math.hypot(...v); zweig(e, v.map(o => o / lv), l * .58, r2 * .62, tief + 1); } p = e; d = [d[0] + z(.35), d[1] + .1 + z(.2), d[2] + z(.35)]; const ld = Math.hypot(...d); d = d.map(o => o / ld); if (tief > 1) spitzen.push(e); } };
+    for (const [N, k] of [[H, 1], [G, .6]]) { const n = v => Math.ceil(v * k); N.ast([0, -.4, 0], [.05, .9, 0], .44, .29, rf, n(9)); N.ast([.05, .9, 0], [0, 3.3, .08], .29, .24, rf, n(9)); N.ast([0, 3.3, .08], [.1, 6.4, 0], .24, .13, rf, n(7)); N.ast([.1, 6.4, 0], [0, 9.2, 0], .13, .03, rf, n(5)); }
     for (let i = 0; i < 8; i++) { const w = i * 2.4 + z(.5), y = 2.7 + i * .58, s = .95 - i * .06, v = [Math.cos(w) * s, .45 + i * .05, Math.sin(w) * s], l = Math.hypot(...v); zweig([0, y, 0], v.map(o => o / l), 3.3 - i * .17, .13 - i * .008, 1); } spitzen.push([0, 9.3, 0], [.3, 8.6, .3], [-.4, 8.9, -.2]);
     const beule = Array.from({ length: 9 }, () => [this.zufallsrichtung(R), .75 + R() * .4]), karte = (p, g) => { const d = [0, 1, 2].map(k => (p[k] - M[k]) / 3.7), l = Math.hypot(...d) || 1, t = klemm(.52 + .36 * l + .2 * d[1], .4, 1.12) * (.86 + R() * .28), n = [d[0] / l * .8 + z(.35), d[1] / l * .8 + .3 + z(.3), d[2] / l * .8 + z(.35)], ln = Math.hypot(...n); this.streu(L, p, g, n.map(v => v / ln), [t, t, t], R); };
     for (const s of spitzen) for (let i = 0; i < Math.round(5 * dicht); i++) karte([s[0] + z(1.5), s[1] + z(1.3), s[2] + z(1.5)], 1.25 + R() * .6);
     for (let i = 0; i < 330 * dicht; i++) { const d = this.zufallsrichtung(R); let r = .78; for (const [b, g] of beule) { const q = d[0] * b[0] + d[1] * b[1] + d[2] * b[2]; if (q > .72) r = Math.max(r, .78 + (q - .72) * g); } r *= .78 + R() * .24; if (d[1] < -.72) continue; karte([M[0] + d[0] * 3.75 * r, M[1] + d[1] * 3.95 * r, M[2] + d[2] * 3.75 * r], 1.2 + R() * .6); }
-    return [H.geo(), L.geo()];
+    return [H.geo(), L.geo(), G.geo()]; // G = nur Stamm und Hauptäste, für die mittlere Stufe
+  },
+  // Derselbe Baum mit weniger, dafür größeren Blattkarten: jede n-te Karte (6 Punkte), um ihre Mitte vergrößert. So bleibt die Form beim Umschalten gleich
+  duenner(g, n, gr) {
+    const q = new THREE.BufferGeometry(), z = g.attributes.position.count / 6, w = []; for (let i = 0; i < z; i += n) w.push(i);
+    for (const k in g.attributes) { const a = g.attributes[k], s = a.itemSize * 6, f = new Float32Array(w.length * s); w.forEach((i, j) => f.set(a.array.subarray(i * s, i * s + s), j * s)); q.setAttribute(k, new THREE.BufferAttribute(f, a.itemSize)); }
+    const p = q.attributes.position.array; for (let i = 0; i < p.length; i += 18) for (let c = 0; c < 3; c++) { const m = (p[i + c] + p[i + 6 + c]) / 2; for (let j = 0; j < 6; j++) p[i + j * 3 + c] = m + (p[i + j * 3 + c] - m) * gr; } return q;
   },
   nadelbaum(saat, dicht) {
     const R = zufall(saat), H = this.netz(), L = this.netz(); H.ast([0, -.4, 0], [0, 5, 0], .3, .17, [.45, .36, .3], 7); H.ast([0, 5, 0], [0, 12.4, 0], .17, .02, [.45, .36, .3], 5);
@@ -120,11 +126,6 @@ const Schoen = {
     for (const w of [0, 1.57]) L.karte([0, 12.3, 0], [Math.cos(w) * .3, 0, Math.sin(w) * .3], [0, .75, 0], [0, 1, 0], [.9, .9, .9]); return [H.geo(), L.geo()];
   },
 
-  // Baum für die mittlere Entfernung: wenige große Blattbüschel
-  fernbaum(saat, nadel) {
-    const R = zufall(saat), L = this.netz(); if (nadel) { for (let y = 1.6; y < 12; y += 1.5) { const r = 2.9 * Math.pow(1 - y / 13, .8) + .2; for (let i = 0; i < 5; i++) { const w = (i + R() * .5) / 5 * TAU + y, c = Math.cos(w), q = Math.sin(w), t = .6 + y * .03 + R() * .15; L.karte([c * r / 2, y - .1 * r, q * r / 2], [-q * r * .62, .1, c * r * .62], [c * r / 2, -.3 * r, q * r / 2], [c * .55, .75, q * .55], [t, t, t]); } } return L.geo(); }
-    for (let i = 0; i < 74; i++) { const d = this.zufallsrichtung(R), r = i < 58 ? .72 + R() * .22 : R() * .5; if (d[1] < -.75) continue; const t = klemm(.52 + .34 * r + .2 * d[1] * r, .4, 1.1) * (.86 + R() * .28), n = [d[0] * .8 + (R() - .5) * .3, d[1] * .8 + .3, d[2] * .8 + (R() - .5) * .3], l = Math.hypot(...n); this.streu(L, [d[0] * 3.5 * r, 6.9 + d[1] * 3.7 * r, d[2] * 3.5 * r], 2.3 + R() * .8, n.map(v => v / l), [t, t, t], R); } return L.geo();
-  },
   // Ferne Bäume (29.12.2026): Beim Start werden drei Laubbäume und eine Tanne aus vier Höhen (0, 25, 50, 75 Grad) in ein Bild gezeichnet.
   // In der Ferne steht je Baum nur ein Rechteck mit diesem Bild, immer zur Kamera gedreht. Ersetzt die eckigen Baumformen aus welt.js
   baumbilder(ren, szene, formen, handy) {
@@ -134,29 +135,32 @@ const Schoen = {
       for (let j = 0; j < 4; j++) { const w = j * 25 * Math.PI / 180; c.position.set(0, 6.2 + Math.sin(w) * 40, Math.cos(w) * 40); c.lookAt(0, 6.2, 0); c.updateMatrixWorld(); rt.viewport.set(i * n, j * n, n, n); rt.scissor.set(i * n, j * n, n, n); ren.setRenderTarget(rt); ren.clear(); ren.autoClear = false; ren.render(sz, c); ren.autoClear = alt[2]; }
       sz.remove(...M); M.forEach(m => m.material.dispose()); });
     ren.setRenderTarget(null); ren.setClearColor(alt[0], alt[1]); ren.shadowMap.autoUpdate = alt[3]; ren.shadowMap.needsUpdate = alt[4];
-    const dreh = (s, licht) => { s.uniforms.uMitte = this.uniform.uMitte; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float nadel; uniform vec3 uMitte; varying vec2 vBild, vEck; varying vec3 vRe, vHo, vZu, vWo;').replace('#include <begin_vertex>', `vec3 transformed = vec3(0.);
+    const dreh = (s, licht) => { s.uniforms.uMitte = this.uniform.uMitte; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float nadel, form; uniform vec3 uMitte; varying vec2 vBild, vEck; varying vec3 vRe, vHo, vZu, vWo;').replace('#include <begin_vertex>', `vec3 transformed = vec3(0.);
         { vec3 mi = (instanceMatrix*vec4(0., 6.2, 0., 1.)).xyz; float br = length(instanceMatrix[0].xyz), hs = length(instanceMatrix[1].xyz), zz = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9, 78.2)))*437.585);
           vZu = ${licht ? 'normalize(vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]))' : 'normalize(cameraPosition - mi)'}; float si = clamp(vZu.y, 0., 1.), co = sqrt(1. - si*si); vRe = normalize(vec3(vZu.z + 1e-4, 0., -vZu.x)); vHo = cross(vZu, vRe);
-          float zeile = floor(clamp(asin(si)/.43633 + .5, 0., 3.)), spalte = nadel > .5 ? 3. : floor(zz*2.999); vEck = position.xy; vBild = (vec2(spalte, zeile) + .5 + vec2(fract(zz*7.) > .5 ? -1. : 1., 1.)*position.xy*.494)*.25;
+          float zeile = floor(clamp(asin(si)/.43633 + .5, 0., 3.)), spalte = nadel > .5 ? 3. : form > .5 ? form - 1. : floor(zz*2.999); vEck = position.xy; vBild = (vec2(spalte, zeile) + .5 + vec2(fract(zz*7.) > .5 ? -1. : 1., 1.)*position.xy*.494)*.25;
           vWo = mi + vRe*position.x*6.92*br + vHo*position.y*6.92*hs;
           if (distance(instanceMatrix[3].xz, uMitte.xy) >= uMitte.z) transformed = (inverse(instanceMatrix)*vec4(mi + vRe*position.x*6.92*br + vHo*position.y*6.92*sqrt(hs*hs*co*co + br*br*si*si), 1.)).xyz; }`);
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vBild, vEck; varying vec3 vRe, vHo, vZu, vWo; uniform float uSchnee;').replace('#include <map_fragment>', 'vec4 bild = texture2D(map, vBild); bild.rgb /= max(bild.a, .1); /* Hintergrund ist schwarz, sonst dunkler Rand */ diffuseColor.rgb *= bild.rgb*(.65 + 1.25*bild.g); diffuseColor.a *= bild.a;'); };
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vBild, vEck; varying vec3 vRe, vHo, vZu, vWo; uniform float uSchnee;').replace('#include <map_fragment>', 'vec4 bild = texture2D(map, vBild); bild.rgb /= max(bild.a, .1); /* Hintergrund ist schwarz, sonst dunkler Rand */ diffuseColor.rgb *= bild.rgb*(.4 + 1.2*bild.g); diffuseColor.a *= bild.a;'); };
     const m = new THREE.MeshLambertMaterial({ map: rt.texture, alphaTest: .36, side: THREE.DoubleSide }); m.shadowSide = THREE.DoubleSide; m.customProgramCacheKey = () => 'baumbild' + (Windkraft.an ? 'w' : ''); this.baumstoff = m;
     m.onBeforeCompile = s => { dreh(s, false); s.uniforms.uSchnee = Welt.uniform.uSchnee; s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', `float faceDirection = 1.; vec3 nWelt = normalize(vRe*vEck.x*1.2 + vHo*vEck.y*1.1 + vZu*sqrt(max(.08, 1. - dot(vEck, vEck))) + vec3(0., .35, 0.)); vec3 normal = normalize((viewMatrix*vec4(nWelt, 0.)).xyz); vec3 nonPerturbedNormal = normal;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86,.9,.97), smoothstep(.45, 1.05, nWelt.y*.8 + (bild.g - .22)*2.2)*uSchnee*.75);`); if (Windkraft.an) Windkraft.schatten(s, 'vWo', true); };
     const tief = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); tief.customProgramCacheKey = () => 'baumschatten'; tief.onBeforeCompile = s => { dreh(s, true); s.fragmentShader = s.fragmentShader.replace('uniform float uSchnee;', ''); };
     const geo = [0, 1].map(a => { const g = new THREE.PlaneGeometry(2, 2); g.setAttribute('nadel', new THREE.Float32BufferAttribute([a, a, a, a], 1)); return g; }); this.baumgeo = geo;
-    for (const k of Welt.kacheln) { const z = k.nah.count, q = k.bild = new THREE.InstancedMesh(geo[k.art], m, z); q.instanceMatrix = k.nah.instanceMatrix; for (let i = 0; i < z; i++) q.setColorAt(i, Welt.alleBaeume[k.von + i].f); q.boundingSphere = k.nah.boundingSphere; q.customDepthMaterial = tief; q.userData.keinBild = true; szene.remove(k.nah, k.fern); szene.add(q); }
+    for (const k of Welt.kacheln) { const z = k.nah.count, eigen = this.mitForm(geo[k.art], z, i => Welt.alleBaeume[k.von + i].nr), q = k.bild = new THREE.InstancedMesh(eigen, m, z); q.instanceMatrix = k.nah.instanceMatrix; for (let i = 0; i < z; i++) q.setColorAt(i, Welt.alleBaeume[k.von + i].f); q.boundingSphere = k.nah.boundingSphere; q.customDepthMaterial = tief; q.userData.keinBild = true; szene.remove(k.nah, k.fern); szene.add(q); }
   },
+  // Welche der drei Baumformen das Bild zeigt: dieselbe wie der echte Baum in der Nähe (nr % 3)
+  mitForm(g, z, nr) { const e = g.clone(); e.setAttribute('form', new THREE.InstancedBufferAttribute(Float32Array.from({ length: z }, (_, i) => nr(i) % 3 + 1), 1)); return e; },
   bauen(ren, szene, handy) {
     const B = this.bilder(), dicht = handy ? .45 : .62, alles = this.gruppe = new THREE.Group(), R = zufall(17), roh = Welt.hoehe, u = this.uniform; u.uMuster.value = this.muster(); u.uHof.value = new THREE.Vector4(...this.hof); u.uRaum.value = new THREE.Vector4(0, 0, this.WEITE, 0);
     const holz = stoff({ map: B.rinde, vertexColors: true }), laub = t => { const m = stoff({ map: t, vertexColors: true, side: THREE.DoubleSide, alphaTest: .42 }, 0, .55, true); m.shadowSide = THREE.DoubleSide; return m; }, mL = laub(B.laub), mB = laub(B.bluete), mN = laub(B.nadel); this.stoff = { holz, mL, mB, kern: stoff({ vertexColors: true }) };
     // Bäume: Vorrat an Plätzen, folge() füllt sie rund um die Kamera
     const inst = (g, m, n, bunt) => { const q = new THREE.InstancedMesh(g, m, n); q.castShadow = q.receiveShadow = true; q.frustumCulled = false; q.count = 0; if (bunt) q.setColorAt(0, new THREE.Color(1, 1, 1)); alles.add(q); return q; };
-    this.NAH = handy ? 16 : 32; this.MITTE = handy ? 110 : 230;
-    const formen = [...[11, 23, 37].map(s => [...this.laubbaum(s, dicht), mL]), [...this.nadelbaum(7, dicht), mN]];
+    this.NAH = handy ? 18 : 40; this.HALB = handy ? 55 : 110; this.MITTE = handy ? 75 : 150; // Zahl der Bäume je Stufe: volle, halb feine, grobe; dahinter Bilder
+    const formen = [...[11, 23, 37].map(s => { const [h, l, g] = this.laubbaum(s, dicht); return [h, l, mL, g]; }), [...this.nadelbaum(7, dicht), mN]];
     this.nahe = formen.map(([h, l, m]) => [inst(h, holz, this.NAH), inst(l, m, this.NAH, true)]);
-    const st = this.netz(); st.ast([0, -.3, 0], [0, 6, 0], .36, .16, [.5, .43, .36], 5); this.fern = [...[3, 8].map(s => [inst(st.geo(), holz, this.MITTE), inst(this.fernbaum(s), mL, this.MITTE, true)]), [inst(st.geo(), holz, this.MITTE), inst(this.fernbaum(5, true), mN, this.MITTE, true)]];
+    this.halb = formen.map(([h, l, m, g], i) => [inst(i < 3 ? g : h, holz, this.HALB), inst(i < 3 ? this.duenner(l, 3, 1.55) : l, m, this.HALB, true)]);
+    const st = this.netz(); st.ast([0, -.3, 0], [0, 6, 0], .36, .16, [.5, .43, .36], 5); this.fern = formen.map(([, l, m], i) => [inst(st.geo(), holz, this.MITTE), inst(i < 3 ? this.duenner(l, handy ? 10 : 14, 1.85) : this.duenner(l, 5, 1.6), m, this.MITTE, true)]);
     for (const b of Welt.alleBaeume) b.f = b.art && b.farbe.b > 2 ? new THREE.Color(.25 + R() * .04, .36 + R() * .05, .36) : b.art ? new THREE.Color(.2 + R() * .05, .3 + R() * .07, .17) : new THREE.Color(.25 + R() * .08, .37 + R() * .09, .12 + R() * .04).multiply(b.farbe);
     this.baumbilder(ren, szene, formen.map(([h, l, m]) => [h, l, m.map]), handy);
     // Kurzer Rasen im Rondell am Schloss
@@ -179,11 +183,11 @@ const Schoen = {
     this.gruppe.add(gr0); return gr0;
   },
 
-  // Die feine Darstellung zur Kamera holen: Bäume alle 10 m, Büsche dazu, Höhenbild alle 18 m
+  // Die feine Darstellung zur Kamera holen: Bäume alle 7 m, Büsche dazu, Höhenbild alle 18 m
   folge(ren, szene, x, z, neu) {
-    if (neu || !this.ort || Math.hypot(x - this.ort[0], z - this.ort[1]) > 10) {
+    if (neu || !this.ort || Math.hypot(x - this.ort[0], z - this.ort[1]) > 7) {
       this.ort = [x, z]; const l = [], G2 = 185; for (const b of Welt.alleBaeume) { const dx = b.x - x, dz = b.z - z; if (Math.abs(dx) < G2 && Math.abs(dz) < G2) { b.d = Math.hypot(dx, dz); if (b.d < G2) l.push(b); } } Umland.baeume(x, z, G2, l); l.sort((a, b) => a.d - b.d);
-      const M = this.MITTE + this.NAH, r2 = l.length > M ? l[M].d : G2; if (l.length > M) l.length = M; const alle = [...this.nahe, ...this.fern].flat(); alle.forEach(q => q.count = 0); l.forEach((b, i) => { const p = i < this.NAH && b.d < 75 ? this.nahe[b.art ? 3 : b.nr % 3] : this.fern[b.art ? 2 : b.nr % 2]; for (const q of p) { q.setMatrixAt(q.count, b.matrix); } p[1].setColorAt(p[1].count, b.f); for (const q of p) q.count++; }); for (const q of alle) { q.visible = q.count > 0; q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; }
+      const n1 = Math.min(this.NAH, l.filter(b => b.d < 95).length), n2 = n1 + this.HALB, M = n2 + this.MITTE, r2 = l.length > M ? l[M].d : G2; if (l.length > M) l.length = M; const alle = [...this.nahe, ...this.halb, ...this.fern].flat(); alle.forEach(q => q.count = 0); l.forEach((b, i) => { const p = (i < n1 ? this.nahe : i < n2 ? this.halb : this.fern)[b.art ? 3 : b.nr % 3]; for (const q of p) { q.setMatrixAt(q.count, b.matrix); } p[1].setColorAt(p[1].count, b.f); for (const q of p) q.count++; }); for (const q of alle) { q.visible = q.count > 0; q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; }
       this.uniform.uMitte.value.set(x, z, r2); let gebaut = 0;
       for (const c of Welt.zellen.values()) { const nah = Math.hypot(c.x - x, c.z - z) < (this.handy ? 110 : 150); if (nah && !c.fein && (neu || gebaut < 2)) { c.fein = this.zelle(c); gebaut++; } if (c.fein) c.fein.visible = nah && !!c.fein; if (c.netz) c.netz.visible = !(nah && c.fein); if (nah && !c.fein) this.ort = null; }
     }
@@ -213,9 +217,9 @@ const Schoen = {
   },
   // Beim Rennen zu zweit braucht jede Bildhälfte ihre eigene feine Umgebung (Bäume, Büsche, Höhenbild). Platz 0 gilt sonst immer
   platz(nr) {
-    if (!this.gruppe || nr === (this.nr || 0)) return; const u = this.uniform, P = this.plaetze ||= [], zellen = [...Welt.zellen.values()]; P[this.nr || 0] = { nahe: this.nahe, fern: this.fern, rt: this.rt, ort: this.ort, bild0: this.bild0, mitte: u.uMitte.value, raum: u.uRaum.value, da: new Set(zellen.filter(c => c.fein?.visible)) }; for (const q of [...this.nahe, ...this.fern].flat()) q.visible = false;
-    if (!P[nr]) { const kopie = q => { const n = new THREE.InstancedMesh(q.geometry, q.material, q.instanceMatrix.count); n.castShadow = n.receiveShadow = true; n.frustumCulled = false; n.count = 0; n.userData.keinBild = true; if (q.instanceColor) n.setColorAt(0, new THREE.Color(1, 1, 1)); this.gruppe.add(n); return n; }; P[nr] = { nahe: this.nahe.map(p => p.map(kopie)), fern: this.fern.map(p => p.map(kopie)), rt: null, ort: null, bild0: null, mitte: new THREE.Vector3(0, 0, 0), raum: u.uRaum.value.clone(), da: new Set() }; }
-    const p = P[nr]; this.nr = nr; this.nahe = p.nahe; this.fern = p.fern; this.rt = p.rt; this.ort = p.ort; this.bild0 = p.bild0; u.uMitte.value = p.mitte; u.uRaum.value = p.raum; if (this.rt) u.uHoch.value = this.rt.texture; for (const q of [...this.nahe, ...this.fern].flat()) q.visible = q.count > 0; if (this.aktiv) for (const c of zellen) { const da = p.da.has(c); if (c.fein) c.fein.visible = da; if (c.netz) c.netz.visible = !da; }
+    if (!this.gruppe || nr === (this.nr || 0)) return; const u = this.uniform, P = this.plaetze ||= [], zellen = [...Welt.zellen.values()]; P[this.nr || 0] = { nahe: this.nahe, halb: this.halb, fern: this.fern, rt: this.rt, ort: this.ort, bild0: this.bild0, mitte: u.uMitte.value, raum: u.uRaum.value, da: new Set(zellen.filter(c => c.fein?.visible)) }; for (const q of [...this.nahe, ...this.halb, ...this.fern].flat()) q.visible = false;
+    if (!P[nr]) { const kopie = q => { const n = new THREE.InstancedMesh(q.geometry, q.material, q.instanceMatrix.count); n.castShadow = n.receiveShadow = true; n.frustumCulled = false; n.count = 0; n.userData.keinBild = true; if (q.instanceColor) n.setColorAt(0, new THREE.Color(1, 1, 1)); this.gruppe.add(n); return n; }; P[nr] = { nahe: this.nahe.map(p => p.map(kopie)), halb: this.halb.map(p => p.map(kopie)), fern: this.fern.map(p => p.map(kopie)), rt: null, ort: null, bild0: null, mitte: new THREE.Vector3(0, 0, 0), raum: u.uRaum.value.clone(), da: new Set() }; }
+    const p = P[nr]; this.nr = nr; this.nahe = p.nahe; this.halb = p.halb; this.fern = p.fern; this.rt = p.rt; this.ort = p.ort; this.bild0 = p.bild0; u.uMitte.value = p.mitte; u.uRaum.value = p.raum; if (this.rt) u.uHoch.value = this.rt.texture; for (const q of [...this.nahe, ...this.halb, ...this.fern].flat()) q.visible = q.count > 0; if (this.aktiv) for (const c of zellen) { const da = p.da.has(c); if (c.fein) c.fein.visible = da; if (c.netz) c.netz.visible = !da; }
   },
   // je Bild: p = Kamera, x/z = Mitte des Geschehens. Meldet true, wenn gerade gewechselt wurde
   wach(p, ren, szene, x, z) {
