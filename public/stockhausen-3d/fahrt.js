@@ -102,7 +102,7 @@
     const weg = Rennen.STRECKEN[id]?.knoten || dorfweg(); $('rundwahl').hidden = true; rundTempo(1); autos = { weg, i: 1 }; f.x = weg[0].x; f.z = weg[0].z; f.w = Math.atan2(weg[1].x - f.x, weg[1].z - f.z); f.v = 0; wechsel('auto'); sag('Rundfahrt', 'Lehn dich zurück. Lenken übernimmt das Steuer.'); }
 
   // ---------- Heißluftballon ----------
-  Figuren.stelleHerde(szene, Genau.pferde); Figuren.stelleBewohner(szene); Autos.NAH = handy ? 55 : 95; Autos.stelle(szene, [...Genau.autos, ...Genau.wagen]); Ballon.baue(szene, D); const griff = { hoch: false, runter: false }; let rausch;
+  Figuren.KUHNAH = handy ? 7 : 16; Figuren.stelleHerde(szene, Genau.pferde); Figuren.stelleBewohner(szene); Autos.NAH = handy ? 55 : 95; Autos.stelle(szene, [...Genau.autos, ...Genau.wagen]); Ballon.baue(szene, D); const griff = { hoch: false, runter: false }; let rausch;
   const ballonBlick = () => $('tausch').textContent = tx(Ballon.innen ? 'Von außen' : 'In den Korb');
   function ballonWechsel(da) { $('ballonknoepfe').hidden = !da; $('marken').style.pointerEvents = da ? 'none' : ''; $('einheit').textContent = da ? tx('m hoch') : 'km/h'; griff.hoch = griff.runter = false; if (da) ballonBlick(); else { Ballon.ende(); fauchen(0); $('tausch').textContent = tx(WAHL[NAECHSTES[art]][2]); } }
   function ballonfahrt() { Ballon.start(); wechsel('ballon'); sag('Ballonfahrt', handy ? 'Lehn dich zurück oder fahr selbst mit dem Knopf links' : 'Lehn dich zurück. Selbst fahren: Pfeiltasten, Leertaste = Brenner, X = sinken'); $('bild').focus(); }
