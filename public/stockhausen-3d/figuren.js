@@ -542,7 +542,10 @@ const Voegel = {
 // ---------- Windkraft-Simulation (Marcs Karte vom 29.12.2026): acht Anlagen im Wald um das Dorf, erst nach dem Einschalten gebaut ----------
 // Maße in Metern: Nabe 160, Rotor 170 im Durchmesser, Flügelspitze oben 245. Orte aus der Karte zurückgerechnet (zehn Vergleichspunkte, Abweichung etwa 10 m)
 const Windkraft = {
-  NABE: 160, ROTOR: 170, ORTE: [[-710, -1580], [-182, -1743], [398, -1697], [1199, -1450], [1694, -1300], [-2670, 680], [-2045, 687], [-1550, 596]],
+  NABE: 160, ROTOR: 170, NAH: 8, // Planungsstand von Marcs Karte (etwa Mitte 2025): 1 bis 8 liegen im befahrbaren Umland (Umland.D.wind), 9 bis 16 weiter westlich, dort kommt man nicht hin
+  ORTE: [[-764, -1606], [-87, -1909], [448, -1664], [1035, -1580], [1360, -1090], [-2372, 753], [-2965, 618], [-3323, 242], [-3875, -225], [-3956, 378], [-3972, 894], [-3796, 1641], [-4522, -338], [-4653, 114], [-4756, 659], [-4703, 1171]],
+  DORF: { 4: [1406, -1009] }, // Anlagen auf der genauen Dorfkarte mit ihrem Anschluss an den Feldweg. Bäume dort (dorf.json) kommen in Welt.windbaeume und werden in Umland gebaut
+  imPlatz(x, z) { for (const i in this.DORF) { const [a, b] = this.ORTE[i]; if (Math.hypot(x - a, z - b) < 48 || strecke(x, z, a, b, ...this.DORF[i])[0] < 7) return +i; } return -1; },
   an: false, liste: null,
   rampe: (d, y) => y + .5 - Math.max(0, d - 9) * .25, // Höhe des Fundaments (y = Boden am Turm) und der Schotterrampe ringsum
   // Gelände: genaue Karte, außerhalb das grobe Umland
@@ -567,20 +570,20 @@ const Windkraft = {
   umland() {
     if (!this.liste || !Umland.da || this.fertig) return; this.fertig = true; const f = new THREE.Color('#a39c8d'), h = (x, z) => Welt.hoehe(x, z) + .12; // Bauplatz: am Hang führt eine flache Schotterrampe auf das Fundament
    
-    this.liste.forEach((w, i) => { const [x, z] = this.ORTE[i], y = this.boden(x, z), N = new Netz(), e = Umland.D.wind[i], q = (r, k) => { const a = x + Math.cos(k / 40 * TAU) * r, b = z + Math.sin(k / 40 * TAU) * r; return [a, Math.max(h(a, b), this.rampe(r, y) - .02), b]; }; w.g.position.y = y; N.art = 7; for (let a = 7; a < 29.9; a += 2.3) for (let k = 0; k < 40; k++) N.viereck(q(a, k), q(a, k + 1), q(a + 2.3, k + 1), q(a + 2.3, k), f);
+    this.liste.forEach((w, i) => { const [x, z] = this.ORTE[i], y = this.boden(x, z), N = new Netz(), e = Umland.D.wind[i], q = (r, k) => { const a = x + Math.cos(k / 40 * TAU) * r, b = z + Math.sin(k / 40 * TAU) * r; return [a, Math.max(h(a, b), this.rampe(r, y) - .02), b]; }; w.g.position.y = y; if (!e) return; N.art = 7; for (let a = 7; a < 29.9; a += 2.3) for (let k = 0; k < 40; k++) N.viereck(q(a, k), q(a, k + 1), q(a + 2.3, k + 1), q(a + 2.3, k), f);
       const L = Math.hypot(e[0] - x, e[1] - z) || 1, ux = (e[0] - x) / L, uz = (e[1] - z) / L; if (L > 29) { Welt.band(N, [e[0], e[1], x + ux * 28, z + uz * 28], 4.6, .12, f, null, Welt.hoehe); Welt.kappe(N, e[0], e[1], 2.3, .115, f, Welt.hoehe); }
       w.platz = new THREE.Mesh(N.geo(), Welt.wegstoff); w.platz.receiveShadow = true; this.gruppe.add(w.platz); }); this.lichtung();
   },
   lichtung() { this.ORTE.forEach((o, i) => { const an = this.an && this.aktiv[i]; if (this.liste?.[i].platz) this.liste[i].platz.visible = an; for (const t of Umland.platzbaeume?.[i] || []) t.visible = !an; }); Schoen.ort = null; },
   // ---------- Schatten der Windräder: Zusatz für alle Oberflächen (aus stoff und baumbilder). Gerechnet wie in echt: Strahl zur Sonne gegen Turm und drei Flügel, die Sonne ist .53 Grad breit, darum wird der Schatten mit der Entfernung weicher und schwächer ----------
-  uni: { uWP: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uWR: { value: Array.from({ length: 8 }, () => new THREE.Vector3()) }, uWS: { value: null }, uWV: { value: 1 } }, // uWV: 1 = „Schatten deutlich“ (kräftiger, dämpft auch das Himmelslicht), 0 = wie in echt
+  uni: { uWP: { value: Array.from({ length: 16 }, () => new THREE.Vector4()) }, uWR: { value: Array.from({ length: 16 }, () => new THREE.Vector3()) }, uWS: { value: null }, uWV: { value: 1 } }, // uWV: 1 = „Schatten deutlich“ (kräftiger, dämpft auch das Himmelslicht), 0 = wie in echt
   schatten(s, ort, baum) { // baum: nur an den vier Ecken des Baumbilds rechnen, das spart viel
     this.uni.uWS.value ||= Welt.himmel.material.uniforms.sonne.value; Object.assign(s.uniforms, this.uni);
     const rechne = `#include <common>
-      uniform vec4 uWP[8]; uniform vec3 uWR[8], uWS; uniform float uWV;
+      uniform vec4 uWP[16]; uniform vec3 uWR[16], uWS; uniform float uWV;
       float windband(float d, float w, float p){ float a = clamp((d + w*.5)/p + .5, 0., 1.), b = clamp((d - w*.5)/p + .5, 0., 1.); return a*a*(3. - 2.*a) - b*b*(3. - 2.*b); }
       float windschatten(vec3 P){ float L = 1., sh = max(.01, length(uWS.xz)); vec2 h = uWS.xz/sh; if (uWS.y < .003) return 1.;
-        for (int i = 0; i < 8; i++) { vec3 B = uWP[i].xyz - P; float v = dot(B.xz, h), q = B.x*h.y - B.z*h.x; if (uWP[i].w < .5 || v < -95. || abs(q) > 110.) continue; float t = v/sh, y = t*uWS.y - B.y; if (y > 280. || y < -120.) continue;
+        for (int i = 0; i < 16; i++) { if (uWP[i].w < .5) break; vec3 B = uWP[i].xyz - P; float v = dot(B.xz, h), q = B.x*h.y - B.z*h.x; if (v < -95. || abs(q) > 110.) continue; float t = v/sh, y = t*uWS.y - B.y; if (y > 280. || y < -120.) continue;
           if (t > 0.) { float p = max(.4, t*.0093); L *= 1. - windband(q, mix(8.6, 4.2, clamp(y/158., 0., 1.)), p)*(1. - smoothstep(160. - p*.5, 162. + p*.5, y)); }
           vec3 n = vec3(uWR[i].x, 0., uWR[i].y), C = B + vec3(0., 160., 0.) + n*6.; float nd = dot(n, uWS); if (abs(nd) < .04) continue; float r = dot(C, n)/nd; if (r < 0.) continue;
           vec3 R = uWS*r - C; vec2 e = vec2(R.x*n.z - R.z*n.x, R.y); float l = length(e), p = max(.4, r*.0093); if (l > 85. + p) continue; L *= 1. - min(1., 64./(p*p))*(1. - smoothstep(4. - min(4., p*.5), 4. + p*.5, l));
@@ -597,11 +600,11 @@ const Windkraft = {
   // Abendlicht passend zum Sonnenstand: tiefer = röter und schwächer
   abendlicht(o) { const u = Welt.himmel.material.uniforms, t = klemm(o.grad / 9, 0, 1), k = klemm(o.grad / 3.5, 0, 1), c = (a, b) => new THREE.Color(a).lerp(new THREE.Color(b), t); u.sonne.value.copy(o.v); Welt.sonne.color.copy(c('#ff8444', '#ffba82')); Welt.sonne.intensity = (4.8 - 1.2 * t) * k; Welt.halb.intensity = .85 + .45 * t; /* knapp die Hälfte des Lichts am Boden kommt direkt von der Sonne, wie in echt */ if (Welt.ren) Welt.ren.toneMappingExposure = 1.22 - .12 * t; u.unten.value.copy(c('#e9966a', '#f3b98a')); u.oben.value.copy(c('#3b4a7c', '#4a5f94')); this.szene.fog.color.copy(u.unten.value); },
   // ---------- Übersichtskarte: Windräder einzeln schalten, Gebiete aus Marcs Karte (windkarte.json, gebaut mit werkzeug/windkarte.cjs) ----------
-  aktiv: Array(8).fill(true),
+  aktiv: Array(16).fill(true),
   setze(i, an) { this.aktiv[i] = an; if (this.liste) this.liste[i].g.visible = an; this.lichtung(); this.zeichne(); },
   async oeffne() {
     const $ = i => document.getElementById(i), c = $('w-bild'); $('windwahl').hidden = false; $('windwahl').scrollTop = 0;
-    if (!this.bereit) { this.bereit = true; const box = $('w-einzeln'); this.ORTE.forEach((o, i) => { const b = document.createElement('button'); b.textContent = i + 1; b.setAttribute('aria-label', tx('Windrad') + ' ' + (i + 1)); b.onclick = () => this.setze(i, !this.aktiv[i]); box.append(b); const h = b.cloneNode(true); h.setAttribute('aria-label', tx('Hinfahren zu Windrad') + ' ' + (i + 1)); h.onclick = () => this.hin?.(i); $('w-hin').append(h); });
+    if (!this.bereit) { this.bereit = true; const box = $('w-einzeln'); this.ORTE.forEach((o, i) => { const b = document.createElement('button'); b.textContent = i + 1; b.setAttribute('aria-label', tx('Windrad') + ' ' + (i + 1)); b.onclick = () => this.setze(i, !this.aktiv[i]); box.append(b); if (i >= this.NAH) return; const h = b.cloneNode(true); h.setAttribute('aria-label', tx('Hinfahren zu Windrad') + ' ' + (i + 1)); h.onclick = () => this.hin?.(i); $('w-hin').append(h); });
       $('w-alle').onclick = () => this.ORTE.forEach((o, i) => this.setze(i, true)); $('w-keine').onclick = () => this.ORTE.forEach((o, i) => this.setze(i, false)); $('w-zu').onclick = () => { this.schliesse(); this.blick?.(this.ORTE.filter((o, i) => this.aktiv[i])); };
       const treffer = e => { const r = c.getBoundingClientRect(), k = this.K; if (!k) return -1; let b = -1, m = 30; this.ORTE.forEach(([x, z], i) => { const d = Math.hypot((x - k.x[0]) / (k.x[1] - k.x[0]) * r.width - e.clientX + r.left, (z - k.z[0]) / (k.z[1] - k.z[0]) * r.height - e.clientY + r.top); if (d < m) { m = d; b = i; } }); return b; };
       c.onclick = e => { const i = treffer(e); if (i >= 0) this.setze(i, !this.aktiv[i]); }; c.onpointermove = e => { c.style.cursor = treffer(e) >= 0 ? 'pointer' : ''; }; addEventListener('resize', () => { if (!$('windwahl').hidden) this.zeichne(); });
@@ -612,7 +615,7 @@ const Windkraft = {
   schliesse() { document.getElementById('windwahl').hidden = true; },
   zeichne() {
     const $ = i => document.getElementById(i), c = $('w-bild'), k = this.K; if ($('windwahl').hidden || !k) return;
-    [...$('w-einzeln').children].forEach((b, i) => b.setAttribute('aria-pressed', this.aktiv[i])); $('w-zahl').textContent = this.aktiv.filter(Boolean).length + ' ' + tx('von 8 Windrädern an');
+    [...$('w-einzeln').children].forEach((b, i) => b.setAttribute('aria-pressed', this.aktiv[i])); $('w-zahl').textContent = this.aktiv.filter(Boolean).length + ' ' + tx('von 16 Windrädern an');
     const B = c.clientWidth, q = Math.min(3, Math.max(devicePixelRatio || 1, 1)), s = B / (k.x[1] - k.x[0]), H = Math.round((k.z[1] - k.z[0]) * s), gross = B > 560; if (!B) return; c.width = B * q; c.height = H * q; const g = c.getContext('2d'); g.setTransform(q, 0, 0, q, 0, 0); g.lineJoin = g.lineCap = 'round';
     const X = x => (x - k.x[0]) * s, Y = z => (z - k.z[0]) * s, pfad = (l, zu) => { for (let i = 0; i < l.length; i += 2) g[i ? 'lineTo' : 'moveTo'](X(l[i]), Y(l[i + 1])); if (zu) g.closePath(); };
     const flaeche = (l, f) => { g.fillStyle = f; for (const p of l || []) { g.beginPath(); for (const r of Array.isArray(p[0]) ? p : [p]) pfad(r, true); g.fill('evenodd'); } }, linie = (l, f, w) => { g.strokeStyle = f; g.lineWidth = w; g.beginPath(); for (const p of l || []) pfad(p); g.stroke(); };
@@ -625,7 +628,7 @@ const Windkraft = {
   },
   // etwa neun Umdrehungen je Minute; nachts rote Lichter im gleichen Takt (1 s an, .5 aus, 1 an, 1,5 aus)
   // aus der Ferne bleiben die Lichter als kleine Punkte sichtbar, p = Kamera
-  bewege(t, p) { if (!this.an) return; const u = t % 4, blink = u < 1 || u > 1.5 && u < 2.5, n = Welt.jetzt !== 'tag'; for (const [i, w] of this.liste.entries()) { w.o.rotation.z = -(w.a + w.v * t); const q = w.g.position, y = w.g.rotation.y; this.uni.uWP.value[i].set(q.x, q.y, q.z, this.aktiv[i] ? 1 : 0); this.uni.uWR.value[i].set(Math.sin(y), Math.cos(y), w.o.rotation.z); const d = w.g.position.distanceTo(p); for (const [i, l] of w.l.entries()) { l.visible = n && blink; l.scale.setScalar(Math.max(i ? 11 : 20, d * (i ? .011 : .017))); } } }
+  bewege(t, p) { if (!this.an) return; const u = t % 4, blink = u < 1 || u > 1.5 && u < 2.5, n = Welt.jetzt !== 'tag'; let nr = 0; for (const [i, w] of this.liste.entries()) { w.o.rotation.z = -(w.a + w.v * t); const q = w.g.position, y = w.g.rotation.y; if (this.aktiv[i]) { this.uni.uWP.value[nr].set(q.x, q.y, q.z, 1); this.uni.uWR.value[nr++].set(Math.sin(y), Math.cos(y), w.o.rotation.z); } const d = w.g.position.distanceTo(p); for (const [i, l] of w.l.entries()) { l.visible = n && blink; l.scale.setScalar(Math.max(i ? 11 : 20, d * (i ? .011 : .017))); } } for (; nr < 16; nr++) this.uni.uWP.value[nr].w = 0; }
 };
 
 // ---------- Leute im Dorf (Figuren und Bewegungen: Microsoft Rocketbox, MIT-Lizenz; gebaut mit werkzeug/leute). Netz und Bild kommen erst in der Nähe ----------
