@@ -140,6 +140,24 @@ function parkrasen(roh0, D, mat, szene) {
 }
 Welt.grasfarben = [[.13, .2, .05], [.19, .25, .07], [.27, .27, .1], [.1, .16, .05]];
 Welt.halm = (B, R, x, y, z, h, f, k = h * (.2 + R() * .5)) => { const w = R() * TAU, b = .012 + R() * .016, a = R() * TAU, c = Math.cos(w) * b, d = Math.sin(w) * b; B.dreieck([x - c, y, z - d], [x + c, y, z + d], [x + Math.cos(a) * k, y + h, z + Math.sin(a) * k], new THREE.Color(1, 1, 1)); const m = B.c.length - 9; for (let i = 0; i < 9; i++) { B.c[m + i] = f[i % 3] * (i < 6 ? .55 : 1); B.n[m + i] = i % 3 === 1 ? 1 : 0; } };
+// Gepflasterte Rampe hinter dem Feuerwehrhaus hinunter zum Bach, Lage und Höhen aus den Laserdaten (DOM1).
+// u = Meter entlang der Straßenmauer (0 = bei x 202), n = Abstand von ihr zum Bach hin
+function bachrampe(roh0, H, D) {
+  const A = [202, -147.3], c = .99504, s = .0995, nat = Welt.parkur, B = Welt.bachrampe = { N0: .25, N1: 4.9, U0: -6, U1: 24, M1: 20 };
+  B.un = (x, z) => [(x - A[0]) * c + (z - A[1]) * s, (z - A[1]) * c - (x - A[0]) * s]; B.ort = (u, n) => [A[0] + u * c - n * s, A[1] + u * s + n * c];
+  B.h = u => { const t = klemm((u - 16) / 6, 0, 1); return u < 16 ? 299.15 - .1455 * Math.max(0, u + 6) : 295.95 - .6 * t * t * (3 - 2 * t) - .05 * t; };
+  B.auf = (u, n) => u >= B.U0 && u <= B.U1 && n >= B.N0 && n <= B.N1; B.nat = nat;
+  for (const z of [-148, -144]) for (let x = 200; x <= 228; x += 4) { const k = Math.round((z + D.hz) / D.cell) * D.nx + Math.round((x + D.hx) / D.cell); H[k] = Math.min(H[k], B.h(B.un(x, z)[0]) - .4); }
+  return (x, z) => { const low = roh0(x, z); if (x < 190 || x > 234 || z < -153 || z > -135) return low; const [u, n] = B.un(x, z); if (B.auf(u, n)) return B.h(u); /* unten offen: sanft ins Bachbett */ if (u > B.M1 && u <= B.U1 && n > B.N1 && n < B.N1 + 4) { const t = (n - B.N1) / 4, y = B.h(u) - .95 * t * t * (3 - 2 * t); return low + Math.max(0, y - low) * klemm(u - B.M1, 0, 1); } if (n < B.N0 || u < B.U0 || u > B.U1) return Math.max(low, nat(x, z)); return u < 5 ? Math.max(low, Math.min(nat(x, z), B.h(u))) : low; };
+}
+// Boden rund um die Rampe, wo das grobe Gelände für sie abgesenkt ist
+function rampenboden(roh, roh0, D, mat, szene) {
+  const B = Welt.bachrampe, U = [], V = [], p = [], uv = [], ix = []; for (let u = -11; u <= 31; u++) U.push(u); for (let n = -6; n < 0; n++) V.push(n); V.push(-.1, B.N0 - .001); for (let n = 1; n <= 4; n++) V.push(n); V.push(B.N1 - .001, B.N1 + .001); for (let n = 6; n < 10; n++) V.push(n);
+  const W = U.flatMap(u => u === B.U0 ? [u - .002] : u === B.U1 ? [u + .002] : [u]);
+  for (const u of W) for (const n of V) { const [x, z] = B.ort(u, n), h = roh(x, z); p.push(x, h - (roh0(x, z) > h - .01 ? .12 : 0), z); uv.push((x + D.hx) / D.cell / (D.nx - 1), (z + D.hz) / D.cell / (D.nz - 1)); }
+  const m = V.length; for (let i = 0; i < W.length - 1; i++) for (let j = 0; j < m - 1; j++) { const cu = (W[i] + W[i + 1]) / 2, cn = (V[j] + V[j + 1]) / 2; if (cn > B.N0 && cu > B.U0 && cu < B.U1 && (cn < B.N1 || cu > 5)) continue; const a = i * m + j, b = a + m; ix.push(a, a + 1, b, a + 1, b + 1, b); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); const q = new THREE.Mesh(g, mat); q.receiveShadow = true; szene.add(q);
+}
 function flussbett(D, roh, szene, W) {
   const fl = D.wasser.find(s => s.b === 10 && Math.hypot(s.p[0] - 5.9, s.p[1] + 20.4) < 1); if (!fl) return D.wasser;
   const R = zufall(41), A = 42, E = 398, l = [0]; for (let i = 2; i < fl.p.length; i += 2) l.push(l.at(-1) + Math.hypot(fl.p[i] - fl.p[i - 2], fl.p[i + 1] - fl.p[i - 1]));
@@ -151,8 +169,10 @@ function flussbett(D, roh, szene, W) {
   const S1 = 90, S2 = 97, yo = st[82 - A].y, ym = st[S1 - A].y; for (const q of st) if (q.s > 82 && q.s <= S2) q.y = Math.max(q.y, q.s <= S1 ? yo : ym); // Wasser vor jeder Stufe gestaut, danach auf Bodenhöhe
   // Mauer dort, wo der Hang beginnt; Oberkante knapp über dem Hang dahinter
   for (const o of [-1, 1]) { const k = o < 0 ? 'a' : 'b'; glatt(st.map(q => { let v = 4.7; while (v < 7.2 && roh(...ort(q, o * v)) < q.y + 1.15) v += .1; return v; }), 5).forEach((v, i) => st[i][k] = v); glatt(st.map(q => klemm(roh(...ort(q, o * (q[k] + .35))) + .28, q.y + 1.2, q.y + 2.2)), 4).forEach((v, i) => st[i][k + 'y'] = v); }
+  // Rampe an der Feuerwehr: Das Bett reicht bis an ihre Mauer, unten ist die Mauer offen
+  const BR = Welt.bachrampe; for (const q of st) { const [qu, qn] = BR.un(q.x, q.z), e = 1, dn = q.nz * .99504 - q.nx * .0995, du = q.nx * .99504 + q.nz * .0995, bis = n => { const t = (qn - n) / dn; return [t, qu - t * du]; }; const [t1, u1] = bis(BR.N1), [t2, u2] = bis(BR.N0 + .02); if (qn < 4 || qn > 20) continue; if (u1 > 5 && u1 <= BR.M1) { q.a = t1; q.ay = BR.h(u1) + .14; q.rampe = u1; } else if (u1 > BR.M1 && u2 < BR.U1) { q.a = t2; q.offen = 1; } }
   const wasserY = q => q.y + .32 + .23 * (1 - q.e), soll = (q, v) => { const d = Math.abs(v - q.m) - q.hb; return q.y + .32 + (d < 0 ? Math.max(-.3, d * .3) : .03 + d * .13) * (d < 0 ? 1 : q.e); }, hoch = (q, v) => { // auch zwischen den Stützpunkten über dem Gelände bleiben, sonst sticht der Boden durch
-    let h = -1e9; for (const o of [-.35, 0, .35]) for (const s of [-.6, 0, .6]) { const p = ort(q, klemm(v + o, -q.a, q.b)); h = Math.max(h, roh(p[0] + q.nz * s, p[1] - q.nx * s)); } return Math.max(soll(q, v), h + .07); };
+    let h = -1e9; for (const o of [-.35, 0, .35]) for (const s of [-.6, 0, .6]) { const p = ort(q, klemm(v + o, -q.a, q.b)), px = p[0] + q.nz * s, pz = p[1] - q.nx * s; if (q.rampe || q.offen) { const [u, m] = BR.un(px, pz); if (u > BR.U1 || m < BR.N0 || q.rampe && m <= BR.N1) continue; } h = Math.max(h, roh(px, pz)); } return Math.max(soll(q, v), h + .07); };
   // Steinpflaster: unregelmäßige helle und graue Steine mit dunklen Fugen
   const G = 13, bild = leinwand(512, 512, (c, b) => { const P = []; for (let i = 0; i < G * G; i++) P.push([(i % G + .15 + R() * .7) / G, (Math.floor(i / G) + .15 + R() * .7) / G, .62 + R() * .38, R()]); const im = c.createImageData(b, b); for (let y = 0; y < b; y++) for (let x = 0; x < b; x++) { const u = x / b, w = y / b, gi = Math.floor(u * G), gj = Math.floor(w * G); let d1 = 9, d2 = 9, t; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const q = P[(gj + j + G) % G * G + (gi + i + G) % G], ax = u - q[0] - (gi + i < 0 ? -1 : gi + i >= G ? 1 : 0), az = w - q[1] - (gj + j < 0 ? -1 : gj + j >= G ? 1 : 0), d = Math.hypot(ax, az) * G; if (d < d1) { d2 = d1; d1 = d; t = q; } else if (d < d2) d2 = d; }
     const f = klemm((d2 - d1 - .05) / .16, 0, 1), h = t[2] * (.9 + .12 * R()) * (.85 + .15 * klemm((d2 - d1) * 2, 0, 1)), k = (y * b + x) * 4, g = t[3] > .55 ? [214, 204, 184] : [186, 183, 178]; for (let i = 0; i < 3; i++) im.data[k + i] = [104, 101, 84][i] * (1 - f) + g[i] * h * f; im.data[k + 3] = 255; } c.putImageData(im, 0, 0); });
@@ -170,17 +190,22 @@ function flussbett(D, roh, szene, W) {
   // Betonmauern. Auf der Südseite steht zwischen Steg und Wehr schon die Mauer der Uferstraße
   const be = F('#a39f94'), dunkel = F('#5f6047'), beO = F('#b1ada1'), fuge = F('#55534a'); M.art = 2;
   const mauer = (q, o) => q.e > .5 && !(o > 0 && q.s < 118);
-  for (const o of [-1, 1]) for (let i = 0; i < n - 1; i++) { const a = st[i], b = st[i + 1]; if (!mauer(a, o) || !mauer(b, o)) continue; const k = o < 0 ? 'a' : 'b', P = (q, dv, y) => { const p = ort(q, o * (q[k] + dv)); return [p[0], y, p[1]]; }, seite = (w, x, y, z, f) => o > 0 ? M.viereck(x, w, z, y, f) : M.viereck(w, x, y, z, f), ya = a[k + 'y'], yb = b[k + 'y'], fa = a.y - .2, fb = b.y - .2, h = .32 + .22 * fleck(a.s, o * 3), t = .9 + .1 * Math.sin(a.s * 1.7 + o), c1 = be.clone().multiplyScalar(t), c2 = dunkel.clone().lerp(be, .35 + .3 * Math.sin(a.s * .21 + o)), ma = fa + (ya - fa) * (.45 + h * .6), mb = fb + (yb - fb) * (.45 + (.32 + .22 * fleck(b.s, o * 3)) * .6);
+  for (const o of [-1, 1]) for (let i = 0; i < n - 1; i++) { const a = st[i], b = st[i + 1]; if (!mauer(a, o) || !mauer(b, o) || o < 0 && (a.offen || b.offen)) continue; const k = o < 0 ? 'a' : 'b', P = (q, dv, y) => { const p = ort(q, o * (q[k] + dv)); return [p[0], y, p[1]]; }, seite = (w, x, y, z, f) => o > 0 ? M.viereck(x, w, z, y, f) : M.viereck(w, x, y, z, f), ya = a[k + 'y'], yb = b[k + 'y'], fa = a.y - .2, fb = b.y - .2, h = .32 + .22 * fleck(a.s, o * 3), t = .9 + .1 * Math.sin(a.s * 1.7 + o), c1 = be.clone().multiplyScalar(t), c2 = dunkel.clone().lerp(be, .35 + .3 * Math.sin(a.s * .21 + o)), ma = fa + (ya - fa) * (.45 + h * .6), mb = fb + (yb - fb) * (.45 + (.32 + .22 * fleck(b.s, o * 3)) * .6);
     seite(P(a, 0, fa), P(b, 0, fb), P(b, 0, mb), P(a, 0, ma), c2); seite(P(a, 0, ma), P(b, 0, mb), P(b, 0, yb), P(a, 0, ya), c1); seite(P(a, .3, ya), P(b, .3, yb), P(b, .3, yb - 1.4), P(a, .3, ya - 1.4), c1); seite(P(a, 0, ya), P(b, 0, yb), P(b, .3, yb), P(a, .3, ya), beO.clone().multiplyScalar(t));
     if (a.s % 6 === 0) { const e = { ...a, x: a.x + (b.x - a.x) * .035, z: a.z + (b.z - a.z) * .035 }; seite(P(a, -.012, fa), P(e, -.012, fa), P(e, -.012, ya), P(a, -.012, ya), fuge); } }
   for (const s of [S1, S2]) for (let i = 0; i < 24; i++) { const q = st[s - A], v = -q.a + (q.a + q.b) * (i + .5) / 24, p = ort(q, v); M.quader(p[0], p[1], Math.atan2(q.nz, q.nx) + (R() - .5) * .12, (q.a + q.b) / 50, .2 + R() * .08, q.y - .6, Math.max(wasserY(q) - .06, hoch(q, v)) + R() * .05, F(['#8f8b82', '#a19c90', '#7d7a73'][i % 3])); }
   // Der kleine Zulauf (Welz) kommt als Rohr aus der Mauer
-  { const q = st.reduce((a, b) => Math.hypot(a.x - 111.7, a.z + 107.3) < Math.hypot(b.x - 111.7, b.z + 107.3) ? a : b), P = (r, w, dv) => { const c = Math.cos(w) * r, p = ort(q, -(q.a - dv)); return [p[0] + q.nz * c, q.ay - .3 + Math.sin(w) * r, p[1] - q.nx * c]; }; for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, b = (i + 1) / 14 * TAU; M.dreieck(P(0, 0, .03), P(.17, a, .03), P(.17, b, .03), F('#15171a')); M.viereck(P(.17, a, .05), P(.22, a, .05), P(.22, b, .05), P(.17, b, .05), F('#8b8980')); } }
+  for (const [rx, rz] of [[111.7, -107.3], [211, -139]]) { const q = st.reduce((a, b) => Math.hypot(a.x - rx, a.z - rz) < Math.hypot(b.x - rx, b.z - rz) ? a : b), P = (r, w, dv) => { const c = Math.cos(w) * r, p = ort(q, -(q.a - dv)); return [p[0] + q.nz * c, q.ay - .3 + Math.sin(w) * r, p[1] - q.nx * c]; }; for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, b = (i + 1) / 14 * TAU; M.dreieck(P(0, 0, .03), P(.17, a, .03), P(.17, b, .03), F('#15171a')); M.viereck(P(.17, a, .05), P(.22, a, .05), P(.22, b, .05), P(.17, b, .05), F('#8b8980')); } }
   // Grasbüschel auf dem Pflaster, dicht an Mauer und Wasserrand
   const gr = Welt.grasfarben, halm = (x, y, z, h, f) => Welt.halm(B, R, x, y, z, h, f);
   for (let i = 0; i < 2300; i++) { const q = st[Math.floor(R() * n)], o = R() < .5 ? -1 : 1, w = o < 0 ? q.a : q.b, rand = q.hb + .15 + o * q.m, d = w - rand; if (d < .3 || q.e < .3) continue; const u = R(), v = rand + d * (u < .5 ? 1 - R() ** 2 * .45 : R()), k = fleck(q.s * 1.7, o * v * 2); if (k < -.1 && R() < .8) continue; const p = ort(q, o * v), y = hoch(q, o * v) - .03, g = .5 + R() * .8, f = gr[Math.floor(R() * 4)]; for (let j = 0, m = 12 + R() * 12; j < m; j++) { const a = R() * TAU, r = R() * .3 * g; halm(p[0] + Math.cos(a) * r, y, p[1] + Math.sin(a) * r, (.22 + R() * .35) * g, f.map(c => c * (.8 + R() * .4))); } }
   // Büsche für Genau.bauen (dort gibt es das Laub)
   const bu = Welt.flussbuesche = []; for (let i = 0; i < 230 && bu.length < 62; i++) { const q = st[Math.floor(R() * n)], o = R() < .5 ? -1 : 1, aussen = R() < .7, w = o < 0 ? q.a : q.b, r = aussen ? .6 + R() * .75 : .35 + R() * .35, v = aussen ? w + .5 + r * .8 : w - .3 - r * .6, p = ort(q, o * v), wg = Welt.weg(...p); if (q.e < 1 || Math.abs(q.s - 128) < 9 || o > 0 && q.s < 118 || wg && wg.rand < r + .5 || Welt.stoss(p[0], p[1], r + .3) || bu.some(b => Math.hypot(b[0] - p[0], b[2] - p[1]) < 1.6)) continue; bu.push([p[0], (aussen ? roh(...p) : hoch(q, o * v)) + r * .55, p[1], r, ['#5c7a34', '#6b7f38', '#4f6d33', '#7d8a45', '#557040'][Math.floor(R() * 5)]]); }
+  { const f = bu.filter(b => { const [u, m] = BR.un(b[0], b[2]); return !(u > -13 && u < 27 && m > -1 && m < 5.6 + b[3]); }); bu.length = 0; bu.push(...f);
+    for (const [u, m, r, f] of [[-3.5, 6.9, 1.25, '#5c7a34'], [-1.2, 7.4, 1.5, '#4f6d33'], [1.2, 6.8, 1.15, '#6b7f38'], [3, 7.2, 1.35, '#557040'], [27.5, 3.4, 1, '#6b7f38']]) { const [x, z] = BR.ort(u, m); bu.push([x, roh(x, z) + r * .5, z, r, f]); }
+    // trockenes Gras an beiden Rändern der Rampe, Rohr in ihrer Mauer
+    const tr = [[.42, .33, .14], [.36, .3, .12], [.27, .27, .1], [.3, .2, .08]]; for (let i = 0; i < 150; i++) { const u = -5 + R() * 25, oben = R() < .5, m = oben ? .35 + R() ** 2 * .9 : 4.75 - R() ** 2 * 1.1, [x, z] = BR.ort(u, m), g = .5 + R() * .7, f = tr[Math.floor(R() * 4)]; for (let j = 0; j < 9; j++) halm(x + (R() - .5) * .4, BR.h(u) + .05, z + (R() - .5) * .3, (.12 + R() * .28) * g, f.map(c => c * (.7 + R() * .5))); }
+  }
   for (const [N1, o] of [[N, { map: tx }], [M, {}], [B, {}]]) { const m = new THREE.Mesh(N1.geo(), stoff({ vertexColors: true, side: THREE.DoubleSide, ...o })); m.receiveShadow = true; szene.add(m); }
   // Höhe zum Laufen und Fahren im Bett
   const ra = new Raster(12); st.forEach(q => ra.rein(q.x - 8, q.z - 8, q.x + 8, q.z + 8, q)); Welt.hoehe = (x, z) => { const h = roh(x, z); let b = null, d = 64; for (const q of ra.bei(x, z)) { const e = (q.x - x) ** 2 + (q.z - z) ** 2; if (e < d) { d = e; b = q; } } if (!b) return h; const v = (x - b.x) * b.nx + (z - b.z) * b.nz; return v > -b.a && v < b.b ? Math.max(h, soll(b, v)) : h; };
@@ -233,7 +258,7 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
     const cx = t.p.filter((_, i) => !(i & 1)).reduce((a, b) => a + b) / (t.p.length / 2), cz = t.p.filter((_, i) => i & 1).reduce((a, b) => a + b) / (t.p.length / 2);
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = -hx + i * cell, z = -hz + j * cell; if (Math.abs(x - cx) < 80 && Math.abs(z - cz) < 80 && drin(x, z, t.p)) H[j * nx + i] = m - 1; }
   }
-  const roh0 = roh; roh = parkstufen(roh0, H, D);
+  const roh0 = roh; roh = parkstufen(roh0, H, D); roh = bachrampe(roh, H, D);
   Welt.hoehe = roh;
 
   // ---------- Suchraster ----------
@@ -276,7 +301,7 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
       for (let j = tj; j <= tj + h; j++) for (let i = ti; i <= ti + w; i++, k++) { const at = (a, b) => H[klemm(b, 0, nz - 1) * nx + klemm(a, 0, nx - 1)], x = at(i - 1, j) - at(i + 1, j), z = at(i, j - 1) - at(i, j + 1), l = Math.hypot(x, 2 * cell, z); p.set([-hx + i * cell, H[j * nx + i], -hz + j * cell], k * 3); q.set([x / l, 2 * cell / l, z / l], k * 3); u.set([i / (nx - 1), j / (nz - 1)], k * 2); }
       const s = w + 'x' + h; if (!plaene.has(s)) plaene.set(s, [1, 2].map(v => new THREE.Uint16BufferAttribute(plan(w, h, v), 1)));
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(q, 3)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setIndex(plaene.get(s)[0]); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; szene.add(m); Welt.boeden.push({ g, plan: plaene.get(s), x: -hx + (ti + w / 2) * cell, z: -hz + (tj + h / 2) * cell }); }
-    parkrasen(roh0, D, mat, szene); }
+    parkrasen(roh0, D, mat, szene); rampenboden(roh, roh0, D, mat, szene); }
   // Umland bis 9 km
   { const n = D.fn, c = D.fc, p = [], co = [], ix = []; const g1 = F('#65784a'), g2 = F('#39492c'), g3 = F('#8d865f'), f = new THREE.Color();
     const nah = (x, z) => Math.abs(x) < hx - 20 && Math.abs(z) < hz - 20;

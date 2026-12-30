@@ -1758,7 +1758,7 @@ const Genau = {
       mit(6, () => leiste(D, y - .1, 305.5, sh, 0, 1, .02, .03)); waag(D, 0, 1, y + .2, 305.45, .24, sl, .06); mit(8, () => leiste(D, y + .05, 302.95, rt, 0, .52, .04, .1)); senk(D, 0, .52, y + .05, 302.95, 34, rl, .155); leiste(D, 302.95, 303.05, c.schwarz, 0, .62, .05, .12); for (const q of [.12, .2, .4, .48]) leiste(D, 302.4, 303.15, c.grau, q - .005, q + .005, .02, .17); leiste(D, y - .4, y + .2, F('#8b8780'), .52, 1, .04, .05); for (const q of [.07, .18]) bf(D, [158.5, -83], q, 1, 303.6, 305); rohr(D, .99, y, 305.2); }
 
     // ----- Garten gegenüber: Lattenzaun, Hochbeete, Blutpflaume, Schaltkasten, Schilder, Leitplatte -----
-    { staket(this.zaeune.at(-1), F('#7a5a44'), null, .95); for (const [x, z] of [[104.5, -89.4], [108.6, -89.2]]) { const h = roh(x, z); mit(8, () => wand.quader(x, z, .05, 1.3, .6, h - .3, h + .65, F('#7d6550'))); for (let i = -1; i < 2; i++) busch(x + i * .8, z, .42, i ? '#5f8038' : '#7c8f45', .7); const g = roh(x, z) + .5; }
+    { staket(this.zaeune.find(z => z[0][0] === 101.6), F('#7a5a44'), null, .95); for (const [x, z] of [[104.5, -89.4], [108.6, -89.2]]) { const h = roh(x, z); mit(8, () => wand.quader(x, z, .05, 1.3, .6, h - .3, h + .65, F('#7d6550'))); for (let i = -1; i < 2; i++) busch(x + i * .8, z, .42, i ? '#5f8038' : '#7c8f45', .7); const g = roh(x, z) + .5; }
       busch(112.3, -88.6, .6, '#56743a'); { const x = 117.6, z = -89.2, h = roh(x, z); wand.quader(x, z, 0, .16, .16, h - .3, h + 2.6, F('#4a3a35'), false); for (const [a, b, t, r] of [[0, 0, 4, 1.7], [-1.1, .4, 3.5, 1.2], [1.1, -.3, 3.6, 1.25], [.2, .9, 3.4, 1.1], [-.2, -1, 3.7, 1.15], [.1, .1, 5.2, 1.1]]) blob(x + a, h + t, z + b, r, .95, F(t > 4.5 ? '#5a2f38' : '#4a2730')); }
       { const x = 99.7, z = -87.9, h = roh(x, z); wand.quader(x, z, .15, .75, .2, h - .2, h + 1.3, F('#c9ccca')); wand.quader(x, z, .15, .8, .24, h + 1.3, h + 1.36, F('#dfe1df')); }
       const sz = this.sz, pf = (x, z, h) => { const y = roh(x, z); wand.quader(x, z, 0, .035, .035, y - .3, y + h, c.stahl, false); return y; };
@@ -1860,6 +1860,15 @@ const Genau = {
 
     // ----- Geländer am Bach auf Betonsockel; Bank am Feuerwehrhaus -----
     { const M = this.steinzaun[6], be = F('#8f8d88'); for (let i = 1; i < M.length; i++) { const [p, q] = [M[i - 1], M[i]], l = Math.hypot(q[0] - p[0], q[1] - p[1]), w = Math.atan2(q[1] - p[1], q[0] - p[0]), n = Math.ceil(l / 3); for (let k = 0; k < n; k++) { const t = (k + .5) / n, x = p[0] + (q[0] - p[0]) * t, z = p[1] + (q[1] - p[1]) * t, h = Welt.fahrHoehe(x, z - 1.5); wand.quader(x, z, w, l / n / 2 + .04, .2, Math.min(h, roh(x, z)) - .6, h + .2, be); } } gelaender(M, .95, F('#8d979d'), (x, z) => Welt.fahrHoehe(x, z - 1.5) + .2, 14); }
+    // ----- Rampe hinunter zum Bach (Foto 91): Pflaster, Stützmauer unter dem Geländer; Gelände und Bachmauer in welt.js (bachrampe) -----
+    { const B = Welt.bachrampe, w = Math.atan2(.0995, .99504), be = F('#a09b90'), dk = F('#6f6c62'), art = wand.art; wand.art = 2;
+      for (let u = -5.2; u < B.U1 + .2; u += 1.2) { const [x, z] = B.ort(u + .6, .02), o = B.nat(x, z), y = B.h(u + .6), t = .95 + .07 * Math.sin(u * 2.1); if (o - y < .1) continue; wand.quader(x, z, w, .62, .22, y - .7, o + .1, be.clone().multiplyScalar(t)); }
+      for (let u = -3; u < B.U1; u += 5) { const [x, z] = B.ort(u, .26); wand.quader(x, z, w, .015, .012, B.h(u) - .1, B.nat(x, z) + .1, F('#4d4a43')); }
+      for (let u = -4.4; u < B.U1; u += 1.6) { const [x, z] = B.ort(u + .8, .06), h = B.nat(...B.ort(u + .8, 0)); wand.quader(x, z, w, .81, .33, h + .02, h + .24, F('#8a867d')); }
+      // Abschluss am unteren Ende
+      for (let n = .2; n < 5.4; n += .13) { const [x, z] = B.ort(B.U1 + .12, n + .065); wand.quader(x, z, w, .15, .066, 294.6, Math.max(296, Welt.hoehe(...B.ort(B.U1 + .6, n + .065))) + .16, be); } wand.art = art;
+      const pf = ['#7e7c79', '#767472', '#868380'].map(F), P = (u, n) => { const [x, z] = B.ort(u, n); return [x, roh(x, z) + .07, z]; }, N = [.26, 1.4, 2.6, 3.8, 4.86]; G.art(9); const nz = (a, b, U, N) => { for (let i = 0; i < U; i++) for (let j = 0; j < N.length - 1; j++) { const u = a + (b - a) * i / U, v = a + (b - a) * (i + 1) / U; G.vier(P(u, N[j]), P(u, N[j + 1]), P(v, N[j + 1]), P(v, N[j]), pf[0]); } };
+      nz(-5.99, 20.5, 27, N); nz(-14, -6.01, 8, [-1.3, .26, 1.4, 2.6, 3.8, 4.4]); G.art(7); }
     { const H = W([175.6, -147.8], [177.4, -138.8], [167, -141]), h = Math.max(...[.08, .28].map(q => roh(...H.p(q, .7)))), ho = F('#9b8a70'); for (const [o, y0, y1, d] of [[.75, .42, .52, .24], [.45, .65, 1.05, .05]]) { const p = H.p(.17, o); wand.quader(p[0], p[1], H.w, 1.05, d, h + y0, h + y1, ho); } for (const s of [-.08, .08]) { const p = H.p(.17 + s, .7); wand.quader(p[0], p[1], H.w, .14, .22, h - .4, h + .42, F('#7b7468')); } }
   },
   // Mitte vom Mühlweg (zehn Fotos vom Boden, 29.12.2026): Haus mit Solardach und Unterstand, Scheune mit Glastor, Garage, Holzscheune, weißer Schuppen, Schreinerei mit Blechturm, Haus mit Steinmauer, weißes Haus; Rückseiten frei
@@ -2781,7 +2790,7 @@ const Genau = {
     D.strassen = D.strassen.filter(s => { const [x, z] = s.p; return !(s.k === 'steps' && (Math.hypot(x + 98.4, z + 171.3) < .5 || Math.hypot(x + 45.6, z + 180.1) < .5) || s.k === 'footway' && Math.hypot(x + 102.2, z + 186) < .5); });
     for (const s of D.strassen) if (Math.hypot(s.p[0] + 140.7, s.p[1] + 170.3) < .5) s.p = [-140.7, -170.3, -119.9, -172.3, -102.6, -176.9, -99.6, -178, -96.2, -178, -53, -186, -53.6, -194, -59.8, -221.6, -55.8, -224.3];
     for (const m of Object.values(this.parkmauer)) { let u = 0; const L = m.p.slice(1).reduce((s, b, i) => s + Math.hypot(b[0] - m.p[i][0], b[1] - m.p[i][1]), 0); for (const t of [...m.treppen, { u: L + 1, b: 1 }]) { const l = []; for (let k = u; k < t.u - t.b; k += 4) l.push(this.parkpunkt(m, k, .15)); l.push(this.parkpunkt(m, t.u - t.b, .15)); this.zaeune.push(l); u = t.u + t.b; if (t.podest) this.zaeune.push([-1.9, 1.9].map(s => this.parkpunkt(m, t.u + s, -3.15))); } }
-    this.klotz.push([...this.parkbrunnen, 0, 5.3, 4.7], [-163, -222, -.12, 5.2, .35], [-117, -186.4, 0, .45, .45], [-113.4, -190.5, 0, .3, .3], [-109.8, -228.6, 0, .5, .5]); this.zaeune.push([[-51.8, -203.2], [-57, -221.4]]);
+    this.klotz.push([...this.parkbrunnen, 0, 5.3, 4.7], [-163, -222, -.12, 5.2, .35], [-117, -186.4, 0, .45, .45], [-113.4, -190.5, 0, .3, .3], [-109.8, -228.6, 0, .5, .5]); this.zaeune.push([[-51.8, -203.2], [-57, -221.4]]); this.klotz.push([225.55, -142.2, .1, .15, 2.7]);
   },
   schlosspark(g, T) {
     const { wand, dach, kleb, roh, F, blob, G, W, fe, leiste, q3 } = g, { qd, beid, mit, bruch, ei, sf, oval, str, lang, richt } = T, R = zufall(1813), P0 = Welt.park, B = new Netz();
@@ -3017,7 +3026,7 @@ const Genau = {
   muehlzaun: [[[166.9, -78.2], [169.2, -78.5], [172.3, -81.9], [175.5, -85.4], [178.5, -89.8], [174.2, -91.6]], [[226.9, -122.3], [227.4, -116.7], [233.6, -117]]],
   feldmauer: [[[225.5, -108.4], [224.2, -108.2], [221.9, -96.6]], [[229.8, -108.92], [234.5, -109.47]], [[235.8, -109.63], [243, -110.4]]],
   // Hecke am Kehrweg, Zäune am Steinweg, Geländer am Bach (feste Hindernisse)
-  steinzaun: [[[133, -139.8], [135.2, -141.4], [138.3, -146], [137.8, -150.4]], [[145.4, -165.6], [146.4, -158.4], [152.6, -159.2]], [[171.2, -163.6], [171.6, -156.4], [182, -157]], [[182, -157], [192.8, -156.6], [193.4, -165]], [[200.4, -171], [200.6, -156.2], [205.4, -155.4]], [[222.9, -158.8], [221.6, -153.9], [230, -153], [241.5, -151.8]], [[191.5, -147.7], [202, -147.3], [237, -143.8], [246, -143]]],
+  steinzaun: [[[133, -139.8], [135.2, -141.4], [138.3, -146], [137.8, -150.4]], [[145.4, -165.6], [146.4, -158.4], [152.6, -159.2]], [[171.2, -163.6], [171.6, -156.4], [182, -157]], [[182, -157], [192.8, -156.6], [193.4, -165]], [[200.4, -171], [200.6, -156.2], [205.4, -155.4]], [[222.9, -158.8], [221.6, -153.9], [230, -153], [241.5, -151.8]], [[197, -147.8], [237, -143.8], [246, -143]]],
   // Neubaugebiet Schöne Aussicht (Marcs Bild vom 26.12.2026, Grundrisse aus OpenStreetMap): Fotostandort zurückgerechnet, etwa 600 m östlich; Giebel, Dächer und Fenster der Ostseiten nach Bild, Rückseiten und Höfe frei
   neubaugebiet({ wand, dach, kleb, roh, F, G, blob }) {
     const beid = (N, a, b, d, e, f) => { N.viereck(a, b, d, e, f); N.viereck(e, d, b, a, f); }, drei = (a, b, d, f) => { wand.dreieck(a, b, d, f); wand.dreieck(b, a, d, f); };
