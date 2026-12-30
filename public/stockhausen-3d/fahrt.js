@@ -104,7 +104,7 @@
   // ---------- Heißluftballon ----------
   Figuren.KUHNAH = handy ? 7 : 16; Figuren.stelleHerde(szene, Genau.pferde); Figuren.stelleBewohner(szene); Autos.NAH = handy ? 55 : 95; Autos.stelle(szene, [...Genau.autos, ...Genau.wagen]); Ballon.baue(szene, D); const griff = { hoch: false, runter: false }; let rausch;
   const ballonBlick = () => $('tausch').textContent = tx(Ballon.innen ? 'Von außen' : 'In den Korb');
-  function ballonWechsel(da) { $('ballonknoepfe').hidden = !da; $('marken').style.pointerEvents = da ? 'none' : ''; $('einheit').textContent = da ? tx('m hoch') : 'km/h'; griff.hoch = griff.runter = false; if (da) ballonBlick(); else { Ballon.ende(); fauchen(0); $('tausch').textContent = tx(WAHL[NAECHSTES[art]][2]); } }
+  function ballonWechsel(da) { if (da) $('hoehe').hidden = true; if (modus === 'flug') hm.tief = null; $('ballonknoepfe').hidden = !da; $('marken').style.pointerEvents = da ? 'none' : ''; $('einheit').textContent = da ? tx('m hoch') : 'km/h'; griff.hoch = griff.runter = false; if (da) ballonBlick(); else { Ballon.ende(); fauchen(0); $('tausch').textContent = tx(WAHL[NAECHSTES[art]][2]); } }
   function ballonfahrt() { Ballon.start(); wechsel('ballon'); sag('Ballonfahrt', handy ? 'Lehn dich zurück oder fahr selbst mit dem Knopf links' : 'Lehn dich zurück. Selbst fahren: Pfeiltasten, Leertaste = Brenner, X = sinken'); $('bild').focus(); }
   function ballonTausch() { Ballon.innen = !Ballon.innen; Ballon.gewaehlt = true; Ballon.hoch = 0; ballonBlick(); ueber = { t: 0, p: kam.position.clone(), z: kz.clone() }; $('bild').focus(); }
   // Fauchen des Brenners: leises Rauschen, selbst gerechnet
@@ -177,6 +177,14 @@
     mc.beginPath(); mc.moveTo(0, -17); mc.lineTo(12, 13); mc.lineTo(0, 6); mc.lineTo(-12, 13); mc.closePath(); mc.fillStyle = '#c8321f'; mc.fill(); mc.strokeStyle = '#fff'; mc.stroke(); };
 
   // ---------- Bewegung ----------
+  // Gokart: Höhe über dem Meer und gefahrene Höhenmeter bergauf. Erst ab einem halben Meter zählen, sonst sammeln sich kleine Buckel an
+  const hm = { auf: 0, tief: null, x: 0, z: 0 };
+  function hoehenmeter() {
+    const da = art === 'kart'; if ($('hoehe').hidden === da) $('hoehe').hidden = !da; if (!da) { hm.tief = null; hm.auf = 0; return; }
+    if (hm.tief === null || Math.hypot(f.x - hm.x, f.z - hm.z) > 12) { hm.tief = f.y; hm.auf = 0; } hm.x = f.x; hm.z = f.z; // neu hingesetzt: wieder bei 0
+    if (f.y > hm.tief + .5) { hm.auf += f.y - hm.tief; hm.tief = f.y; } else if (f.y < hm.tief) hm.tief = f.y;
+    const a = tx('Höhe') + ' ' + Math.round(f.y) + ' m', b = tx('Bergauf') + ' ' + Math.round(hm.auf) + ' m'; if ($('h-nn').textContent !== a) $('h-nn').textContent = a; if ($('h-auf').textContent !== b) $('h-auf').textContent = b;
+  }
   function fahre(dt) {
     const tp = gokart ? TEMPO : lf ? LFTEMPO : 1; let gas = 0, br = 0, lenk = 0, schnell = false, dreh = 0, ziel = 0; const hand = an('ArrowUp', 'KeyW', 'ArrowDown', 'KeyS', 'ArrowLeft', 'KeyA', 'ArrowRight', 'KeyD') || stick.id !== null;
     if (modus === 'auto' && hand) { modus = 'rad'; autos = null; $('knueppel').hidden = !handy; klingelDa(); sag(fuss ? 'Du gehst jetzt selbst' : 'Du fährst jetzt selbst'); }
@@ -198,7 +206,7 @@
     rad.position.set(f.x, f.y, f.z); rad.rotation.set(0, f.w, 0); leib.rotation.set(-f.nick, 0, -f.neig, 'XYZ'); rf.raeder.forEach(r => r.rotation.x += f.v * dt / .35); if (art === 'rad') rf.lenke(f.lenk, dt); if (fuss) schreiten(f.v, dt); else if (lf) { Loeschauto.bewege({ v: f.v, lenk: f.lenk, dreh, x: f.x, z: f.z, w: f.w }, dt); Klang.motor(0, { v: f.v, gas, quer: 0, fest, diesel: 1 }); if (Loeschauto.blau) Klang.horn(); } else if (gokart) { kart.rotation.set(-f.nick, 0, 0); Gokart.bewege(kteile, { v: f.v, lenk: f.lenk, dreh, x: f.x, z: f.z, w: f.w, fest, boden: Welt.fahrHoehe }, dt); Klang.motor(0, { v: f.v, gas, quer: dreh * f.v, fest }); } else if (gas) { f.tritt += Math.max(2.2, Math.min(9, f.v * 1.05)) * dt; treten(f.tritt); }
     if (!markenAn) { /* Markierungen aus: keine Ortsnamen, keine Stempel */ } else if (modus === 'auto') { for (const o of [...ORTE, SPORT, KASSE, HALLE]) if (autos.zuletzt?.id !== o.id && Math.hypot(o.sx - f.x, o.sz - f.z) < 6) { autos.zuletzt = o; (autos.gesehen ||= new Set()).add(o.id); sag(o.name, o.zusatz); } }
     else for (const o of ORTE) if (!gesammelt.has(o.id) && Math.hypot(o.sx - f.x, o.sz - f.z) < 5) { gesammelt.add(o.id); merke.setz('stempel', [...gesammelt]); listeNeu(); klingeln(true); sag('Stempel: ' + o.name, gesammelt.size === ORTE.length ? 'Alle ' + ORTE.length + ' Orte besucht. Glückwunsch!' : o.zusatz); }
-    $('kmh').textContent = Math.round(Math.abs(f.v) * 3.6); const nm = auf && wg.s.n || tx(nass ? 'Im Wasser' : auf ? ({ track: 'Feldweg', path: 'Pfad', footway: 'Fußweg', service: 'Zufahrt' }[wg.s.k] || 'Landstraße') : Welt.imDorf(f.x, f.z) ? 'Im Dorf' : Welt.imWald?.(f.x, f.z) ? 'Im Wald' : 'Über die Wiese'); if ($('ort').textContent !== nm) $('ort').textContent = nm;
+    hoehenmeter(); $('kmh').textContent = Math.round(Math.abs(f.v) * 3.6); const nm = auf && wg.s.n || tx(nass ? 'Im Wasser' : auf ? ({ track: 'Feldweg', path: 'Pfad', footway: 'Fußweg', service: 'Zufahrt' }[wg.s.k] || 'Landstraße') : Welt.imDorf(f.x, f.z) ? 'Im Dorf' : Welt.imWald?.(f.x, f.z) ? 'Im Wald' : 'Über die Wiese'); if ($('ort').textContent !== nm) $('ort').textContent = nm;
   }
   function kamera(dt, jetzt) {
     if (modus === 'flug') { if (flug.ruhe) flug.w += dt * .045; const v = Math.max(flug.d, 20) * dt * .6, q = (an('ArrowUp', 'KeyW') ? 1 : 0) - (an('ArrowDown', 'KeyS') ? 1 : 0), s = (an('ArrowRight', 'KeyD') ? 1 : 0) - (an('ArrowLeft', 'KeyA') ? 1 : 0); if (q || s) { flug.ruhe = false; flug.x = klemm(flug.x - Math.sin(flug.w) * q * v + Math.cos(flug.w) * s * v, Welt.rand.x0, Welt.rand.x1); flug.z = klemm(flug.z - Math.cos(flug.w) * q * v - Math.sin(flug.w) * s * v, Welt.rand.z0, Welt.rand.z1); }
