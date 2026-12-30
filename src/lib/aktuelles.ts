@@ -2,10 +2,11 @@ import { aktion, aktionLaeuft, baustelle, baustelleAktiv } from './enso';
 import { heute } from './termine';
 
 // Kacheln für „Aktuelles“ (Startseite und /aktuelles/). Nur Einträge mit aktiv() === true erscheinen.
+// mehr: zweiter Link in der Kachel (dann sind nur die Links klickbar, nicht die ganze Kachel)
 // ton: 'warnung' (gelb, z. B. Baustelle) oder 'info' (Ziegelton)
 // Abgelaufene Meldungen (aktiv() === false) erscheinen automatisch im Rückblick (/aktuelles/rueckblick/);
 // datum (JJJJ-MM-TT) bestimmt dort die Reihenfolge.
-export interface Meldung { marke: string; titel: string; text: string; href: string; linkText: string; ton: 'warnung' | 'info'; aktiv: () => boolean; datum?: string }
+export interface Meldung { marke: string; titel: string; text: string; href: string; linkText: string; ton: 'warnung' | 'info'; aktiv: () => boolean; datum?: string; mehr?: { href: string; linkText: string } }
 
 export const meldungen: Meldung[] = [
   {
@@ -24,6 +25,7 @@ export const meldungen: Meldung[] = [
     text: 'Das ganze Dorf als Spiel im Browser: Stockhausen überfliegen, zu Fuß, mit dem Fahrrad oder im Gokart durch die Straßen, mit dem Heißluftballon übers Dorf und an vielen Orten Stempel sammeln. Dazu Gokart-Rennen – am Rechner zu zweit, am Handy auf Zeit. Wer sein Haus im Spiel genauer haben möchte, schickt 5 bis 10 Fotos aus allen Ansichten an marc@ahne.de.',
     href: 'stockhausen-3d/',
     linkText: 'Spiel starten',
+    mehr: { href: 'stockhausen-3d/entstehung.html', linkText: 'So ist das Spiel entstanden' },
     ton: 'info',
     aktiv: () => heute() <= '2027-01-31',
     datum: '2027-01-31',

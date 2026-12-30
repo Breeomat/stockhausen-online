@@ -355,7 +355,7 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
   { const m = new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, shininess: 60, specular: 0x2c353c, transparent: true, opacity: .9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); m.onBeforeCompile = s => Welt.spiegel(s, 'wasser'); m.customProgramCacheKey = () => 'wasser'; Welt.mWasser = m; szene.add(new THREE.Mesh(W.geo(), m)); }
 
   // ---------- Häuser ----------
-  await pause(D.haeuser.length + ' Häuser');
+  await pause(D.haeuser.length + ' Gebäude');
   const wand = new Netz(), dach = new Netz(), fen = new Netz(), licht = new Netz(), weiss = F('#ffffff');
   const Z = { fenster: 0, tuer: 1, tor: 2, bogen: 3, stein: 4, uhr: 5 }, uvz = k => [Z[k] / 6 + .002, 1, (Z[k] + 1) / 6 - .002, 0].map((v, i) => i & 1 ? 1 - v : v);
   // Bauteil flach auf eine Wand kleben: Wandmitte + Richtung

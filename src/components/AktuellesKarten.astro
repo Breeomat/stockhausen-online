@@ -7,7 +7,14 @@ const liste = aktuelleMeldungen();
 const neuester = alleRueckblicke()[0];
 ---
 <div class="aktuelles">
-    {liste.map((m) => (
+    {liste.map((m) => m.mehr ? (
+      <div class:list={['karte meldung meldung--zwei', `meldung--${m.ton}`]}>
+        <span class="meldung__marke">{m.marke}</span>
+        <h3>{m.titel}</h3>
+        <p>{m.text}</p>
+        <div class="meldung__links"><a href={url(m.href)}>{m.linkText} →</a><a href={url(m.mehr.href)}>{m.mehr.linkText} →</a></div>
+      </div>
+    ) : (
       <a class:list={['karte meldung', `meldung--${m.ton}`]} href={url(m.href)}>
         <span class="meldung__marke">{m.marke}</span>
         <h3>{m.titel}</h3>
@@ -31,6 +38,9 @@ const neuester = alleRueckblicke()[0];
   .meldung p { margin: 0; color: var(--text-leise); }
   .meldung__marke { align-self: flex-start; padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
   .meldung__pfeil { margin-top: auto; padding-top: 0.4rem; font-weight: 600; }
+  .meldung--zwei:hover { transform: none; }
+  .meldung__links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 0 1.6rem; }
+  .meldung__links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--ziegel); }
   .meldung--warnung { background: var(--warnung); border-color: var(--warnung-rand); }
   .meldung--warnung .meldung__marke { background: var(--warnung-rand); color: #2a211c; }
   .meldung--warnung p { color: var(--warnung-text); }
