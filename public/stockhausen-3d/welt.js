@@ -108,6 +108,36 @@ Welt.spiegel = (s, art) => {
 };
 // Fluss im Dorf (Marcs Fotos vom 30.12.2026) von der Brücke am Wiesenweg bis zum Steg: gepflasterte Ufer, schmales geschwungenes Wasser mit Stromschnellen, Betonmauern, Grasbüschel.
 // Liefert die Bachlinien, die noch als einfaches Band gezeichnet werden. s = Meter ab dem Anfang der Flusslinie, v = Abstand quer (minus = Nordseite)
+// Geländestufen im Schlosspark (Marcs Fotos vom 30.12.2026): Hinter jeder Mauer aus Genau.parkmauer liegt das Gelände auf Höhe der Mauerkrone.
+// u = Meter an der Mauer entlang, n = Meter dahinter (nach oben). Gibt die neue Höhenfunktion zurück
+function parkstufen(roh0, H, D) {
+  const H0 = H.slice(), ur = Welt.parkur = (x, z) => { const u = (x + D.hx) / D.cell, v = (z + D.hz) / D.cell, i = u | 0, j = v | 0, f = u - i, g = v - j, k = j * D.nx + i; return f + g < 1 ? H0[k] + f * (H0[k + 1] - H0[k]) + g * (H0[k + D.nx] - H0[k]) : H0[k + D.nx + 1] + (1 - f) * (H0[k + D.nx] - H0[k + D.nx + 1]) + (1 - g) * (H0[k + 1] - H0[k + D.nx + 1]); }; // Gelände vor dem Absenken
+  const { hx, hz, cell, nx } = D, M = Genau.parkmauer, weich = t => { t = klemm(t, 0, 1); return t * t * (3 - 2 * t); }, park = Welt.park = {};
+  for (const k in M) { const m = M[k], S = []; let l = 0; for (let i = 1; i < m.p.length; i++) { const [a, b] = [m.p[i - 1], m.p[i]], q = Math.hypot(b[0] - a[0], b[1] - a[1]); S.push({ a, b, q, l, d: [(b[0] - a[0]) / q, (b[1] - a[1]) / q] }); l += q; }
+    const e = park[k] = { ...m, S, L: l }, seg = u => S.find(s => u <= s.l + s.q) || S.at(-1);
+    e.ort = (u, n) => { const s = seg(u), t = u - s.l, i = S.indexOf(s), r = Math.min(1.5, s.q / 2); let N = [s.d[1], -s.d[0]]; const o = t < r ? S[i - 1] : t > s.q - r ? S[i + 1] : null; if (o) { const g = .5 * (1 - (t < r ? t : s.q - t) / r); N = [N[0] * (1 - g) + o.d[1] * g, N[1] * (1 - g) - o.d[0] * g]; const c = Math.hypot(...N); N = [N[0] / c, N[1] / c]; } return [s.a[0] + s.d[0] * t + N[0] * n, s.a[1] + s.d[1] * t + N[1] * n]; };
+    const Z = Math.ceil(l) + 1, reihe = f => { const a = Array.from({ length: Z }, (_, i) => f(Math.min(i, l))), g = a.map((_, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - 4); j <= Math.min(Z - 1, i + 4); j++) { s += a[j]; c++; } return s / c; }); return u => { const i = klemm(Math.floor(u), 0, Z - 2), t = klemm(u - i, 0, 1); return g[i] * (1 - t) + g[i + 1] * t; }; };
+    e.fuss = reihe(u => roh0(...e.ort(u, -m.vor))); const krone = reihe(u => Math.min(roh0(...e.ort(u, m.tief)), roh0(...e.ort(u, -m.vor)) + m.hoch)); e.oben = u => { const f = e.fuss(u); return f + Math.max(.35, krone(u) - f) * (.15 + .85 * weich(u / 7) * weich((l - u) / m.aus)); };
+    e.nah = (x, z) => { let b = null, bd = 1e9; S.forEach((s, i) => { const t = (x - s.a[0]) * s.d[0] + (z - s.a[1]) * s.d[1]; if (t < 0 && !i || t > s.q && i === S.length - 1) return; const c = klemm(t, 0, s.q), px = x - s.a[0] - s.d[0] * c, pz = z - s.a[1] - s.d[1] * c, d = Math.hypot(px, pz); if (d < bd - 1e-6) { bd = d; const n = px * s.d[1] - pz * s.d[0]; b = [s.l + c, n < 0 ? -d : d]; } }); return b; };
+    const X = m.p.map(p => p[0]), Y = m.p.map(p => p[1]); e.box = [Math.min(...X) - m.tief - 1, Math.min(...Y) - m.tief - 1, Math.max(...X) + 6, Math.max(...Y) + 6]; }
+  // Geländepunkte hinter der Mauer absenken, damit davor nichts durch den Weg sticht (die Krone deckt sie zu)
+  for (const e of Object.values(park)) { const neu = []; for (let j = Math.floor((e.box[1] + hz) / cell); j <= (e.box[3] + hz) / cell; j++) for (let i = Math.floor((e.box[0] + hx) / cell); i <= (e.box[2] + hx) / cell; i++) { const q = e.nah(i * cell - hx, j * cell - hz); if (q && q[1] > -Math.max(4, e.vor) && q[1] < 5.7 || q && e.oben2 && q[1] > 0 && q[1] < e.oben2 + 1.4 && q[0] > 5 && q[0] < e.L - 5) neu.push([j * nx + i, e.fuss(q[0]) + (q[1] < 0 ? .1 : -.05)]); } e.neu = neu; }
+  for (const e of Object.values(park)) for (const [k, h] of e.neu) H[k] = Math.min(H[k], h);
+  for (const e of Object.values(park)) e.h = (u, n, nat, rasen) => { const o = e.oben(u);
+    if (!rasen) for (const t of e.treppen) { const s = u - t.u, a = Math.abs(s), f = e.fuss(t.u); if (t.podest) { const p = f + t.podest; if (n < 0 && n > -3.05 && a < 1.9) return p; if (n < -1.45 && n > -3.05 && a < 4.9) return Math.max(nat, p - (a - 1.9) / 3 * t.podest); if (n >= 0 && n < t.t && a < t.b) return p + (o - p) * n / t.t; } else if (n >= 0 && n < t.t && a < t.b) return f + (o - f) * n / t.t; }
+    if (n < 0 || n > e.tief) return nat;
+    if (e.oben2) { const r = ur(...e.ort(u, n)), w = weich(u / 7) * weich((e.L - u) / 7); return n < e.oben2 ? o + Math.max(0, r - o) * (1 - w) : Math.max(o, r + (Math.min(r, ur(...e.ort(u, e.oben2 + 2)), o + 1.7) - r) * (1 - weich((n - e.oben2) / (e.tief - e.oben2)))); }
+    nat = ur(...e.ort(u, n)); return Math.max(nat, e.stufe ? o : o + (nat - o) * weich((n - e.tief + 4) / 4)); };
+  const alle = Object.values(park);
+  return (x, z) => { const nat = roh0(x, z); if (x < -170 || x > -40 || z < -262 || z > -158) return nat; let h = nat; for (const e of alle) { if (x < e.box[0] || x > e.box[2] || z < e.box[1] || z > e.box[3]) continue; const q = e.nah(x, z); if (q && q[1] > -3.1 && q[1] <= e.tief) h = Math.max(h, e.h(q[0], q[1], nat)); } return h; };
+}
+// Die Rasenflächen auf den Mauerkronen, mit demselben Bodenbild wie das Gelände
+function parkrasen(roh0, D, mat, szene) {
+  for (const e of Object.values(Welt.park)) { const T = e.treppen, U = [], V = [], p = [], uv = [], ix = []; for (let u = 0; u < e.L; u += 1) U.push(u); U.push(e.L); for (const t of T) { for (const s of [-1, 1]) { const g = t.u + s * t.b, k = U.findIndex(u => Math.abs(u - g) < .5); U[k] = g; } } for (let n = 0; n < e.tief; n += .8) V.push(n); V.push(e.tief); if (e.oben2) { V.splice(V.findIndex(n => n > e.oben2), 0, e.oben2 - .02, e.oben2 + .02); } if (T[0]) V[V.findIndex(n => Math.abs(n - T[0].t) <= .41)] = T[0].t;
+    for (const u of U) for (const n of V) { const [x, z] = e.ort(u, n), nat = roh0(x, z), o = e.oben(u), h = Math.max(nat, e.h(u, n, nat, true)); p.push(x, h - (nat > h - .01 ? .12 : 0), z); uv.push((x + D.hx) / D.cell / (D.nx - 1), (z + D.hz) / D.cell / (D.nz - 1)); }
+    const m = V.length; for (let i = 0; i < U.length - 1; i++) for (let j = 0; j < m - 1; j++) { const cu = (U[i] + U[i + 1]) / 2, cn = (V[j] + V[j + 1]) / 2; if (T.some(t => Math.abs(cu - t.u) < t.b && cn < t.t)) continue; const a = i * m + j, b = a + m; ix.push(a, b, a + 1, a + 1, b, b + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); const q = new THREE.Mesh(g, mat); q.receiveShadow = true; szene.add(q); }
+}
 Welt.grasfarben = [[.13, .2, .05], [.19, .25, .07], [.27, .27, .1], [.1, .16, .05]];
 Welt.halm = (B, R, x, y, z, h, f, k = h * (.2 + R() * .5)) => { const w = R() * TAU, b = .012 + R() * .016, a = R() * TAU, c = Math.cos(w) * b, d = Math.sin(w) * b; B.dreieck([x - c, y, z - d], [x + c, y, z + d], [x + Math.cos(a) * k, y + h, z + Math.sin(a) * k], new THREE.Color(1, 1, 1)); const m = B.c.length - 9; for (let i = 0; i < 9; i++) { B.c[m + i] = f[i % 3] * (i < 6 ? .55 : 1); B.n[m + i] = i % 3 === 1 ? 1 : 0; } };
 function flussbett(D, roh, szene, W) {
@@ -175,7 +205,7 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
   // ---------- Höhen ----------
   await pause('Gelände');
   const H = new Float32Array(nx * nz); { let v = 0; for (let i = 0; i < H.length; i++) { v += D.h[i]; H[i] = v / 20; } }
-  const roh = (x, z) => {
+  let roh = (x, z) => {
     const u = klemm((x + hx) / cell, 0, nx - 1.0001), v = klemm((z + hz) / cell, 0, nz - 1.0001), i = u | 0, j = v | 0, f = u - i, g = v - j, a = H[j * nx + i + 1], b = H[(j + 1) * nx + i];
     if (f + g < 1) { const o = H[j * nx + i]; return o + f * (a - o) + g * (b - o); }
     const o = H[(j + 1) * nx + i + 1]; return o + (1 - f) * (b - o) + (1 - g) * (a - o);
@@ -203,6 +233,7 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
     const cx = t.p.filter((_, i) => !(i & 1)).reduce((a, b) => a + b) / (t.p.length / 2), cz = t.p.filter((_, i) => i & 1).reduce((a, b) => a + b) / (t.p.length / 2);
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = -hx + i * cell, z = -hz + j * cell; if (Math.abs(x - cx) < 80 && Math.abs(z - cz) < 80 && drin(x, z, t.p)) H[j * nx + i] = m - 1; }
   }
+  const roh0 = roh; roh = parkstufen(roh0, H, D);
   Welt.hoehe = roh;
 
   // ---------- Suchraster ----------
@@ -244,7 +275,8 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
     for (let tj = 0; tj < nz - 1; tj += T) for (let ti = 0; ti < nx - 1; ti += T) { const w = Math.min(T, nx - 1 - ti), h = Math.min(T, nz - 1 - tj), n = (w + 1) * (h + 1), p = new Float32Array(n * 3), q = new Float32Array(n * 3), u = new Float32Array(n * 2); let k = 0;
       for (let j = tj; j <= tj + h; j++) for (let i = ti; i <= ti + w; i++, k++) { const at = (a, b) => H[klemm(b, 0, nz - 1) * nx + klemm(a, 0, nx - 1)], x = at(i - 1, j) - at(i + 1, j), z = at(i, j - 1) - at(i, j + 1), l = Math.hypot(x, 2 * cell, z); p.set([-hx + i * cell, H[j * nx + i], -hz + j * cell], k * 3); q.set([x / l, 2 * cell / l, z / l], k * 3); u.set([i / (nx - 1), j / (nz - 1)], k * 2); }
       const s = w + 'x' + h; if (!plaene.has(s)) plaene.set(s, [1, 2].map(v => new THREE.Uint16BufferAttribute(plan(w, h, v), 1)));
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(q, 3)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setIndex(plaene.get(s)[0]); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; szene.add(m); Welt.boeden.push({ g, plan: plaene.get(s), x: -hx + (ti + w / 2) * cell, z: -hz + (tj + h / 2) * cell }); } }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(q, 3)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setIndex(plaene.get(s)[0]); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; szene.add(m); Welt.boeden.push({ g, plan: plaene.get(s), x: -hx + (ti + w / 2) * cell, z: -hz + (tj + h / 2) * cell }); }
+    parkrasen(roh0, D, mat, szene); }
   // Umland bis 9 km
   { const n = D.fn, c = D.fc, p = [], co = [], ix = []; const g1 = F('#65784a'), g2 = F('#39492c'), g3 = F('#8d865f'), f = new THREE.Color();
     const nah = (x, z) => Math.abs(x) < hx - 20 && Math.abs(z) < hz - 20;
@@ -295,7 +327,7 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
     const S = []; let l = s.s0 || 0, w0 = null; for (let i = 0; i < s.p.length - 2; i += 2) { const [a, b, c, d] = s.p.slice(i, i + 4), q = Math.hypot(c - a, d - b); if (q < .01) continue; let w = Math.atan2(d - b, c - a); if (w0 !== null) w = w0 + Math.atan2(Math.sin(w - w0), Math.cos(w - w0)); w0 = w; S.push([a, b, c, d, l, q, w]); l += q; }
     for (let k = von; k < W.a.length; k++) { const x = W.p[k * 3], z = W.p[k * 3 + 2]; let d = 1e9, u; for (const e of S) { const [m, t] = strecke(x, z, e[0], e[1], e[2], e[3]); if (m < d - .001) { d = m; u = [e, t]; } } if (!u) continue; const e = u[0]; W.u[k * 2] = 1 + e[4] + e[5] * u[1]; W.u[k * 2 + 1] = (x - e[0]) * -Math.sin(e[6]) + (z - e[1]) * Math.cos(e[6]); W.a[k] = e[6]; } }
   for (const t of teiche) { const pt = []; for (let i = 0; i < t.p.length - 2; i += 2) pt.push(new THREE.Vector2(t.p[i], t.p[i + 1])); for (const d of THREE.ShapeUtils.triangulateShape(pt, [])) W.dreieck(...d.map(i => [pt[i].x, t.y, pt[i].y]), Math.abs(t.p[0] + 112.1) < 1 ? F('#2c3322') : blau); }
-  { const m = new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, shininess: 60, specular: 0x2c353c, transparent: true, opacity: .9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); m.onBeforeCompile = s => Welt.spiegel(s, 'wasser'); m.customProgramCacheKey = () => 'wasser'; szene.add(new THREE.Mesh(W.geo(), m)); }
+  { const m = new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, shininess: 60, specular: 0x2c353c, transparent: true, opacity: .9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); m.onBeforeCompile = s => Welt.spiegel(s, 'wasser'); m.customProgramCacheKey = () => 'wasser'; Welt.mWasser = m; szene.add(new THREE.Mesh(W.geo(), m)); }
 
   // ---------- Häuser ----------
   await pause(D.haeuser.length + ' Häuser');
@@ -400,12 +432,12 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
     const s = fl(-11.6, -196.5, -42.3, -186.4, -10.5), sc = [(-11.6 - 42.3 - 45.7 - 15) / 4, (-196.5 - 186.4 - 196.3 - 206.4) / 4]; mans(sc[0], sc[1], s[2], 16.1, 5.2, tr);
     const n = fl(-36.2, -269.2, -62.9, -258.6, 10.8), nc = [(-36.2 - 62.9 - 59.8 - 32.6) / 4, (-269.2 - 258.6 - 248.4 - 258.8) / 4]; mans(nc[0], nc[1], n[2], 14.3, 5.35, tr, 0, [1, 2, 3]);
     const pv = lage(sc[0], sc[1], s[2], 11.2, 0); mans(pv[0], pv[1], s[2], 6, 6.1, tr + .3, .5); const kz = lage(pv[0], pv[1], s[2], 0, 0); wand.quader(kz[0], kz[1], s[2], .5, .9, tr + 6, tr + 8.6, F('#6b5a52'));
-    const ve = lage(pv[0], pv[1], s[2], 7.7, 0), wss = F('#f7f4ec'); wand.quader(ve[0], ve[1], s[2], 1.75, 5.6, h.lo, y + 2.4, sst); wand.quader(ve[0], ve[1], s[2], 1.85, 5.8, y + 5.5, y + 5.85, wss); for (let i = 0; i < 5; i++) { const p = lage(ve[0], ve[1], s[2], 1.6, -5.3 + i * 2.65); wand.quader(p[0], p[1], s[2], .13, .13, y + 2.4, y + 5.5, wss, false); } { const p = lage(ve[0], ve[1], s[2], 1.75, 0); wand.quader(p[0], p[1], s[2], .05, 5.7, y + 5.85, y + 6.7, wss); }
+    const ve = lage(pv[0], pv[1], s[2], 7.7, 0), wss = F('#f7f4ec'); wand.quader(ve[0], ve[1], s[2], 1.75, 5.6, h.lo, y + 1.75, sst); wand.quader(ve[0], ve[1], s[2], 1.85, 5.8, y + 5.5, y + 5.85, wss); /* Säulen, Geländer, Tür und Treppe: schlosspark in genau.js */
     // Torbau quer durch den Langbau
     wand.art = 4;
     const rz = q(37.3, 5.6), wq = dl + Math.PI / 2; wand.quader(rz[0], rz[1], wq, 6.6, 4.3, h.lo, y + 3.9, sst, false); wand.quader(rz[0], rz[1], wq, 6.55, 4.25, y + 3.9, y + 13.5, sst, false); giebel([rz[0], rz[1], wq, 6.5, 4.25], y + 13.1, y + 13.5, .6, sst, schiefer, .4, sst);
     for (const e of ecken(rz[0], rz[1], wq, 6.45, 4.05)) wand.quader(e[0], e[1], wq, .3, .3, h.lo, y + 13.5, sst, false);
-    for (const o of [1]) { const f0 = lage(rz[0], rz[1], wq, o * 6.72, 0); kleb(f0[0], f0[1], dl, 3.2, y - .3, y + 3.7, 'tor'); for (const d of [-2.4, 0, 2.4]) { const p = lage(rz[0], rz[1], wq, o * 6.72, d); kleb(p[0], p[1], dl, 1.35, y + 6.95, y + 8.8, 'stein', true); kleb(p[0], p[1], dl, 1.1, y + 11.1, y + 12.3, 'fenster', false); } } }
+    }
 
   wand.art = dach.art = 0;
 
