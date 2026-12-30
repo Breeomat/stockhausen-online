@@ -178,7 +178,7 @@ const Schoen = {
   // Die feine Darstellung zur Kamera holen: Bäume alle 10 m, Büsche dazu, Höhenbild alle 18 m
   folge(ren, szene, x, z, neu) {
     if (neu || !this.ort || Math.hypot(x - this.ort[0], z - this.ort[1]) > 10) {
-      this.ort = [x, z]; const l = [], G2 = 185; for (const b of Welt.alleBaeume) { const dx = b.x - x, dz = b.z - z; if (Math.abs(dx) < G2 && Math.abs(dz) < G2) { b.d = Math.hypot(dx, dz); if (b.d < G2) l.push(b); } } l.sort((a, b) => a.d - b.d);
+      this.ort = [x, z]; const l = [], G2 = 185; for (const b of Welt.alleBaeume) { const dx = b.x - x, dz = b.z - z; if (Math.abs(dx) < G2 && Math.abs(dz) < G2) { b.d = Math.hypot(dx, dz); if (b.d < G2) l.push(b); } } Umland.baeume(x, z, G2, l); l.sort((a, b) => a.d - b.d);
       const M = this.MITTE + this.NAH, r2 = l.length > M ? l[M].d : G2; if (l.length > M) l.length = M; const alle = [...this.nahe, ...this.fern].flat(); alle.forEach(q => q.count = 0); l.forEach((b, i) => { const p = i < this.NAH && b.d < 75 ? this.nahe[b.art ? 3 : b.nr % 3] : this.fern[b.art ? 2 : b.nr % 2]; for (const q of p) { q.setMatrixAt(q.count, b.matrix); } p[1].setColorAt(p[1].count, b.f); for (const q of p) q.count++; }); for (const q of alle) { q.visible = q.count > 0; q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; }
       this.uniform.uMitte.value.set(x, z, r2); let gebaut = 0;
       for (const c of Welt.zellen.values()) { const nah = Math.hypot(c.x - x, c.z - z) < (this.handy ? 110 : 150); if (nah && !c.fein && (neu || gebaut < 2)) { c.fein = this.zelle(c); gebaut++; } if (c.fein) c.fein.visible = nah && !!c.fein; if (c.netz) c.netz.visible = !(nah && c.fein); if (nah && !c.fein) this.ort = null; }

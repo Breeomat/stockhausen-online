@@ -544,6 +544,7 @@ const Voegel = {
 const Windkraft = {
   NABE: 160, ROTOR: 170, ORTE: [[-710, -1580], [-182, -1743], [398, -1697], [1199, -1450], [1694, -1300], [-2670, 680], [-2045, 687], [-1550, 596]],
   an: false, liste: null,
+  rampe: (d, y) => y + .5 - Math.max(0, d - 9) * .25, // Höhe des Fundaments (y = Boden am Turm) und der Schotterrampe ringsum
   // Gelände: genaue Karte, außerhalb das grobe Umland
   boden(x, z) { const D = this.D; if (Math.abs(x) <= D.hx && Math.abs(z) <= D.hz) return Welt.hoehe(x, z); if (Umland.da) { const y = Umland.hoehe(x, z); if (y !== null) return y; } const n = D.fn, a = x / D.fc + (n - 1) / 2, b = z / D.fc + (n - 1) / 2, i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, h = (p, q) => D.fern[q * n + p]; return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v; },
   baue() {
@@ -564,12 +565,13 @@ const Windkraft = {
   schalte(an = !this.an) { this.an = an; if (an && !this.liste) this.baue(); if (this.gruppe) this.gruppe.visible = an; for (const m of [...Welt.stoffe, Schoen.baumstoff]) if (m) m.needsUpdate = true; this.lichtung(); return an; },
   // Höhe, Bauplatz und Zufahrt nach dem Laden des Umlands
   umland() {
-    if (!this.liste || !Umland.da || this.fertig) return; this.fertig = true; const f = new THREE.Color('#a39c8d'), h = (x, z) => Umland.hoehe(x, z) + .3;
-    this.liste.forEach((w, i) => { const [x, z] = this.ORTE[i], y = this.boden(x, z), N = new Netz(), e = Umland.D.wind[i], q = (r, k) => { const a = x + Math.cos(k / 24 * TAU) * r, b = z + Math.sin(k / 24 * TAU) * r; return [a, h(a, b), b]; }; w.g.position.y = y; N.art = 5; for (const [a, b] of [[7, 14], [14, 22], [22, 30]]) for (let k = 0; k < 24; k++) N.viereck(q(a, k), q(a, k + 1), q(b, k + 1), q(b, k), f);
-      const L = Math.hypot(e[0] - x, e[1] - z) || 1, ux = (e[0] - x) / L, uz = (e[1] - z) / L, n = Math.ceil(L / 6); for (let k = 0; k < n; k++) { const p = (t, s) => { const a = x + ux * L * t / n - uz * 2.3 * s, b = z + uz * L * t / n + ux * 2.3 * s; return [a, h(a, b), b]; }; if (L * k / n > 25) N.viereck(p(k, 1), p(k + 1, 1), p(k + 1, -1), p(k, -1), f); }
-      w.platz = new THREE.Mesh(N.geo(), stoff({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }, 2)); this.gruppe.add(w.platz); }); this.lichtung();
+    if (!this.liste || !Umland.da || this.fertig) return; this.fertig = true; const f = new THREE.Color('#a39c8d'), h = (x, z) => Welt.hoehe(x, z) + .12; // Bauplatz: am Hang führt eine flache Schotterrampe auf das Fundament
+   
+    this.liste.forEach((w, i) => { const [x, z] = this.ORTE[i], y = this.boden(x, z), N = new Netz(), e = Umland.D.wind[i], q = (r, k) => { const a = x + Math.cos(k / 40 * TAU) * r, b = z + Math.sin(k / 40 * TAU) * r; return [a, Math.max(h(a, b), this.rampe(r, y) - .02), b]; }; w.g.position.y = y; N.art = 7; for (let a = 7; a < 29.9; a += 2.3) for (let k = 0; k < 40; k++) N.viereck(q(a, k), q(a, k + 1), q(a + 2.3, k + 1), q(a + 2.3, k), f);
+      const L = Math.hypot(e[0] - x, e[1] - z) || 1, ux = (e[0] - x) / L, uz = (e[1] - z) / L; if (L > 29) { Welt.band(N, [e[0], e[1], x + ux * 28, z + uz * 28], 4.6, .12, f, null, Welt.hoehe); Welt.kappe(N, e[0], e[1], 2.3, .115, f, Welt.hoehe); }
+      w.platz = new THREE.Mesh(N.geo(), Welt.wegstoff); w.platz.receiveShadow = true; this.gruppe.add(w.platz); }); this.lichtung();
   },
-  lichtung() { this.ORTE.forEach((o, i) => { const an = this.an && this.aktiv[i]; if (this.liste?.[i].platz) this.liste[i].platz.visible = an; for (const t of Umland.platzbaeume?.[i] || []) t.visible = !an; }); },
+  lichtung() { this.ORTE.forEach((o, i) => { const an = this.an && this.aktiv[i]; if (this.liste?.[i].platz) this.liste[i].platz.visible = an; for (const t of Umland.platzbaeume?.[i] || []) t.visible = !an; }); Schoen.ort = null; },
   // ---------- Schatten der Windräder: Zusatz für alle Oberflächen (aus stoff und baumbilder). Gerechnet wie in echt: Strahl zur Sonne gegen Turm und drei Flügel, die Sonne ist .53 Grad breit, darum wird der Schatten mit der Entfernung weicher und schwächer ----------
   uni: { uWP: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uWR: { value: Array.from({ length: 8 }, () => new THREE.Vector3()) }, uWS: { value: null }, uWV: { value: 1 } }, // uWV: 1 = „Schatten deutlich“ (kräftiger, dämpft auch das Himmelslicht), 0 = wie in echt
   schatten(s, ort, baum) { // baum: nur an den vier Ecken des Baumbilds rechnen, das spart viel
@@ -599,7 +601,7 @@ const Windkraft = {
   setze(i, an) { this.aktiv[i] = an; if (this.liste) this.liste[i].g.visible = an; this.lichtung(); this.zeichne(); },
   async oeffne() {
     const $ = i => document.getElementById(i), c = $('w-bild'); $('windwahl').hidden = false; $('windwahl').scrollTop = 0;
-    if (!this.bereit) { this.bereit = true; const box = $('w-einzeln'); this.ORTE.forEach((o, i) => { const b = document.createElement('button'); b.textContent = i + 1; b.setAttribute('aria-label', tx('Windrad') + ' ' + (i + 1)); b.onclick = () => this.setze(i, !this.aktiv[i]); box.append(b); });
+    if (!this.bereit) { this.bereit = true; const box = $('w-einzeln'); this.ORTE.forEach((o, i) => { const b = document.createElement('button'); b.textContent = i + 1; b.setAttribute('aria-label', tx('Windrad') + ' ' + (i + 1)); b.onclick = () => this.setze(i, !this.aktiv[i]); box.append(b); const h = b.cloneNode(true); h.setAttribute('aria-label', tx('Hinfahren zu Windrad') + ' ' + (i + 1)); h.onclick = () => this.hin?.(i); $('w-hin').append(h); });
       $('w-alle').onclick = () => this.ORTE.forEach((o, i) => this.setze(i, true)); $('w-keine').onclick = () => this.ORTE.forEach((o, i) => this.setze(i, false)); $('w-zu').onclick = () => { this.schliesse(); this.blick?.(this.ORTE.filter((o, i) => this.aktiv[i])); };
       const treffer = e => { const r = c.getBoundingClientRect(), k = this.K; if (!k) return -1; let b = -1, m = 30; this.ORTE.forEach(([x, z], i) => { const d = Math.hypot((x - k.x[0]) / (k.x[1] - k.x[0]) * r.width - e.clientX + r.left, (z - k.z[0]) / (k.z[1] - k.z[0]) * r.height - e.clientY + r.top); if (d < m) { m = d; b = i; } }); return b; };
       c.onclick = e => { const i = treffer(e); if (i >= 0) this.setze(i, !this.aktiv[i]); }; c.onpointermove = e => { c.style.cursor = treffer(e) >= 0 ? 'pointer' : ''; }; addEventListener('resize', () => { if (!$('windwahl').hidden) this.zeichne(); });
