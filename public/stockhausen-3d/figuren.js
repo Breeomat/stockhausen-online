@@ -585,7 +585,7 @@ const Leute = {
   },
   neu(name, szene) { // Figur, füllt sich nach dem Laden
     const m = { g: new THREE.Group(), da: false, q: Array.from({ length: 22 }, () => new THREE.Quaternion()), ort: new THREE.Vector3() }; szene.add(m.g);
-    Promise.all([this.netz(name), this.clips()]).then(([d, c]) => { const B = d.ruhe.map(() => new THREE.Bone()), inv = d.ruhe.map(r => r.clone().invert()); d.ruhe.forEach((r, i) => { const v = d.eltern[i], l = v < 0 ? r : inv[v].clone().multiply(r); l.decompose(B[i].position, B[i].quaternion, B[i].scale); B[i].scale.set(1, 1, 1); (v < 0 ? m.g : B[v]).add(B[i]); }); const o = new THREE.SkinnedMesh(d.geo, d.stoff); o.castShadow = o.receiveShadow = true; o.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .9, 0), 1.4); m.g.add(o); o.bind(new THREE.Skeleton(B, inv), new THREE.Matrix4()); m.B = B; m.eltern = d.eltern; m.clip = c[d.art]; m.hoch = d.ruhe[0].elements[13]; m.weit = m.clip.geht.weit * m.hoch; m.da = true; }).catch(() => { m.kaputt = true; });
+    Promise.all([this.netz(name), this.clips()]).then(([d, c]) => { const B = d.ruhe.map(() => new THREE.Bone()), inv = d.ruhe.map(r => r.clone().invert()); d.ruhe.forEach((r, i) => { const v = d.eltern[i], l = v < 0 ? r : inv[v].clone().multiply(r); l.decompose(B[i].position, B[i].quaternion, B[i].scale); B[i].scale.set(1, 1, 1); (v < 0 ? m.g : B[v]).add(B[i]); }); const o = new THREE.SkinnedMesh(d.geo, d.stoff); o.castShadow = o.receiveShadow = true; o.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .9, 0), 1.4); m.g.add(o); o.bind(new THREE.Skeleton(B, inv), new THREE.Matrix4()); m.B = B; m.eltern = d.eltern; m.clip = c[d.art]; m.hoch = d.ruhe[0].elements[13]; m.hoehen = d.ruhe.map(r => r.elements[13]); m.weit = m.clip.geht.weit * m.hoch; m.da = true; }).catch(() => { m.kaputt = true; });
     return m;
   },
   // mix: [[Bewegung, Zeit in s, Gewicht], …] zu einer Haltung mischen
@@ -599,6 +599,18 @@ const Leute = {
   // Gelenk j zusätzlich im Raum der Figur drehen
   drehe(m, j, e) { const P = (this.hq ||= new THREE.Quaternion()).identity(); for (let v = m.eltern[j]; v >= 0; v = m.eltern[v]) P.premultiply(m.B[v].quaternion); const q = new THREE.Quaternion().setFromEuler(e); m.B[j].quaternion.premultiply(P.clone().invert().multiply(q).multiply(P)); },
   blick(m, w, nick = 0) { if (Math.abs(w) + Math.abs(nick) < .01) return; const e = this.he ||= new THREE.Euler(0, 0, 0, 'YXZ'); this.drehe(m, 4, e.set(nick * .4, w * .4, 0)); this.drehe(m, 5, e.set(nick * .6, w * .6, 0)); },
+  // Rennen: Gelenkwinkel in Grad über einen Doppelschritt, 0 = Fuß setzt auf (Oberschenkel nach vorn, Knie gebeugt, Fußspitze hoch)
+  LAUF: { huefte: [[0, 32], [.1, 24], [.2, 5], [.35, -22], [.48, -8], [.62, 28], [.78, 52], [.9, 46]], knie: [[0, 14], [.1, 38], [.2, 34], [.35, 14], [.5, 72], [.62, 104], [.75, 88], [.88, 38]], fuss: [[0, 6], [.15, 18], [.35, -26], [.5, -16], [.7, 2], [.85, 8]] },
+  kurve(l, u) { u -= Math.floor(u); const n = l.length, i = l.findLastIndex(q => q[0] <= u), a = l[(i + n - 1) % n][1], b = l[i], c = l[(i + 1) % n], d = l[(i + 2) % n][1], t = (u - b[0]) / ((c[0] + (i + 1 === n ? 1 : 0)) - b[0]); return b[1] + .5 * t * (c[1] - a + t * (2 * a - 5 * b[1] + 4 * c[1] - d + t * (3 * (b[1] - c[1]) + d - a))); },
+  // Figur des Spielers zu Fuß: v = Tempo in m/s, bis etwa 2,5 gehen, darüber rennen
+  schreite(m, v, dt) {
+    const s = m.s ||= { ph: 0, gang: 0, lauf: 0, zeit: 0 }, t = Math.abs(v), zu = (a, b, k) => a + (b - a) * (1 - Math.exp(-dt * k)); s.gang = zu(s.gang, klemm(t / .8, 0, 1), 9); s.lauf = zu(s.lauf, klemm((t - 2.5) / 1.3, 0, 1), 7); s.zeit += dt; const L = s.lauf, G = s.gang * (1 - L), c = m.clip.geht; s.ph += v * dt / (m.weit * (1 + .18 * klemm(t - 1.1, 0, 1)) * (1 - L) + 2.8 * L);
+    this.haltung(m, [['geht', s.ph * c.n * c.s, G], ['steht', s.zeit, 1 - G]]); if (L < .01) return;
+    const e = this.hl ||= new THREE.Euler(), g = Math.PI / 180 * L, x = (j, w, y = 0, z = 0) => this.drehe(m, j, e.set(w * g, y * g, z * g)), w0 = Math.sin((s.ph + .05) * TAU); x(0, 7, -7 * w0); x(2, 3, 14 * w0); x(4, -6, -7 * w0);
+    for (const [o, u, q] of [[10, s.ph, 1], [18, s.ph + .5, -1]]) { const h = this.kurve(this.LAUF.huefte, u), k = this.kurve(this.LAUF.knie, u), f = this.kurve(this.LAUF.fuss, u); x(o, -h - 7); x(o + 1, k); x(o + 2, -f); const a = -Math.cos((u + .02) * TAU) * 34; x(o - 3, -a + 12, 0, -q * 4); x(o - 2, -88 - .25 * a, 0, 0); }
+    // Hüfte so hoch, dass der tiefere Fuß den Boden berührt, in der Flugphase etwas darüber
+    m.g.updateMatrixWorld(true); const V = this.hv ||= new THREE.Vector3(), R = m.fuesse ||= [12, 13, 20, 21].map(j => [j, m.hoehen[j]]); let tief = 9; for (const [j, h] of R) tief = Math.min(tief, m.g.worldToLocal(V.setFromMatrixPosition(m.B[j].matrixWorld)).y - h); const u = s.ph * 2 - .84; m.B[0].position.y += (-tief + .05 * Math.max(0, Math.cos(u * TAU))) * L;
+  },
   stelle(szene, handy) { this.szene = szene; this.handy = handy; const R = zufall(3012); this.liste = this.LISTE.map((l, i) => ({ ...l, i, m: null, x: l.p[0], z: l.p[1], w: 0, k: 1, hin: 1, rest: R() * 6, v: 0, ph: R(), zeit: R() * 9, winkt: -1, pause: 0, um: 0, gang: 0, wink: 0, seh: 0, R })); },
   // gaeste wie bei Figuren.bewohne. aus = niemand da (Rennen)
   bewege(dt, gaeste, kam, aus) {
