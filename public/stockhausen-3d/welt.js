@@ -516,7 +516,7 @@ const Umland = {
   // ---------- Hinausfahren (30.12.2026): Höhe, Wege und Hindernisse gelten auch außerhalb der genauen Karte ----------
   verbinde(dorf) {
     const D = this.D, { X, Z } = this, wegR = this.wegR = new Raster(24), hausR = new Raster(24), alt = { hoehe: Welt.hoehe, weg: Welt.weg, nass: Welt.nass, stoss: Welt.stoss, imHaus: Welt.imHaus, fahrHoehe: Welt.fahrHoehe }, W = Windkraft, innen = Welt.innen;
-    for (const [art, li] of [['str', D.str], ['feld', D.feld]]) for (const [b, ...p] of li) { const s = { b, p, k: art === 'feld' ? 'track' : b > 4.9 ? 'secondary' : 'unclassified', s: art === 'str' ? 1 : 0 }; for (let i = 0; i < p.length - 2; i += 2) { const [a, c, d, e] = p.slice(i, i + 4); wegR.rein(Math.min(a, d) - 6, Math.min(c, e) - 6, Math.max(a, d) + 6, Math.max(c, e) + 6, { a, b: c, c: d, d: e, s, i }); } }
+    const namen = new Map(D.name); for (const [art, li] of [['str', D.str], ['feld', D.feld]]) for (const [nr, [b, ...p]] of li.entries()) { const s = { b, p, k: b < 3 ? 'track' : b < 4 ? 'service' : b > 4.9 ? 'secondary' : 'unclassified', s: art === 'str' ? 1 : 0, n: art === 'str' && namen.get(nr) || 0 }; for (let i = 0; i < p.length - 2; i += 2) { const [a, c, d, e] = p.slice(i, i + 4); wegR.rein(Math.min(a, d) - 6, Math.min(c, e) - 6, Math.max(a, d) + 6, Math.max(c, e) + 6, { a, b: c, c: d, d: e, s, i }); } }
     for (const [x, z, w, lu, lv] of D.haus) { const r = Math.hypot(lu, lv) + 3; hausR.rein(x - r, z - r, x + r, z + r, { x, z, c: Math.cos(w), s: Math.sin(w), lu, lv }); }
     Welt.rand = { x0: X[0] + 80, x1: X.at(-1) - 80, z0: Z[0] + 80, z1: Z.at(-1) - 80 };
     Welt.hoehe = (x, z) => innen(x, z) ? alt.hoehe(x, z) : this.hoehe(x, z) ?? alt.hoehe(x, z);
