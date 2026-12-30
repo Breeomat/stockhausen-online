@@ -34,7 +34,7 @@ const Ballon = {
     const glut = (f, o) => new THREE.MeshBasicMaterial({ color: f, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }), zunge = (r, h) => new THREE.LatheGeometry([[.35, 0], [.8, .08], [1, .22], [.92, .4], [.66, .62], [.34, .82], [.01, 1]].map(q => new THREE.Vector2(q[0] * r, q[1] * h)), 20); this.flamme = new THREE.Group(); this.flamme.position.y = 2.66; g.add(this.flamme); for (const s of [-1, 1]) for (const [r, h, f, o] of [[.25, 2.6, '#ff6a14', .4], [.17, 1.9, '#ffb03a', .55], [.09, 1.1, '#fff0c0', .85], [.11, .45, '#4d8dff', .6]]) netz(zunge(r, h), glut(f, o), s * .16, 0, 0, this.flamme).castShadow = false;
     // zwei Mitfahrende, nur von außen zu sehen: eine Person hält sich am Rand fest, die andere winkt
     this.leute = new THREE.Group(); g.add(this.leute); const S = c => F.stoff(c), V = F.V, mit = (x, z, w, o) => { const m = F.mensch({ haut: S('#d9a27e'), schuh: S('#33383e'), hose: S('#39424e'), ...o }); m.g.position.set(x, .1, z); m.g.rotation.y = w; this.leute.add(m.g); m.arme.forEach(a => F.armZu(a, V(a.q * .21, .2, .4), V(a.q * .7, -.6, -.1))); return m; };
-    mit(-.3, .22, 0, { jacke: S('#c8321f'), haar: S('#5a3d2a'), hut: S('#ffcc00'), kopf: 'kappe' }); this.winker = mit(.3, 0, Math.PI / 2, { jacke: S('#2f5f8c'), haar: S('#8a5a2c'), kopf: 'haar' });
+    mit(-.3, .22, 0, { jacke: S('#c8321f'), haar: S('#5a3d2a'), hut: S('#ffcc00'), kopf: 'kappe' }); this.alt = [...this.leute.children]; this.winker = mit(.3, 0, Math.PI / 2, { jacke: S('#2f5f8c'), haar: S('#8a5a2c'), kopf: 'haar' });
     const v = new THREE.CatmullRomCurve3(this.WEG.map(([x, z, h]) => new THREE.Vector3(x, h, z)), false, 'centripetal'); v.arcLengthDivisions = 1500; this.kurve = v; this.lang = v.getLength();
   },
   // Höhenraster aus Bäumen und Häusern: darüber muss der Ballon bleiben
@@ -75,9 +75,16 @@ const Ballon = {
     this.h = this.y - boden; this.unten = this.h < .4; if (this.unten) { this.v = this.auto ? this.v : 0; if (!alt && !this.auto) meldung = 'gelandet'; } this.feuer += ((this.an ? 1 : 0) - this.feuer) * Math.min(1, dt * 9); this.dreh += dt * (this.unten ? 0 : .02); return meldung;
   },
   fertig() { return this.s >= this.lang - .5; },
+  // Realistische Mitfahrende: die Figur des Spielers hält sich am Rand fest, eine Frau winkt
+  fahrgaeste(t) {
+    const dt = Math.min(.1, t - (this.tg || t)), V = Figuren.V, [ma, fr] = this.gaeste ||= [{}, {}]; this.tg = t;
+    const m = Leute.sorge(ma, 'mensch-12', this.leute, dt), f = Leute.sorge(fr, 'mensch-3', this.leute, dt);
+    if (m) { this.alt[0].visible = false; m.g.position.set(-.4, .1, .27); Leute.haltung(m, [['steht', t, 1]]); Leute.drehe(m, 1, new THREE.Euler(.1, 0, 0)); Leute.raum(m); Leute.blick(m, .35 * Math.sin(t * .23), .12); Leute.raum(m); for (const s of [1, -1]) Leute.greife(m, s, V(s * .2, 1.03, .425), V(-s, 0, 0), V(0, -.5, 1), V(s * .7, -.6, -.3)); }
+    if (f) { this.winker.g.visible = false; f.g.position.set(.38, .1, -.05); f.g.rotation.y = Math.PI / 2; const c = f.clip.winkt, u = t % 9, l = c.n * c.s, w = klemm(Math.min(u, l - u) * 2.5, 0, 1); Leute.haltung(f, [['steht', t, 1 - w], ['winkt', Math.min(u, l), w]]); }
+  },
   zeichne(jetzt) {
     const t = jetzt / 1000, w = this.unten ? 0 : .012; this.g.position.set(this.x, this.y, this.z); this.g.rotation.set(Math.sin(t * .7) * w, this.w, Math.cos(t * .55) * w); this.huelle.rotation.y = this.dreh - this.w; /* Korb dreht mit der Fahrtrichtung, dann steht kein Pfosten im Blick */ const f = this.feuer; this.flamme.visible = f > .05; this.flamme.scale.set(.8 + .2 * f, f * (.9 + .14 * Math.sin(t * 41) + .08 * Math.sin(t * 67)), .8 + .2 * f);
-    const k = Welt.zeitart; this.stoff.emissiveIntensity = k === 'nacht' ? .12 + f * (.95 + .08 * Math.sin(t * 37)) : k === 'abend' ? .05 + f * .4 : f * .1; this.leute.visible = !this.innen; if (!this.innen) Figuren.armZu(this.winker.arme[0], Figuren.V(-.34 + .1 * Math.sin(t * 5), .9, .12), Figuren.V(-1, -.3, 0));
+    const k = Welt.zeitart; this.stoff.emissiveIntensity = k === 'nacht' ? .12 + f * (.95 + .08 * Math.sin(t * 37)) : k === 'abend' ? .05 + f * .4 : f * .1; this.leute.visible = !this.innen; if (!this.innen) this.fahrgaeste(t); if (!this.innen) Figuren.armZu(this.winker.arme[0], Figuren.V(-.34 + .1 * Math.sin(t * 5), .9, .12), Figuren.V(-1, -.3, 0));
   },
   kamera(kp, kz) {
     const w = this.w + this.blick, sx = Math.sin(w), sz = Math.cos(w);
