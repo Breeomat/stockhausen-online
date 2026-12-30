@@ -19,6 +19,16 @@ export const meldungen: Meldung[] = [
     datum: baustelle.bis ?? undefined,
   },
   {
+    marke: 'Neu',
+    titel: 'Stockhausen in 3D',
+    text: 'Das ganze Dorf als Spiel im Browser: Stockhausen überfliegen, zu Fuß, mit dem Fahrrad oder im Gokart durch die Straßen, mit dem Heißluftballon übers Dorf und an vielen Orten Stempel sammeln. Dazu Gokart-Rennen – am Rechner zu zweit, am Handy auf Zeit. Wer sein Haus im Spiel genauer haben möchte, schickt 5 bis 10 Fotos aus allen Ansichten an marc@ahne.de.',
+    href: 'stockhausen-3d/',
+    linkText: 'Spiel starten',
+    ton: 'info',
+    aktiv: () => heute() <= '2027-01-31',
+    datum: '2027-01-31',
+  },
+  {
     marke: 'Tante Enso',
     titel: 'Das Lädchen wird ein Tante-Enso-Laden',
     text: `${aktion.stand} Teilhaber – das Ziel von ${aktion.ziel} ist erreicht. Das Lädchen in der Welzgasse wird ein Tante-Enso-Laden in der Farbe „Weinrot“, Betreiber bleibt die Gemeinschaft Altenschlirf.${aktionLaeuft() ? ` Mitmachen geht noch bis ${aktion.fristText}.` : ' Wichtig für Teilhaber: Die Tante-Enso-Karte muss man selbst beantragen.'}`,
