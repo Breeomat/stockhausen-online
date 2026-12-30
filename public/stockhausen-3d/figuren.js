@@ -28,7 +28,6 @@ const Figuren = {
 
   // ---------- Mensch: Hüfte in 0/0/0 von leib, Blick nach +z. o: Stoffe jacke, hose, haut, haar, schuh, hut; kopf 'kappe', 'helm' oder 'haar'; rucksack ----------
   mensch(o) {
-    if (o.echt) return this.echt(o);
     const F = this, g = new THREE.Group(), leib = F.gruppe(g, 0, .9, 0), ober = F.gruppe(leib), hell = F.stoff('#f2f0ea'), dunkel = F.stoff('#1d2024'), stehend = (e, m, q, n) => { const k = F.huelle(e, m, q, n); k.rotation.x = -Math.PI / 2; return k; };
     stehend(leib, o.hose, [[-.11, .2, .17], [-.06, .3, .22], [.02, .335, .235, .004], [.09, .315, .215]], 2.4);
     stehend(ober, o.jacke, [[.03, .315, .225], [.06, .34, .24], [.18, .325, .228], [.32, .365, .24, .004], [.43, .39, .215, .006], [.51, .31, .165, .008], [.565, .16, .13, .006], [.58, .12, .115, .004]], 2.4);
@@ -54,28 +53,6 @@ const Figuren = {
     if (o.kopf === 'helm') this.helm(k, o.hut);
   },
   helm(k, hut) { const F = this; const g = new THREE.SphereGeometry(1, 44, 22, 0, TAU, 0, Math.PI * .53), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = 1 + .05 * Math.max(0, Math.cos(x * 15)) * Math.max(0, y); p.setXYZ(i, x * .126 * r, y * .118 * r + (z < 0 ? -.02 * z * z : 0), z * .158 * r); } g.computeVertexNormals(); F.add(k, g, hut, 0, .045, -.006); for (const x of [-.055, 0, .055]) F.schlauch(k, F.stoff('#26292d'), [[x, .118, .1, .008], [x * 1.05, .163, .02, .0095], [x, .142, -.1, .008]], 8, 6); const r = F.add(k, new THREE.TorusGeometry(1, .05, 8, 44), F.stoff('#26292d'), 0, .04, -.006, .126, .158, .1); r.rotation.x = Math.PI / 2; for (const q of [-1, 1]) F.schlauch(k, F.stoff('#26292d'), [[q * .108, .035, .012, .004], [q * .1, -.05, .025, .004], [q * .045, -.118, .055, .004], [0, -.13, .062, .004]], 6, 5); },
-  // ---------- Figur nach Bildvorlage: ein Netz mit weichen Gelenken (figur.json, Oberfläche figur.jpg, siehe werkzeug/figur) ----------
-  // Aufbau der Gelenke wie bei mensch, darum gehen Laufen, Radfahren und Winken gleich. Das Netz kommt nach, sobald es geladen ist.
-  echt(o) {
-    const F = this, V = F.V, g = new THREE.Group(), leib = F.gruppe(g, 0, .9, 0), ober = F.gruppe(leib), kopf = F.gruppe(ober, 0, .67, 0), S = [.165, 1.41, -.03], E = [.227, 1.13, -.062], H = [.244, .905, .04], a = Math.hypot(...S.map((x, i) => E[i] - x)), b = Math.hypot(...E.map((x, i) => H[i] - x));
-    const beine = [-1, 1].map(q => { const h = F.gruppe(leib, q * .093, 0, 0), n = F.gruppe(h, 0, -.43, 0), f = F.gruppe(n, 0, -.4, 0); return { h, n, f, q }; }), arme = [-1, 1].map(q => { const h = F.gruppe(ober, q * S[0], S[1] - .9, S[2]), n = F.gruppe(h, 0, -a, 0), fi = F.gruppe(n, 0, -b - .085, 0); h.rotation.z = q * .2; fi.rotation.z = -q * .4; return { h, n, fi, q, a, b: b + .06 }; });
-    if (o.kopf === 'helm') { const k = F.gruppe(kopf, 0, .105, .03); k.scale.set(.86, .98, .92); F.helm(k, o.hut); } Gokart.fasse(g);
-    const ab = V(0, -1, 0), ruhe = (x, y, z, r) => new THREE.Matrix4().compose(V(x, y, z), r || new THREE.Quaternion(), V(1, 1, 1)).invert(), arm = (q, A, B, C = A) => ruhe(q * C[0], C[1], C[2], new THREE.Quaternion().setFromUnitVectors(ab, V(q * (B[0] - A[0]), B[1] - A[1], B[2] - A[2]).normalize()));
-    const knochen = [leib, ober, kopf, arme[0].h, arme[0].n, arme[1].h, arme[1].n, beine[0].h, beine[0].n, beine[0].f, beine[1].h, beine[1].n, beine[1].f, arme[0].fi, arme[1].fi], K = H.map((x, i) => x + (x - E[i]) / b * .085), inv = [ruhe(0, .9, 0), ruhe(0, .9, 0), ruhe(0, 1.57, 0), ...[-1, 1].flatMap(q => [arm(q, S, E), arm(q, E, H)]), ...[-1, 1].flatMap(q => [ruhe(q * .093, .9, 0), ruhe(q * .093, .47, 0), ruhe(q * .093, .07, 0)]), ...[-1, 1].map(q => arm(q, E, H, K))];
-    F.ladeFigur().then(d => { const m = new THREE.SkinnedMesh(d.geo, d.stoff); m.name = 'figur'; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; g.add(m); m.bind(new THREE.Skeleton(knochen, inv), new THREE.Matrix4()); }).catch(() => { });
-    return { g, leib, ober, kopf, beine, arme };
-  },
-  // Unterarm um die eigene Achse drehen, bis die Handfläche nach N zeigt (im Raum von ober), und Finger krümmen
-  dreheHand(a, N, finger) { const V = this.V, y = V(0, 1, 0).applyQuaternion(a.n.quaternion).applyQuaternion(a.h.quaternion), x = N.multiplyScalar(-a.q).addScaledVector(y, -N.dot(y)).normalize(); a.n.quaternion.copy(a.h.quaternion).invert().multiply(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y)))); a.fi.rotation.z = -a.q * finger; },
-  ladeFigur() {
-    return this.figurDaten ||= (async () => {
-      const klein = matchMedia('(pointer:coarse)').matches || innerWidth < 720, hole = async () => { const a = await fetch('figur.json'); if (!a.ok) throw 0; return Promise.all([a.json().then(j => Uint8Array.from(atob(j.netz), c => c.charCodeAt(0)).buffer), new THREE.TextureLoader().loadAsync(klein ? 'figur-klein.jpg' : 'figur.jpg')]); };
-      let r; for (let i = 0; !r; i++) try { r = await hole(); } catch (e) { if (i > 3) { this.figurDaten = null; throw e; } await new Promise(q => setTimeout(q, 2000 * (i + 1))); }
-      const [b, map] = r, [n, m] = new Uint32Array(b, 0, 2), geo = new THREE.BufferGeometry(); let o = 8; const nimm = (T, l) => { const x = new T(b, o, l); o += x.byteLength; return x; }, p = nimm(Int16Array, n * 3), P = new Float32Array(n * 3); for (let i = 0; i < P.length; i++) P[i] = p[i] / 30000 + (i % 3 === 1 ? .9 : 0);
-      geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(nimm(Uint16Array, n * 2), 2, true)); geo.setIndex(new THREE.BufferAttribute(nimm(Uint16Array, m * 3), 1)); geo.setAttribute('normal', new THREE.BufferAttribute(nimm(Int8Array, n * 3), 3, true)); geo.setAttribute('skinIndex', new THREE.BufferAttribute(nimm(Uint8Array, n * 4), 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(nimm(Uint8Array, n * 4), 4, true));
-      map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; return { geo, stoff: new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, color: new THREE.Color(1.22, 1.22, 1.22) }) };
-    })();
-  },
   // Arm zum Ziel (im Raum von ober) beugen; pol = Richtung, in die der Ellbogen zeigt
   armZu(arm, ziel, pol) { const V = this.V, S = arm.h.position, d = ziel.clone().sub(S), l = Math.min(d.length(), (arm.a || .28) + (arm.b || .27) - .005), a = arm.a || .28, b = arm.b || .27; d.normalize(); const x = (a * a - b * b + l * l) / 2 / l, h = Math.sqrt(Math.max(0, a * a - x * x)), p = pol.clone().addScaledVector(d, -pol.dot(d)).normalize(), e = d.clone().multiplyScalar(x).addScaledVector(p, h), u = d.clone().multiplyScalar(l).sub(e).normalize(), ab = V(0, -1, 0); arm.h.quaternion.setFromUnitVectors(ab, e.clone().normalize()); arm.n.quaternion.copy(arm.h.quaternion).invert().multiply(new THREE.Quaternion().setFromUnitVectors(ab, u)); },
   // Bein zum Knöchel (im Raum von leib), Fuß mit Neigung fuss
@@ -101,7 +78,7 @@ const Figuren = {
     for (const s of [-1, 1]) F.schlauch(dreh, rot, [[s * .03, .67, .425, .014], [s * .043, .55, .478, .012], [s * .048, .35, .56, .0095]].map(L), 12); F.stab(dreh, chrom, L([-.035, .68, .42]), L([.035, .68, .42]), .016); F.stab(dreh, chrom, L([0, .8, .376]), L([0, 1, .33]), .013); F.schlauch(dreh, chrom, [[-.29, 1.02, .2, .0105], [-.2, 1.04, .29, .0105], [-.06, 1.0, .335, .0115], [.06, 1.0, .335, .0115], [.2, 1.04, .29, .0105], [.29, 1.02, .2, .0105]].map(L), 12, 8); for (const s of [-1, 1]) { F.stab(dreh, gummi, L([s * .232, 1.036, .265]), L([s * .298, 1.018, .19]), .0165, .0165, 16); F.schlauch(dreh, chrom, [[s * .2, 1.035, .3, .005], [s * .235, 1.01, .305, .005], [s * .285, 1.0, .235, .005]].map(L), 8); F.schlauch(dreh, dunkel, [[s * .19, 1.03, .3, .0032], [s * .09, .96, .43, .0032], [0, .8, .425, .0032]].map(L), 6, 6); }
     const bl = blech(dreh, .372, Math.PI * .3, Math.PI * .74, bm); bl.position.set(...L(vr)); F.kugel(dreh, chrom, ...L([.12, 1.045, .315]), .026, .02, .026, 18); { const l = F.huelle(dreh, dunkel, [[-.05, .03, .03], [-.03, .06, .06], [.03, .075, .075]], 2); l.position.set(...L([0, .9, .45])); l.rotation.x = -T; F.kugel(dreh, F.stoff('#fff3cf', 100), ...L([0, .9, .48]), .034, .034, .012, 20); F.stab(dreh, dunkel, L([0, .9, .41]), L([0, .88, .36]), .008); }
     // Fahrer
-    let m, tw = 0, tl2 = 0; const reiter = {}, setze = art => { if (m) m.g.visible = false; if (!reiter[art]) { const n = reiter[art] = F.mensch(art === 'brille' ? { ...F.brille(), hut: M.helm, kopf: 'helm' } : { jacke: M.rot, hose: M.hose, haut: M.haut, haar: F.stoff('#5a3d2a'), schuh: F.stoff('#33383e'), hut: M.helm, hand: M.schw, kopf: 'helm' }); leib.add(n.g); n.leib.position.set(0, .945, -.2); n.ober.rotation.x = .5; n.kopf.rotation.x = -.4; } m = reiter[art]; m.g.visible = true; }; setze('kappe'); Gokart.fasse(leib);
+    let m, tw = 0, tl2 = 0; const reiter = {}, setze = art => { if (m) m.g.visible = false; if (!reiter[art]) { const n = reiter[art] = F.mensch({ jacke: M.rot, hose: M.hose, haut: M.haut, haar: F.stoff('#5a3d2a'), schuh: F.stoff('#33383e'), hut: M.helm, hand: M.schw, kopf: 'helm' }); leib.add(n.g); n.leib.position.set(0, .945, -.2); n.ober.rotation.x = .5; n.kopf.rotation.x = -.4; } m = reiter[art]; m.g.visible = true; }; setze('kappe'); Gokart.fasse(leib);
     const griff = [-1, 1].map(s => V(...L([s * .262, 1.055, .222]))), pol = [-1, 1].map(s => V(s * .8, -.6, -.35)), t = { raeder: [R1, R2] };
     t.treten = w => { tw = w; kurbel.rotation.x = w; pedal.forEach(p => p.rotation.x = -w); for (const b of m.beine) { const a = w + (b.q > 0 ? Math.PI : 0), n = .16 + .2 * Math.sin(a - 1.9); b.h.position.x = b.q * .09; F.beinZu(b, tl[1] + Math.cos(a) * .165 + .095 + Math.sin(n) * .06 - m.leib.position.y, tl[2] + Math.sin(a) * .165 - .062 - m.leib.position.z, n); } m.ober.rotation.z = Math.sin(w) * .02; };
     t.lenke = l => { tl2 = l; dreh.rotation.y = l * .32; m.ober.rotation.y = l * .1; m.kopf.rotation.y = l * .25; dreh.updateMatrix(); achse.updateMatrix(); m.ober.updateMatrix(); m.leib.updateMatrix(); const inv = m.leib.matrix.clone().multiply(m.ober.matrix).invert(); m.arme.forEach((a, i) => { const z = griff[i].clone().applyMatrix4(dreh.matrix).applyMatrix4(achse.matrix).applyMatrix4(inv), d = z.clone().sub(a.h.position).normalize(); F.armZu(a, z.addScaledVector(d, a.fi ? .02 : -.03), pol[i]); if (a.fi) F.dreheHand(a, V(0, -.88, .48), 1.85); }); };
@@ -128,7 +105,6 @@ const Figuren = {
     const schweif = F.gruppe(g, 0, 1.36, -.8); F.schlauch(schweif, haar, [[0, .03, .05, .035], [0, .01, -.05, .045], [0, -.15, -.1, .06], [0, -.45, -.11, .075], [0, -.75, -.09, .05], [0, -.92, -.08, .012]], 16); for (let k = 0; k < 7; k++) { const a = k / 7 * TAU, c = Math.cos(a), s = Math.sin(a); F.schlauch(schweif, haar, [[c * .03, -.08, -.09 + s * .03, .02], [c * .06, -.4, -.11 + s * .055, .025], [c * .055, -.72, -.09 + s * .05, .02], [c * .04, -.88 - .05 * Math.sin(k * 5), -.08 + s * .04, .005]], 7, 4); }
     Gokart.fasse(g); return { g, hals, kopf, schweif, beine, i };
   },
-  // Aussehen der Figur mit Brille (auch im Gokart, siehe FARBEN in gokart.js)
   // ---------- Bewohner: geht im Garten mit den Wärmepumpen von Stelle zu Stelle, winkt Besuchern kurz zu und macht dann weiter. Nicht steuerbar. ----------
   // Wegpunkte: x, z, Nachbarn, dazu bei Haltestellen Blickrichtung (Punkt x, z) und 1 = Hand am Gerät
   GARTEN: { pumpe: [260.98, -90, ['weg', 'eng'], 262, -89.3, 1], eng: [261.55, -91.1, ['pumpe', 'ecke']], ecke: [261.75, -92.6, ['eng', 'tuer']], tuer: [264.6, -92.95, ['ecke', 'tisch']], tisch: [266.6, -91.9, ['tuer'], 268.5, -91.8, 0], weg: [261.45, -87, ['pumpe', 'beet', 'platz']], beet: [261.85, -81.4, ['weg', 'wiese'], 264, -76, 0], wiese: [265.8, -79.7, ['beet', 'sprung']], sprung: [269.5, -80.6, ['wiese', 'feuer'], 272.2, -80, 0], feuer: [270.7, -85.3, ['sprung'], 272, -86.6, 1], platz: [257.6, -86, ['weg', 'haus']], haus: [255.4, -84.4, ['platz'], 252, -83.4, 0] },
@@ -141,7 +117,7 @@ const Figuren = {
   // gaeste: [x, z, Platz zur Seite, Richtung, Tempo, Länge nach vorn] der Spieler, kam: Kamera
   bewohne(dt, t, gaeste, kam) {
     const b = this.bewohner; if (!b) return; const sicht = Math.hypot(kam.x - b.x, kam.y - Welt.hoehe(b.x, b.z), kam.z - b.z), nahe = Math.min(sicht, ...gaeste.map(g => Math.hypot(g[0] - b.x, g[1] - b.z))); if (nahe > 170) { if (b.m) b.m.g.visible = false; return; }
-    if (!b.m) { b.m = this.mensch({ echt: true }); b.szene.add(b.m.g); } const { m } = b, G = this.GARTEN; m.g.visible = true; // Netz und Bild werden erst hier in der Nähe geladen
+    if (!b.m || b.m.kaputt) { if (b.m) b.szene.remove(b.m.g); b.m = Leute.neu('mensch-0', b.szene); } const { m } = b, G = this.GARTEN; b.sicht = sicht; m.g.visible = m.da; // Netz und Bild werden erst hier in der Nähe geladen
     let [gx, gz] = [kam.x, kam.z], d = sicht; for (const g of gaeste) { const e = Math.hypot(g[0] - b.x, g[1] - b.z); if (e < d || gaeste[0] === g) [gx, gz, d] = [g[0], g[1], e]; }
     // kurz winken, wenn jemand kommt; danach weiter und erst nach einer Weile oder beim nächsten Besuch wieder
     b.pause -= dt; if (d > 34) b.pause = Math.min(b.pause, 0); if (b.winkt > 0) b.winkt -= dt; else if (d < 20 && b.pause <= 0) { b.winkt = 3.4; b.pause = 40; } const gruss = b.winkt > 0;
@@ -151,9 +127,11 @@ const Figuren = {
     else if (!eilig && ziel) { const [x, z] = G[ziel], h = Math.hypot(x - b.x, z - b.z); if (h < .15) { b.ort = ziel; b.pfad.shift(); if (!b.pfad.length) b.rest = 6 + Math.random() * 7; } else { soll = Math.atan2(x - b.x, z - b.z); const e = Math.abs(Math.atan2(Math.sin(soll - b.w), Math.cos(soll - b.w))), v = e > .9 ? .1 : Math.min(1.15, .25 + h * 1.6); vx = (x - b.x) / h * v; vz = (z - b.z) / h * v; } }
     else if (!eilig) { const h = Math.hypot(hier[0] - b.x, hier[1] - b.z); if (h > .4) b.pfad = [b.ort]; else { steht = true; if (hier.length > 3) soll = Math.atan2(hier[3] - b.x, hier[4] - b.z); if ((b.rest -= dt) < 0) this.gartenZiel(b); } }
     b.x += vx * dt; b.z += vz * dt; if (eilig) { const s = Welt.stoss(b.x, b.z, .35); if (s) { b.x = s[0]; b.z = s[1]; } } const v = Math.hypot(vx, vz), e = Math.atan2(Math.sin(soll - b.w), Math.cos(soll - b.w)); b.w += e * Math.min(1, dt * 4.5);
-    const y = this.gartenHoehe(b.x, b.z); b.y = b.y === undefined || Math.abs(y - b.y) > 1 ? y : b.y + (y - b.y) * Math.min(1, dt * 12); m.g.position.set(b.x, b.y, b.z); m.g.rotation.y = b.w; b.gang += ((v > .15 ? .4 : 0) - b.gang) * Math.min(1, dt * 8); b.ph += v * dt / 1.4 * TAU; const A = b.gang; let tief = 0; b.tun += ((steht && hier[5] ? 1 : 0) - b.tun) * Math.min(1, dt * 3); b.wink += ((gruss ? 1 : 0) - b.wink) * Math.min(1, dt * 5);
-    for (const q of m.beine) { const w = b.ph + (q.q > 0 ? Math.PI : 0), k = A * Math.sin(w), n = A * 1.7 * Math.max(0, Math.cos(w)); q.h.rotation.x = -k; q.n.rotation.x = n; q.f.rotation.x = k * .75 - n * .75; tief = Math.max(tief, .43 * Math.cos(k) + .4 * Math.cos(n - k)); } m.leib.position.y = tief + .07; m.ober.rotation.set(.1 * b.tun, 0, Math.sin(t * 1.3) * .008); m.kopf.rotation.set(.02 * Math.sin(t * .9) + .12 * b.tun, (1 - b.wink) * (1 - b.tun) * .3 * Math.sin(t * .4), 0);
-    const [re, li] = m.arme, u = b.wink, T = b.tun * (1 - u); li.h.rotation.set(A * .9 * Math.sin(b.ph), 0, .2); li.n.rotation.set(-.2, 0, 0); this.armZu(re, this.V(-.26 - .12 * u + .1 * u * Math.sin(t * 7) + .04 * T, .86 * u + (.3 + .03 * Math.sin(t * 1.7)) * T, .06 + .1 * u + .38 * T - A * .45 * Math.sin(b.ph) * (1 - u)), this.V(-1, -.3, -.4)); this.dreheHand(re, this.V(1 - u - .3 * T, -.7 * T, u), .4 - .3 * u);
+    const y = this.gartenHoehe(b.x, b.z); b.y = b.y === undefined || Math.abs(y - b.y) > 1 ? y : b.y + (y - b.y) * Math.min(1, dt * 12); m.g.position.set(b.x, b.y, b.z); m.g.rotation.y = b.w; if (!m.da) return;
+    b.gang += (klemm(v / .5, 0, 1) - b.gang) * Math.min(1, dt * 7); b.ph += v * dt / m.weit; b.zeit = (b.zeit || 0) + dt; b.tun += ((steht && hier[5] ? 1 : 0) - b.tun) * Math.min(1, dt * 3); b.wink += ((gruss ? 1 : 0) - b.wink) * Math.min(1, dt * 5);
+    const c = m.clip.geht, g = b.gang, u = b.wink * (1 - g), T = b.tun * (1 - u) * (1 - g); if (!gruss) b.wz = 0; else b.wz = (b.wz || 0) + dt; Leute.haltung(m, [['geht', b.ph * c.n * c.s, g], ['steht', b.zeit, (1 - g) * (1 - u)], ['winkt', b.wz || 2.8, u]]);
+    if (T > .02) { const E = (x, y, z) => new THREE.Euler(x * T, y * T, z * T); Leute.drehe(m, 1, E(.1, 0, 0)); Leute.drehe(m, 15, E(-.75 - .04 * Math.sin(t * 1.7), 0, 0)); Leute.drehe(m, 16, E(-.55 - .06 * Math.sin(t * 2.3), 0, 0)); } // rechte Hand am Gerät
+    let s = Math.atan2(gx - b.x, gz - b.z) - b.w; s = Math.atan2(Math.sin(s), Math.cos(s)); s = d < 9 && Math.abs(s) < 1.9 ? klemm(s, -1.1, 1.1) : 0; b.seh = (b.seh || 0) + (s - (b.seh || 0)) * Math.min(1, dt * 4); Leute.blick(m, b.seh + (d < 9 ? 0 : .2 * Math.sin(t * .4)), .14 * T);
   },
 
   // ---------- Kühe: zwölf Stück auf der großen Wiese im Süden (Marcs Bild vom 29.12.2026). Grasen, gehen ein paar Schritte, stehen, liegen und käuen wieder ----------
@@ -578,4 +556,71 @@ const Windkraft = {
   // etwa neun Umdrehungen je Minute; nachts rote Lichter im gleichen Takt (1 s an, .5 aus, 1 an, 1,5 aus)
   // aus der Ferne bleiben die Lichter als kleine Punkte sichtbar, p = Kamera
   bewege(t, p) { if (!this.an) return; const u = t % 4, blink = u < 1 || u > 1.5 && u < 2.5, n = Welt.jetzt !== 'tag'; for (const [i, w] of this.liste.entries()) { w.o.rotation.z = -(w.a + w.v * t); const q = w.g.position, y = w.g.rotation.y; this.uni.uWP.value[i].set(q.x, q.y, q.z, this.aktiv[i] ? 1 : 0); this.uni.uWR.value[i].set(Math.sin(y), Math.cos(y), w.o.rotation.z); const d = w.g.position.distanceTo(p); for (const [i, l] of w.l.entries()) { l.visible = n && blink; l.scale.setScalar(Math.max(i ? 11 : 20, d * (i ? .011 : .017))); } } }
+};
+
+// ---------- Leute im Dorf (Figuren und Bewegungen: Microsoft Rocketbox, MIT-Lizenz; gebaut mit werkzeug/leute). Netz und Bild kommen erst in der Nähe ----------
+// Gelenke: 0 Hüfte, 1–3 Rücken, 4 Hals, 5 Kopf, links 6 Schlüsselbein, 7 Oberarm, 8 Unterarm, 9 Hand, 10 Oberschenkel, 11 Unterschenkel, 12 Fuß, 13 Zehen, rechts dasselbe ab 14
+const Leute = {
+  // nr = Datei mensch-nr, p = Weg hin und her (x, z, …) oder bei redet fester Platz und Blickpunkt; warm = zu dünn angezogen für Schnee, kind = nachts nicht da
+  LISTE: [
+    { nr: 1, warm: 1, p: [94.2, -128, 93.7, -131, 93.7, -134, 93.3, -136.9, 93.3, -139.9, 92.1, -153.1, 90.1, -161.7, 88.1, -168, 84.9, -175.1, 78.6, -184.2, 72.9, -190.5, 65.8, -197.1, 56.2, -204.4] }, // Müser Straße am Lädchen
+    { nr: 2, redet: 1, p: [81.6, -131.7, 82.7, -131.2] }, { nr: 5, redet: 1, p: [82.7, -131.2, 81.6, -131.7] }, // zwei im Gespräch vor dem Lädchen
+    { nr: 3, p: [80.4, 109, 81.5, 101.9, 90.5, 81.5, 96.3, 70.8, 104.8, 29.6, 105.5, 27.8, 113.6, 17.6] }, // Berggasse
+    { nr: 4, warm: 1, p: [294.1, 85.4, 294.5, 77.6, 295.6, 66.7, 295.6, 64.7, 296.1, 61.7, 296, 60.7, 296.5, 57.8, 305.7, -31.8] }, // Altefeldstraße
+    { nr: 6, p: [-15.4, -274, -1.7, -301.3, 5.9, -321.8, 13.1, -352.9, 14.5, -384.8] }, // Am Weinberg
+    { nr: 7, p: [317.4, -235.7, 307.1, -236.2, 280.6, -238.5, 202.1, -258.4] }, // Kehrweg
+    { nr: 8, p: [8.4, 160.3, 13.1, 117.5, 13.1, 115.5, 13.7, 112.6, 20.9, 45.7, 23.1, 24.4] }, // Am Langen Garten
+    { nr: 9, kind: 1, p: [327.3, -91.3, 325.8, -86.4, 321.6, -86.5] }, { nr: 10, kind: 1, p: [315.9, -75.6, 320.5, -73.6, 327.2, -75.2] } // Spielplatz
+  ],
+  liste: [], netze: {}, handy: false,
+  zahlen: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer,
+  async hole(f) { for (let i = 0; ; i++) try { const a = await fetch(f); if (!a.ok) throw 0; return await a.json(); } catch (e) { if (i > 3) throw e; await new Promise(q => setTimeout(q, 2000 * (i + 1))); } },
+  clips() { return this.cp ||= this.hole('leute.json').then(j => { for (const g of Object.values(j)) for (const c of Object.values(g)) c.d = new Int16Array(this.zahlen(c.d)); return this.clip = j; }); },
+  netz(name) {
+    return this.netze[name] ||= (async () => {
+      const j = await this.hole(name + '.json'), map = await new THREE.TextureLoader().loadAsync(name + (this.handy ? '-klein.webp' : '.webp')), b = this.zahlen(j.netz), [n, m] = new Uint32Array(b, 0, 2), geo = new THREE.BufferGeometry(); let o = 8; const nimm = (T, l) => { const x = new T(b, o, l); o += x.byteLength; return x; };
+      const p = nimm(Int16Array, n * 3), P = new Float32Array(n * 3); for (let i = 0; i < P.length; i++) P[i] = p[i] / 15000; const at = (k, a, l, g) => geo.setAttribute(k, new THREE.BufferAttribute(a, l, g)); at('position', P, 3); at('uv', nimm(Uint16Array, n * 2), 2, true); geo.setIndex(new THREE.BufferAttribute(nimm(Uint16Array, m * 3), 1)); at('normal', nimm(Int8Array, n * 3), 3, true); at('skinIndex', nimm(Uint8Array, n * 4), 4); at('skinWeight', nimm(Uint8Array, n * 4), 4, true);
+      map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = this.handy ? 2 : 8; return { ...j, geo, stoff: new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, alphaTest: .4 }), ruhe: j.ruhe.map(e => new THREE.Matrix4().fromArray(e)) };
+    })().catch(e => { delete this.netze[name]; throw e; });
+  },
+  neu(name, szene) { // Figur, füllt sich nach dem Laden
+    const m = { g: new THREE.Group(), da: false, q: Array.from({ length: 22 }, () => new THREE.Quaternion()), ort: new THREE.Vector3() }; szene.add(m.g);
+    Promise.all([this.netz(name), this.clips()]).then(([d, c]) => { const B = d.ruhe.map(() => new THREE.Bone()), inv = d.ruhe.map(r => r.clone().invert()); d.ruhe.forEach((r, i) => { const v = d.eltern[i], l = v < 0 ? r : inv[v].clone().multiply(r); l.decompose(B[i].position, B[i].quaternion, B[i].scale); B[i].scale.set(1, 1, 1); (v < 0 ? m.g : B[v]).add(B[i]); }); const o = new THREE.SkinnedMesh(d.geo, d.stoff); o.castShadow = o.receiveShadow = true; o.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .9, 0), 1.4); m.g.add(o); o.bind(new THREE.Skeleton(B, inv), new THREE.Matrix4()); m.B = B; m.eltern = d.eltern; m.clip = c[d.art]; m.hoch = d.ruhe[0].elements[13]; m.weit = m.clip.geht.weit * m.hoch; m.da = true; }).catch(() => { m.kaputt = true; });
+    return m;
+  },
+  // mix: [[Bewegung, Zeit in s, Gewicht], …] zu einer Haltung mischen
+  haltung(m, mix) {
+    const B = m.B, Q = this.hilf ||= [new THREE.Quaternion(), new THREE.Quaternion()]; let sum = 0; m.ort.set(0, 0, 0);
+    for (const [name, zeit, w] of mix) { if (w < .01) continue; const c = m.clip[name], d = c.d, rund = name !== 'winkt', f = rund ? ((zeit / c.s) % c.n + c.n) % c.n : Math.min(zeit / c.s, c.n - 1.001), i = Math.floor(f), k = (i + 1) % c.n, u = f - i, a = i * 91, b = k * 91, t = w / (sum + w); sum += w;
+      const z = j => (d[a + j] + (d[b + j] - d[a + j]) * u) / 16000 * m.hoch; m.ort.x += (z(0) - m.ort.x) * t; m.ort.y += (z(1) - m.ort.y) * t; m.ort.z += (z(2) - m.ort.z) * t;
+      for (let j = 0; j < 22; j++) { const p = a + 3 + j * 4, r = b + 3 + j * 4; Q[0].set(d[p], d[p + 1], d[p + 2], d[p + 3]).normalize(); Q[1].set(d[r], d[r + 1], d[r + 2], d[r + 3]).normalize(); Q[0].slerp(Q[1], u); if (t > .999) m.q[j].copy(Q[0]); else m.q[j].slerp(Q[0], t); } }
+    for (let j = 0; j < 22; j++) B[j].quaternion.copy(m.q[j]); B[0].position.copy(m.ort);
+  },
+  // Gelenk j zusätzlich im Raum der Figur drehen
+  drehe(m, j, e) { const P = (this.hq ||= new THREE.Quaternion()).identity(); for (let v = m.eltern[j]; v >= 0; v = m.eltern[v]) P.premultiply(m.B[v].quaternion); const q = new THREE.Quaternion().setFromEuler(e); m.B[j].quaternion.premultiply(P.clone().invert().multiply(q).multiply(P)); },
+  blick(m, w, nick = 0) { if (Math.abs(w) + Math.abs(nick) < .01) return; const e = this.he ||= new THREE.Euler(0, 0, 0, 'YXZ'); this.drehe(m, 4, e.set(nick * .4, w * .4, 0)); this.drehe(m, 5, e.set(nick * .6, w * .6, 0)); },
+  stelle(szene, handy) { this.szene = szene; this.handy = handy; const R = zufall(3012); this.liste = this.LISTE.map((l, i) => ({ ...l, i, m: null, x: l.p[0], z: l.p[1], w: 0, k: 1, hin: 1, rest: R() * 6, v: 0, ph: R(), zeit: R() * 9, winkt: -1, pause: 0, um: 0, gang: 0, wink: 0, seh: 0, R })); },
+  // gaeste wie bei Figuren.bewohne. aus = niemand da (Rennen)
+  bewege(dt, gaeste, kam, aus) {
+    const nacht = Welt.jetzt === 'nacht', schnee = Welt.uniform.uSchnee.value > 0, weit = this.handy ? 75 : 140; this.sicht = [];
+    for (const p of this.liste) {
+      const weg = aus || nacht && (p.kind || p.redet || p.i % 2) || schnee && p.warm, d = Math.hypot(kam.x - p.x, kam.y - (p.y ?? Welt.hoehe(p.x, p.z)), kam.z - p.z); if (weg || d > weit + 30) { if (p.m) p.m.g.visible = false; if (!weg && !p.redet && p.rest <= 0) this.laufe(p, dt, [], null); else p.rest -= dt; continue; }
+      if (!p.m || p.m.kaputt) { if (p.m) this.szene.remove(p.m.g); p.m = this.neu('mensch-' + p.nr, this.szene); } let gast = null, gd = 1e9; for (const g of gaeste) { const e = Math.hypot(g[0] - p.x, g[1] - p.z); if (e < gd) { gd = e; gast = g; } }
+      this.laufe(p, dt, gaeste, gast, gd); const m = p.m; m.g.visible = m.da && d < weit; if (!m.g.visible) continue; if (d < 32) this.sicht.push([d, m.g]);
+      m.g.position.set(p.x, p.y, p.z); m.g.rotation.y = p.w; p.zeit += dt; const zu = (a, b, s) => a + (b - a) * (1 - Math.exp(-dt * s)); p.gang = zu(p.gang, klemm(p.v / .5, 0, 1), 7); p.wink = zu(p.wink, p.winkt >= 0 ? 1 : 0, 6); p.ph += p.v * dt / m.weit;
+      const c = m.clip.geht, G = p.gang, W = p.wink * (1 - G); this.haltung(m, [['geht', p.ph * c.n * c.s, G], [p.redet ? 'redet' : 'steht', p.zeit, (1 - G) * (1 - W)], ['winkt', Math.max(0, p.winkt), W]]);
+      let s = 0; if (gast && gd < 9) { s = Math.atan2(gast[0] - p.x, gast[1] - p.z) - p.w; s = Math.atan2(Math.sin(s), Math.cos(s)); s = Math.abs(s) < 1.9 ? klemm(s, -1.1, 1.1) : 0; } p.seh = zu(p.seh, s, 4); this.blick(m, p.seh);
+    }
+    this.sicht.sort((a, b) => a[0] - b[0]);
+  },
+  nah() { const b = Figuren.bewohner, l = [...(this.sicht || [])]; if (b?.m?.da && b.m.g.visible && b.sicht < 32) l.unshift([b.sicht, b.m.g]); return l.slice(0, this.handy ? 2 : 4).map(q => q[1]); }, // für flüssige Schatten
+  laufe(p, dt, gaeste, gast, gd = 1e9) {
+    const P = p.p, n = P.length / 2; p.pause -= dt; if (p.winkt >= 0) { p.winkt += dt; if (p.winkt > 2.8) p.winkt = -1; } else if (gast && gd < 11 && gd > 2 && Math.abs(gast[4]) < 7 && p.pause <= 0) { p.winkt = 0; p.pause = 50 + p.R() * 30; }
+    let vx = 0, vz = 0, eilig = false, soll = p.w; for (const [x, z, r, w, v, l] of gaeste) { const s = Math.sin(w), c = Math.cos(w), vor = (p.x - x) * s + (p.z - z) * c, q = (p.x - x) * c - (p.z - z) * s, e = Math.max(0, vor - l - Math.max(0, v) * .9, -vor - .8 + Math.min(0, v)); if (Math.hypot(q, e) < r) { eilig = true; const k = (q < 0 ? -1 : 1) * 3; vx += c * k; vz -= s * k; } }
+    if (eilig) p.winkt = -1; else if (p.winkt >= 0) soll = Math.atan2(gast ? gast[0] - p.x : 0, gast ? gast[1] - p.z : 1);
+    else if (p.redet) { const h = Math.hypot(P[0] - p.x, P[1] - p.z); if (h > .3) { soll = Math.atan2(P[0] - p.x, P[1] - p.z); vx = Math.sin(soll) * .9; vz = Math.cos(soll) * .9; } else soll = Math.atan2(P[2] - p.x, P[3] - p.z); }
+    else if ((p.rest -= dt) <= 0) { const zx = P[2 * p.k], zz = P[2 * p.k + 1], h = Math.hypot(zx - p.x, zz - p.z); if (h < .25) { if (p.k + p.hin < 0 || p.k + p.hin >= n) { p.hin *= -1; p.rest = 5 + p.R() * 9; } p.k += p.hin; } else { soll = Math.atan2(zx - p.x, zz - p.z); const e = Math.abs(Math.atan2(Math.sin(soll - p.w), Math.cos(soll - p.w))), v = e > .9 ? .12 : p.kind ? 1 : 1.2; vx = (zx - p.x) / h * v; vz = (zz - p.z) / h * v; } }
+    if (!eilig) { const v = Math.hypot(vx, vz), u = v ? Math.min(1, (p.v + dt * 2.2) / v) : 0; vx *= u; vz *= u; } p.v = Math.hypot(vx, vz); p.x += vx * dt; p.z += vz * dt; if (eilig) { const s = Welt.stoss(p.x, p.z, .35); if (s) { p.x = s[0]; p.z = s[1]; } }
+    const e = Math.atan2(Math.sin(soll - p.w), Math.cos(soll - p.w)); p.w += klemm(e * Math.min(1, dt * 4), -dt * 3, dt * 3); if (gast || gaeste.length || p.m) { const y = Welt.fahrHoehe(p.x, p.z) + klemm(Katzen.hoch ? Katzen.hoch(p.x, p.z) : 0, 0, .15); p.y = p.y === undefined || Math.abs(y - p.y) > 1 ? y : p.y + (y - p.y) * Math.min(1, dt * 9); }
+  }
 };
