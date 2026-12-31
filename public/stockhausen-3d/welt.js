@@ -494,8 +494,8 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
     const m = new THREE.Mesh(N.geo(), mw); m.castShadow = m.receiveShadow = true; szene.add(m); }
 
   // ---------- Bäume ----------
-  await pause('Bäume pflanzen');
   const baeume = []; Welt.windbaeume = []; for (let i = 0; i < D.baeume.length; i += 4) { const x = D.baeume[i] / 10, z = D.baeume[i + 1] / 10, h = D.baeume[i + 3] / 10; if (Math.abs(x) > hx - 5 || Math.abs(z) > hz - 5 || (handy && h < 2.4) || x === 85.5 && z === -90.5 /* wüchse durchs Geländer Am Langen Garten */) continue; const w = Welt.weg(x, z); if (w && w.rand < (h > 5 ? .3 : .8) || Welt.nass(x, z)) continue; const wp = Windkraft.imPlatz(x, z); if (wp >= 0) { Welt.windbaeume.push([x, z, D.baeume[i + 2], h, wp]); continue; } baeume.push([x, z, D.baeume[i + 2], h]); }
+  await pause(baeume.length.toLocaleString(Sprache.en ? 'en-US' : 'de-DE') + ' Bäume');
   const farb = (g, f1, f2) => { const n = g.attributes.position.count, c = new Float32Array(n * 3); g.computeBoundingBox(); const { min, max } = g.boundingBox; for (let i = 0; i < n; i++) { const t = (g.attributes.position.getY(i) - min.y) / (max.y - min.y), q = f1.clone().lerp(f2, t); c.set([q.r, q.g, q.b], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g; };
   const vereint = l => { const g = new THREE.BufferGeometry(), a = { position: [], normal: [], color: [] }; for (let q of l) { q = q.index ? q.toNonIndexed() : q; for (const k in a) a[k].push(...q.attributes[k].array); } for (const k in a) g.setAttribute(k, new THREE.Float32BufferAttribute(a[k], 3)); return g; };
   const rinde = F('#5f4a38'), kugel = (d, r, x, y, z, sy) => { const g = new THREE.IcosahedronGeometry(r, d), p = g.attributes.position, m = new Map(); for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(2)).join(); if (!m.has(k)) m.set(k, .82 + R() * .36); const f = m.get(k); p.setXYZ(i, p.getX(i) * f + x, p.getY(i) * f * sy + y, p.getZ(i) * f + z); } g.computeVertexNormals(); return g; };
@@ -600,7 +600,7 @@ const Umland = {
     const u = (x - X[i]) / (X[i + 1] - X[i]), v = (z - Z[j]) / (Z[j + 1] - Z[j]), a = H[j * n + i], b = H[j * n + i + 1], c = H[(j + 1) * n + i], d = H[(j + 1) * n + i + 1]; return u + v < 1 ? a + (b - a) * u + (c - a) * v : d + (c - d) * (1 - u) + (b - d) * (1 - v);
   },
   async lade(szene, dorf, handy) {
-    try { const [a, b] = await Promise.all([fetch('umland.json').then(r => { if (!r.ok) throw 0; return r.json(); }), new Promise((ja, nein) => { const b = new Image(); b.onload = () => ja(b); b.onerror = nein; b.src = handy ? 'umland-klein.jpg' : 'umland.jpg'; })]); this.D = a; this.bild = b; } catch { return; }
+    try { const [a, b] = await Promise.all([fetch(frisch('umland.json')).then(r => { if (!r.ok) throw 0; return r.json(); }), new Promise((ja, nein) => { const b = new Image(); b.onload = () => ja(b); b.onerror = nein; b.src = handy ? 'umland-klein.jpg' : 'umland.jpg'; })]); this.D = a; this.bild = b; } catch { return; }
     this.handy = handy; const D = this.D, { hx, hz } = dorf, n = D.nx, m = D.nz, warte = () => new Promise(r => setTimeout(r, 0)), g0 = this.gruppe = new THREE.Group(), netz = (g, mat) => { const o = new THREE.Mesh(g, mat); o.matrixAutoUpdate = false; g0.add(o); return o; };
     const rast = (k, a, h) => Array.from({ length: k }, (_, i) => { const x = a + i * D.c; return Math.abs(Math.abs(x) - h) < D.c / 2 ? Math.sign(x) * h : x; }); this.X = rast(n, D.x, hx); this.Z = rast(m, D.z, hz); const { X, Z } = this;
     let w = 0; const H = this.H = Float32Array.from(D.h, v => (w += v) / 10); D.h = null; const drinnen = (x, z) => Math.abs(x) <= hx && Math.abs(z) <= hz;

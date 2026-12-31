@@ -618,7 +618,7 @@ const Windkraft = {
       c.onclick = e => { const i = treffer(e); if (i >= 0) this.setze(i, !this.aktiv[i]); }; c.onpointermove = e => { c.style.cursor = treffer(e) >= 0 ? 'pointer' : ''; }; addEventListener('resize', () => { if (!$('windwahl').hidden) this.zeichne(); });
       this.K = { x: [-5420, 2850], z: [-2470, 2020] }; }
     this.zeichne(); $('w-zu').focus({ preventScroll: true });
-    if (!this.K.wald) try { const a = await fetch('windkarte.json'); if (!a.ok) throw 0; this.K = await a.json(); this.zeichne(); } catch { }
+    if (!this.K.wald) try { const a = await fetch(frisch('windkarte.json')); if (!a.ok) throw 0; this.K = await a.json(); this.zeichne(); } catch { }
   },
   schliesse() { document.getElementById('windwahl').hidden = true; },
   zeichne() {

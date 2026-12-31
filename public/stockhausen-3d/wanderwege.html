@@ -3,6 +3,18 @@
 <head>
 <meta charset="utf-8">
 <title>Wanderwege rund um Stockhausen</title>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="Stockhausen in 3D">
+<meta property="og:title" content="Wanderwege rund um Stockhausen">
+<meta property="og:description" content="Fünf Rundwanderwege ab Stockhausen im Vogelsberg: Karte, Länge, Gehzeit, Höhenmeter und Beschreibung, dazu Navi und Simulation in 3D.">
+<meta property="og:url" content="https://stockhausen-online.de/stockhausen-3d/wanderwege.html">
+<meta property="og:image" content="https://stockhausen-online.de/stockhausen-3d/teilen-wanderwege.jpg?b=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Karte mit den fünf Wanderwegen">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Fünf Rundwanderwege ab Stockhausen im Vogelsberg: Karte, Länge, Gehzeit, Höhenmeter und Beschreibung, dazu Navi und Simulation in 3D.">
 <link rel="canonical" href="https://stockhausen-online.de/stockhausen-3d/wanderwege.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -45,8 +57,8 @@ ol,ul{margin:0 0 14px;padding-left:26px;max-width:66ch}li{margin-bottom:7px}.han
 footer .in{padding-top:30px;padding-bottom:40px}
 @media(max-width:760px){.handys{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}}
 @media(max-width:620px){.zwei{grid-template-columns:minmax(0,1fr)}body{font-size:18px}section{padding:34px 0}}
-#karte{position:relative;margin-top:22px;border-radius:10px;overflow:hidden;background:#8aa35e;border:2px solid var(--ink)}
-#karte svg{display:block;width:100%;aspect-ratio:13/10;max-height:78vh}
+#karte{position:relative;max-width:calc(78vh*1.3);margin-top:22px;border-radius:10px;overflow:hidden;background:#8aa35e;border:2px solid var(--ink)}
+#karte svg{display:block;width:100%;aspect-ratio:13/10}
 #karte .linie{cursor:pointer;transition:opacity .25s}#karte.eins .linie:not(.an){opacity:.22}
 .wahl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .wahl button{font:inherit;font-weight:700;min-height:46px;padding:0 14px 0 8px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}.wahl button.ohne{padding:0 14px}
@@ -80,7 +92,7 @@ dl{display:grid;grid-template-columns:auto auto;justify-content:start;gap:2px 22
 <script>
 (async () => {
   const $ = i => document.getElementById(i), N = 'http://www.w3.org/2000/svg', el = (n, a, v) => { const e = document.createElementNS(N, n); for (const k in a) e.setAttribute(k, a[k]); v && v.append(e); return e; };
-  let D; try { const r = await fetch('wander.json'); if (!r.ok) throw 0; D = await r.json(); } catch { $('melde').textContent = 'Die Karte konnte nicht geladen werden. Bitte die Seite neu laden.'; return; }
+  let D; try { const r = await fetch('wander.json', { cache: 'no-cache' }); if (!r.ok) throw 0; D = await r.json(); } catch { $('melde').textContent = 'Die Karte konnte nicht geladen werden. Bitte die Seite neu laden.'; return; }
   const B = { x: -3750, z: -3750, w: 8100, h: 6000 }, W = Object.entries(D.wege), zahl = v => String(v).replace('.', ','), stunden = w => zahl(w.flyer.std) + (w.flyer.std === 1 ? ' Stunde' : ' Stunden'), bildchen = (w, g) => `<svg class="z" viewBox="0 0 24 24" width="${g}" height="${g}" aria-hidden="true" style="background:${w.farbe}"><g fill="#fff">${w.zeichen}</g></svg>`;
   const s = el('svg', { role: 'img', 'aria-label': 'Karte mit den fünf Wanderwegen' }, $('karte')); el('image', { href: 'umland.jpg', x: B.x, y: B.z, width: B.w, height: B.h, preserveAspectRatio: 'none' }, s); el('rect', { x: B.x, y: B.z, width: B.w, height: B.h, fill: '#fff', opacity: .2 }, s);
   const L = {}; for (const [id, w] of [...W].reverse()) { const g = L[id] = el('g', { class: 'linie' }, s), p = w.p.reduce((a, v, i) => a + (i % 2 ? ',' : ' ') + v, ''); for (const [c, d] of [['#fff', 9], [w.farbe, 5.5]]) el('polyline', { points: p, fill: 'none', stroke: c, 'stroke-width': d, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'vector-effect': 'non-scaling-stroke' }, g); g.onclick = () => zeig(id); }
