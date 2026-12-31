@@ -725,10 +725,18 @@ const Leute = {
     // Hüfte so hoch, dass der tiefere Fuß den Boden berührt, in der Flugphase etwas darüber
     m.g.updateMatrixWorld(true); const V = this.hv ||= new THREE.Vector3(), R = m.fuesse ||= [12, 13, 20, 21].map(j => [j, m.hoehen[j]]); let tief = 9; for (const [j, h] of R) tief = Math.min(tief, m.g.worldToLocal(V.setFromMatrixPosition(m.B[j].matrixWorld)).y - h); const u = s.ph * 2 - .84; m.B[0].position.y += (-tief + .05 * Math.max(0, Math.cos(u * TAU))) * L;
   },
-  stelle(szene, handy) { this.szene = szene; this.handy = handy; setTimeout(() => Promise.all([this.netz('mensch-12'), this.clips()]).catch(() => { }), 3000); /* Figur des Spielers schon holen */ const R = zufall(3012); this.liste = this.LISTE.map((l, i) => ({ ...l, i, m: null, x: l.p[0], z: l.p[1], w: 0, k: 1, hin: 1, rest: R() * 6, v: 0, ph: R(), zeit: R() * 9, winkt: -1, pause: 0, um: 0, gang: 0, wink: 0, seh: 0, R })); },
+  stelle(szene, handy) { this.szene = szene; this.handy = handy; setTimeout(() => Promise.all([this.netz('mensch-12'), this.clips()]).catch(() => { }), 3000); /* Figur des Spielers schon holen */ const R = zufall(3012); this.liste = this.LISTE.map((l, i) => ({ ...l, i, m: null, x: l.p[0], z: l.p[1], w: 0, k: 1, hin: 1, rest: R() * 6, v: 0, ph: R(), zeit: R() * 9, winkt: -1, pause: 0, um: 0, gang: 0, wink: 0, seh: 0, R })); this.mische(); },
+  // Bei jedem Start neu ausgelost: wer auf welchem Platz ist (Kinder nur auf Kinderplätzen), wo auf dem Weg es losgeht und in welche Richtung
+  mische() {
+    for (const kind of [0, 1]) { const l = this.liste.filter(p => !!p.kind === !!kind); for (let i = l.length - 1; i > 0; i--) this.tausche(l[i], l[Math.floor(Math.random() * (i + 1))]); }
+    for (const p of this.liste) { if (p.redet) continue; const P = p.p, n = P.length / 2, L = Array.from({ length: n - 1 }, (_, i) => Math.hypot(P[2 * i + 2] - P[2 * i], P[2 * i + 3] - P[2 * i + 1])); let u = Math.random() * L.reduce((a, b) => a + b), i = 0; while (i < n - 2 && u > L[i]) u -= L[i++]; const t = klemm(u / L[i], 0, 1); p.x = P[2 * i] + (P[2 * i + 2] - P[2 * i]) * t; p.z = P[2 * i + 1] + (P[2 * i + 3] - P[2 * i + 1]) * t; p.hin = Math.random() < .5 ? 1 : -1; p.k = p.hin > 0 ? i + 1 : i; p.w = Math.atan2(P[2 * p.k] - p.x, P[2 * p.k + 1] - p.z); p.rest = Math.random() < .7 ? 0 : Math.random() * 8; }
+  },
+  tausche(a, b) { if (a !== b) for (const k of ['nr', 'warm', 'm']) [a[k], b[k]] = [b[k], a[k]]; },
   // gaeste wie bei Figuren.bewohne. aus = niemand da (Rennen)
   bewege(dt, gaeste, kam, aus) {
     const nacht = Welt.jetzt === 'nacht', schnee = Welt.uniform.uSchnee.value > 0, weit = this.handy ? 75 : 140; this.sicht = [];
+    // Alle 25 s tauschen zwei, die gerade weit weg sind, den Platz: So trifft man später an derselben Stelle jemand anderen
+    if ((this.uhr = (this.uhr || 0) + dt) > 25) { this.uhr = 0; const l = this.liste.filter(p => !p.m?.g.visible && Math.hypot(kam.x - p.x, kam.z - p.z) > weit + 30), a = l[Math.floor(Math.random() * l.length)], r = l.filter(p => p !== a && !!p.kind === !!a?.kind); if (r.length) this.tausche(a, r[Math.floor(Math.random() * r.length)]); }
     for (const p of this.liste) {
       const weg = aus || p.nr === 3 && Ballon.leute?.visible && Ballon.g.visible || nacht && (p.kind || p.redet || p.i % 2) || schnee && p.warm, d = Math.hypot(kam.x - p.x, kam.y - (p.y ?? Welt.hoehe(p.x, p.z)), kam.z - p.z); if (weg || d > weit + 30) { if (p.m) p.m.g.visible = false; if (!weg && !p.redet && p.rest <= 0) this.laufe(p, dt, [], null); else p.rest -= dt; continue; }
       if (!p.m || p.m.kaputt) { if (p.m) this.szene.remove(p.m.g); p.m = this.neu('mensch-' + p.nr, this.szene); } let gast = null, gd = 1e9; for (const g of gaeste) { const e = Math.hypot(g[0] - p.x, g[1] - p.z); if (e < gd) { gd = e; gast = g; } }

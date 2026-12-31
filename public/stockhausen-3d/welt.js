@@ -220,7 +220,7 @@ Welt.film = ren => {
 };
 
 Welt.bauen = async function (D, szene, handy, melde, luftbild) {
-  Welt.kamine = []; Genau.anwenden(D); const { hx, hz, cell, nx, nz } = D, R = zufall(4711);
+  const gebaeude = D.haeuser.length; /* vor Genau.anwenden: danach stehen auch Zäune und Autos als Sperrflächen in der Liste */ Welt.kamine = []; Genau.anwenden(D); const { hx, hz, cell, nx, nz } = D, R = zufall(4711);
   // innen = auf der genauen Karte, rand = so weit darf man fahren (Umland.verbinde macht es größer)
   Welt.innen = (x, z) => Math.abs(x) <= hx && Math.abs(z) <= hz; Welt.rand = { x0: -hx, x1: hx, z0: -hz, z1: hz };
   // Straßen und Bäche genau am Kartenrand abschneiden, draußen geht es mit Umland weiter
@@ -355,7 +355,7 @@ Welt.bauen = async function (D, szene, handy, melde, luftbild) {
   { const m = new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, shininess: 60, specular: 0x2c353c, transparent: true, opacity: .9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); m.onBeforeCompile = s => Welt.spiegel(s, 'wasser'); m.customProgramCacheKey = () => 'wasser'; Welt.mWasser = m; szene.add(new THREE.Mesh(W.geo(), m)); }
 
   // ---------- Häuser ----------
-  await pause(D.haeuser.length + ' Gebäude');
+  await pause(gebaeude + ' Gebäude');
   const wand = new Netz(), dach = new Netz(), fen = new Netz(), licht = new Netz(), weiss = F('#ffffff');
   const Z = { fenster: 0, tuer: 1, tor: 2, bogen: 3, stein: 4, uhr: 5 }, uvz = k => [Z[k] / 6 + .002, 1, (Z[k] + 1) / 6 - .002, 0].map((v, i) => i & 1 ? 1 - v : v);
   // Bauteil flach auf eine Wand kleben: Wandmitte + Richtung
