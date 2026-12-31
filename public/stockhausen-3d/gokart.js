@@ -85,7 +85,7 @@ const Gokart = {
     { const l = t.f[0][0], r = t.f[1][0]; t.achse.position.set(0, this.R + (l + r) / 2, -.6); t.achse.rotation.z = Math.PI / 2 + Math.atan((r - l) / 1.2); }
     // Fahrer: lehnt sich in die Kurve, Kopf voraus, Hände am Lenkrad
     const lw = -lenk * 1.15; t.lenkrad.rotation.z = lw; t.oben.rotation.set(klemm(-t.nick * 1.6, -.08, .08), lenk * .07, -lenk * .09 - t.roll * .5); t.kopf.rotation.set(klemm(t.nick * 1.2, -.08, .08), lenk * .36, lenk * .05); t.oben.updateMatrix(); t.lenkrad.updateMatrix();
-    if (dt > 0 || t.puppe) { const p = Leute.sorge(t, 'mensch-12', t.aufbau, dt); if (p) return this.sitze(t, p, lenk); }
+    if (dt > 0 || t.puppe) { const p = Leute.sorge(t, Leute.figur(true, t.wer), t.aufbau, dt); if (p) return this.sitze(t, p, lenk); }
     for (const k of [0, 1]) { const s = k ? 1 : -1, sch = A.set(s * .185, .41, -.095).clone().applyMatrix4(t.oben.matrix), ha = A.set(s * .148, .012, -.006).clone().applyMatrix4(t.lenkrad.matrix), d = ha.clone().sub(sch), l = Math.min(d.length(), .575), m = sch.clone().addScaledVector(d, .5), q = Math.sqrt(Math.max(0, .29 * .29 - l * l / 4)), r = new THREE.Vector3(s * .85, -.75, -.1); d.normalize(); r.addScaledVector(d, -r.dot(d)).normalize(); const el = m.addScaledVector(r, q); lege(t['oberarm' + k], sch, el, 1); lege(t['unterarm' + k], el, ha, 1); t['schulter' + k].position.copy(sch); t['ellbogen' + k].position.copy(el); t['hand' + k].position.copy(ha); }
   }
 };
