@@ -152,11 +152,11 @@ const Schoen = {
   // Welche der drei Baumformen das Bild zeigt: dieselbe wie der echte Baum in der Nähe (nr % 3)
   mitForm(g, z, nr) { const e = g.clone(); e.setAttribute('form', new THREE.InstancedBufferAttribute(Float32Array.from({ length: z }, (_, i) => nr(i) % 3 + 1), 1)); return e; },
   bauen(ren, szene, handy) {
-    const B = this.bilder(), dicht = handy ? .45 : .62, alles = this.gruppe = new THREE.Group(), R = zufall(17), roh = Welt.hoehe, u = this.uniform; u.uMuster.value = this.muster(); u.uHof.value = new THREE.Vector4(...this.hof); u.uRaum.value = new THREE.Vector4(0, 0, this.WEITE, 0);
+    const B = this.bilder(), dicht = Welt.alt ? .32 : handy ? .45 : .62, alles = this.gruppe = new THREE.Group(), R = zufall(17), roh = Welt.hoehe, u = this.uniform; u.uMuster.value = this.muster(); u.uHof.value = new THREE.Vector4(...this.hof); u.uRaum.value = new THREE.Vector4(0, 0, this.WEITE, 0);
     const holz = stoff({ map: B.rinde, vertexColors: true }), laub = t => { const m = stoff({ map: t, vertexColors: true, side: THREE.DoubleSide, alphaTest: .42 }, 0, .55, true); m.shadowSide = THREE.DoubleSide; return m; }, mL = laub(B.laub), mB = laub(B.bluete), mN = laub(B.nadel); this.stoff = { holz, mL, mB, kern: stoff({ vertexColors: true }) };
     // Bäume: Vorrat an Plätzen, folge() füllt sie rund um die Kamera
     const inst = (g, m, n, bunt) => { const q = new THREE.InstancedMesh(g, m, n); q.castShadow = q.receiveShadow = true; q.frustumCulled = false; q.count = 0; if (bunt) q.setColorAt(0, new THREE.Color(1, 1, 1)); alles.add(q); return q; };
-    this.NAH = handy ? 18 : 40; this.HALB = handy ? 55 : 110; this.MITTE = handy ? 75 : 150; // Zahl der Bäume je Stufe: volle, halb feine, grobe; dahinter Bilder
+    this.NAH = Welt.alt ? 8 : handy ? 18 : 40; this.HALB = Welt.alt ? 30 : handy ? 55 : 110; this.MITTE = Welt.alt ? 60 : handy ? 75 : 150; // Zahl der Bäume je Stufe: volle, halb feine, grobe; dahinter Bilder
     const formen = [...[11, 23, 37].map(s => { const [h, l, g] = this.laubbaum(s, dicht); return [h, l, mL, g]; }), [...this.nadelbaum(7, dicht), mN]];
     this.nahe = formen.map(([h, l, m]) => [inst(h, holz, this.NAH), inst(l, m, this.NAH, true)]);
     this.halb = formen.map(([h, l, m, g], i) => [inst(i < 3 ? g : h, holz, this.HALB), inst(i < 3 ? this.duenner(l, 3, 1.55) : l, m, this.HALB, true)]);
@@ -164,7 +164,7 @@ const Schoen = {
     for (const b of Welt.alleBaeume) b.f = b.art && b.farbe.b > 2 ? new THREE.Color(.25 + R() * .04, .36 + R() * .05, .36) : b.art ? new THREE.Color(.2 + R() * .05, .3 + R() * .07, .17) : new THREE.Color(.25 + R() * .08, .37 + R() * .09, .12 + R() * .04).multiply(b.farbe);
     this.baumbilder(ren, szene, formen.map(([h, l, m]) => [h, l, m.map]), handy);
     // Kurzer Rasen im Rondell am Schloss
-    { const w = Welt.hofweg, g = Welt.halm.g, max = handy ? 3000 : 7500, m = new THREE.InstancedMesh(g, Welt.halm.m, max), o = new THREE.Object3D(), fg = new THREE.Color(); let k = 0; for (let i = 0; i < max * 3 && k < max; i++) { const x = 6 + R() * 23, z = -199 + R() * 26; if (!drin(x, z, w) || Welt.weg(x, z)?.rand < .45 || Math.hypot(x - 17.7, z + 185) < 3.6) continue; o.position.set(x, roh(x, z) - .02, z); o.rotation.y = R() * TAU; o.scale.set(.5 + R() * .4, .22 + R() * .3, .5 + R() * .4); o.updateMatrix(); m.setMatrixAt(k, o.matrix); const hell = .5 + R() * .3; m.setColorAt(k++, fg.setRGB(hell * (.8 + R() * .25), hell * .92, hell * .62)); } m.count = k; m.receiveShadow = true; m.computeBoundingSphere(); alles.add(m); this.rasen = m; }
+    { const w = Welt.hofweg, g = Welt.halm.g, max = Welt.alt ? 1200 : handy ? 3000 : 7500, m = new THREE.InstancedMesh(g, Welt.halm.m, max), o = new THREE.Object3D(), fg = new THREE.Color(); let k = 0; for (let i = 0; i < max * 3 && k < max; i++) { const x = 6 + R() * 23, z = -199 + R() * 26; if (!drin(x, z, w) || Welt.weg(x, z)?.rand < .45 || Math.hypot(x - 17.7, z + 185) < 3.6) continue; o.position.set(x, roh(x, z) - .02, z); o.rotation.y = R() * TAU; o.scale.set(.5 + R() * .4, .22 + R() * .3, .5 + R() * .4); o.updateMatrix(); m.setMatrixAt(k, o.matrix); const hell = .5 + R() * .3; m.setColorAt(k++, fg.setRGB(hell * (.8 + R() * .25), hell * .92, hell * .62)); } m.count = k; m.receiveShadow = true; m.computeBoundingSphere(); alles.add(m); this.rasen = m; }
     alles.traverse(o => o.userData.keinBild = true); szene.add(alles);
   },
 
@@ -189,14 +189,14 @@ const Schoen = {
       this.ort = [x, z]; const l = [], G2 = 185; for (const b of Welt.alleBaeume) { const dx = b.x - x, dz = b.z - z; if (Math.abs(dx) < G2 && Math.abs(dz) < G2) { b.d = Math.hypot(dx, dz); if (b.d < G2) l.push(b); } } Umland.baeume(x, z, G2, l); l.sort((a, b) => a.d - b.d);
       const n1 = Math.min(this.NAH, l.filter(b => b.d < 95).length), n2 = n1 + this.HALB, M = n2 + this.MITTE, r2 = l.length > M ? l[M].d : G2; if (l.length > M) l.length = M; const alle = [...this.nahe, ...this.halb, ...this.fern].flat(); alle.forEach(q => q.count = 0); l.forEach((b, i) => { const p = (i < n1 ? this.nahe : i < n2 ? this.halb : this.fern)[b.art ? 3 : b.nr % 3]; for (const q of p) { q.setMatrixAt(q.count, b.matrix); } p[1].setColorAt(p[1].count, b.f); for (const q of p) q.count++; }); for (const q of alle) { q.visible = q.count > 0; q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; }
       this.uniform.uMitte.value.set(x, z, r2); let gebaut = 0;
-      for (const c of Welt.zellen.values()) { const nah = Math.hypot(c.x - x, c.z - z) < (this.handy ? 110 : 150); if (nah && !c.fein && (neu || gebaut < 2)) { c.fein = this.zelle(c); gebaut++; } if (c.fein) c.fein.visible = nah && !!c.fein; if (c.netz) c.netz.visible = !(nah && c.fein); if (nah && !c.fein) this.ort = null; }
+      for (const c of Welt.zellen.values()) { const nah = Math.hypot(c.x - x, c.z - z) < (Welt.alt ? 75 : this.handy ? 110 : 150); if (nah && !c.fein && (neu || gebaut < 2)) { c.fein = this.zelle(c); gebaut++; } if (c.fein) c.fein.visible = nah && !!c.fein; if (c.netz) c.netz.visible = !(nah && c.fein); if (nah && !c.fein) this.ort = null; }
     }
     if (neu || !this.bild0 || Math.hypot(x - this.bild0[0], z - this.bild0[1]) > 18) { this.bild0 = [x, z]; this.hoehenbild(ren, szene, x, z); }
   },
 
   // Höhenbild von oben für die Umgebungsschatten, auf Bildpunkte gerastet, damit beim Fahren nichts flimmert
   hoehenbild(ren, szene, mx, mz) {
-    const w = this.WEITE, n = 1024, t = w / n, x = Math.round((mx - w / 2) / t) * t, z = Math.round((mz - w / 2) / t) * t, basis = Math.round(Welt.hoehe(mx, mz));
+    const w = this.WEITE, n = Welt.alt ? 512 : 1024, t = w / n, x = Math.round((mx - w / 2) / t) * t, z = Math.round((mz - w / 2) / t) * t, basis = Math.round(Welt.hoehe(mx, mz));
     if (!this.rt) { this.rt = new THREE.WebGLRenderTarget(n, n, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false }); this.uniform.uHoch.value = this.rt.texture; }
     if (!this.bm) {
       this.bm = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { basis: { value: 0 } }, vertexShader: 'varying float h; void main(){ vec4 p = vec4(position,1.);\n#ifdef USE_INSTANCING\np = instanceMatrix*p;\n#endif\np = modelMatrix*p; h = p.y; gl_Position = projectionMatrix*viewMatrix*p; }', fragmentShader: 'varying float h; uniform float basis; void main(){ gl_FragColor = vec4(h - basis,0.,0.,1.); }' });

@@ -109,7 +109,7 @@ body.rennen #knueppel{bottom:30px}
 <body>
 <canvas id="bild" tabindex="0" aria-label="3D-Ansicht von Stockhausen"></canvas>
 <div id="marken"></div><div id="lotse" role="status" hidden><svg viewBox="-22 -22 44 44" width="52" height="52" aria-hidden="true"><g id="l-pfeil"><path d="M0 16V-12M-10 -3L0 -14L10 -3" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><b id="l-oben"></b><span id="l-name"></span><small id="l-rest"></small></div><button id="l-aus" aria-label="Navigation beenden" title="Navigation beenden">✕</button></div><button id="ich" hidden><i></i><span>Du bist hier</span></button>
-<header class="tafel"><div><h1>Stockhausen</h1><p>in 3D</p><a href="/" style="color:inherit;font-size:14px;display:block;padding:4px 0 2px">← stockhausen-online.de</a><small id="version">Version 135 · 31.12.2026</small></div></header>
+<header class="tafel"><div><h1>Stockhausen</h1><p>in 3D</p><a href="/" style="color:inherit;font-size:14px;display:block;padding:4px 0 2px">← stockhausen-online.de</a><small id="version">Version 136 · 31.12.2026</small></div></header>
 <nav class="leiste">
   <span class="gruppe" id="zeiten"><button id="z-tag" aria-pressed="true">Tag</button><button id="z-abend" aria-pressed="false">Abend</button><button id="z-nacht" aria-pressed="false">Nacht</button></span>
   <span class="gruppe"><button id="schnee" aria-pressed="false">Schnee</button><button id="nebel" aria-pressed="false">Nebel</button></span>
@@ -120,7 +120,7 @@ body.rennen #knueppel{bottom:30px}
   <span class="gruppe"><button id="ohne" aria-label="Ohne Menü" title="Ohne Menü"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" d="M1.500 6.500v-5h5M13.500 1.500h5v5M18.500 13.500v5h-5M6.500 18.500h-5v-5"/></svg><span>Ohne Menü</span></button></span>
   <span class="gruppe"><button id="ton" aria-pressed="true" title="Ton (Taste M)">Ton</button></span>
   <span class="gruppe"><button id="hilfe" aria-label="Steuerung" title="Steuerung"><span>Steuerung</span><b aria-hidden="true">?</b></button></span>
-  <span class="gruppe" role="group" aria-label="Figur"><button id="m-mann">Mann</button><button id="m-frau">Frau</button></span><span class="gruppe"><button id="sprache">English</button></span>
+  <span class="gruppe" role="group" aria-label="Figur"><button id="m-mann">Mann</button><button id="m-frau">Frau</button></span><span class="gruppe"><button id="sprache">English</button></span><span class="gruppe" id="gl" role="group" aria-label="Handy" hidden><button id="gl-neu">Handy neu</button><button id="gl-alt">Handy alt</button></span>
   <span class="gruppe" id="fliegwahl" hidden><button id="tausch">Ins Gokart</button><button id="fliegen">Zurück / Fliegen</button></span>
 <div id="sonnenlauf" role="group" aria-label="Untergehende Sonne" hidden><b id="sl-text" role="status"></b><select id="sl-monat" aria-label="Tag im Jahr"></select><input id="sl-zeit" type="range" min="0" max="150" step="1" aria-label="Uhrzeit bis Sonnenuntergang"><button id="sl-lauf">Ablaufen</button><button id="sl-stark" aria-pressed="true">Schatten deutlich</button><small>Nur zur Anschauung, kein Schattengutachten. Wolken, Windrichtung und Berge vor der Sonne sind nicht berücksichtigt.</small></div>
 </nav>
@@ -144,19 +144,19 @@ body.rennen #knueppel{bottom:30px}
 <section id="s-ende" role="dialog" aria-label="Fahrt zu Ende" hidden><div class="renntafel"><h2 id="s-name"></h2><p id="s-text"></p><div class="knoepfe"><button class="gross" id="s-nochmal">Nochmal ansehen</button><button class="gross hell" id="s-zurueck">Zur Top 100</button></div></div></section>
 <section id="r-ergebnis" role="dialog" aria-label="Ergebnis" hidden><div class="renntafel"><h2 id="r-sieger"></h2><table><tr><td id="r-n0">Spieler 1</td><td><b id="r-z0"></b></td></tr><tr><td id="r-n1">Spieler 2</td><td><b id="r-z1"></b></td></tr></table><p id="r-abstand"></p><form id="z-form" class="eintrag" hidden><b id="z-info" role="status"></b><div><input id="z-name" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Spitzname" aria-label="Spitzname"><button class="topknopf">Eintragen</button></div><small>Spitzname, Gerät, Zeit und Fahrt sind für alle sichtbar und werden bei Google gespeichert. Bitte nicht den echten Namen nehmen. <a href="/datenschutz/" target="_blank" rel="noopener">Datenschutz</a></small></form><div id="z-zwei" class="eintrag" hidden><b id="z-info2"></b><form id="z-f0"><div><label for="z-n0">Spieler 1</label><input id="z-n0" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Spitzname"><button class="topknopf">Eintragen</button></div><p role="status"></p></form><form id="z-f1"><div><label for="z-n1">Spieler 2</label><input id="z-n1" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Spitzname"><button class="topknopf">Eintragen</button></div><p role="status"></p></form><small>Spitzname, Gerät, Zeit und Fahrt sind für alle sichtbar und werden bei Google gespeichert. Bitte nicht den echten Namen nehmen. <a href="/datenschutz/" target="_blank" rel="noopener">Datenschutz</a></small></div><div class="knoepfe"><button class="gross" id="r-nochmal">Nochmal</button><button class="gross hell" id="r-andere"></button><button class="gross hell nurliste" id="r-top2">Top 100</button><button class="gross hell" id="r-raus">Beenden</button></div></div></section></div>
 <div id="quelle">Karte © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a> · Gelände, Häuser, Luftbild: <a href="https://hvbg.hessen.de">HVBG</a>, bearbeitet</div>
-<div id="laden"><strong>Stockhausen</strong><span id="schritt">Karte wird geladen</span><div><i id="balken"></i></div></div>
-<script src="three.min.js?v=135"></script>
-<script src="sprache.js?v=135"></script>
-<script src="schoen.js?v=135"></script>
-<script src="genau.js?v=135"></script>
-<script src="welt.js?v=135"></script>
-<script src="gokart.js?v=135"></script>
-<script src="figuren.js?v=135"></script>
-<script src="autos.js?v=135"></script>
-<script src="klang.js?v=135"></script>
-<script src="ballon.js?v=135"></script>
-<script src="bestenliste.js?v=135"></script>
-<script src="absperrung.js?v=135"></script><script src="rennen.js?v=135"></script>
-<script src="marken.js?v=135"></script><script src="fahrt.js?v=135"></script>
+<div id="laden"><strong>Stockhausen</strong><span id="schritt">Karte wird geladen</span><div><i id="balken"></i></div><span class="gruppe" id="g" role="group" aria-label="Handy" hidden><button id="g-neu">Handy neu</button><button id="g-alt">Handy alt</button></span><small id="g-text" style="max-width:300px;font-size:16px"></small></div>
+<script src="three.min.js?v=136"></script>
+<script src="sprache.js?v=136"></script>
+<script src="schoen.js?v=136"></script>
+<script src="genau.js?v=136"></script>
+<script src="welt.js?v=136"></script>
+<script src="gokart.js?v=136"></script>
+<script src="figuren.js?v=136"></script>
+<script src="autos.js?v=136"></script>
+<script src="klang.js?v=136"></script>
+<script src="ballon.js?v=136"></script>
+<script src="bestenliste.js?v=136"></script>
+<script src="absperrung.js?v=136"></script><script src="rennen.js?v=136"></script>
+<script src="marken.js?v=136"></script><script src="fahrt.js?v=136"></script>
 </body>
 </html>

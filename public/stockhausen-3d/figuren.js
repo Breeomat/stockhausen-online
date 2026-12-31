@@ -740,7 +740,7 @@ const Leute = {
   tausche(a, b) { if (a !== b) for (const k of ['nr', 'warm', 'm']) [a[k], b[k]] = [b[k], a[k]]; },
   // gaeste wie bei Figuren.bewohne. aus = niemand da (Rennen)
   bewege(dt, gaeste, kam, aus) {
-    const nacht = Welt.jetzt === 'nacht', schnee = Welt.uniform.uSchnee.value > 0, weit = this.handy ? 75 : 140; this.sicht = [];
+    const nacht = Welt.jetzt === 'nacht', schnee = Welt.uniform.uSchnee.value > 0, weit = Welt.alt ? 45 : this.handy ? 75 : 140; this.sicht = [];
     // Alle 25 s tauschen zwei, die gerade weit weg sind, den Platz: So trifft man später an derselben Stelle jemand anderen
     if ((this.uhr = (this.uhr || 0) + dt) > 25) { this.uhr = 0; const l = this.liste.filter(p => !p.m?.g.visible && Math.hypot(kam.x - p.x, kam.z - p.z) > weit + 30), a = l[Math.floor(Math.random() * l.length)], r = l.filter(p => p !== a && !!p.kind === !!a?.kind); if (r.length) this.tausche(a, r[Math.floor(Math.random() * r.length)]); }
     for (const p of this.liste) {
