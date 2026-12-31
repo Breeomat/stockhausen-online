@@ -18,7 +18,7 @@ const profil = (h: number[]) => {
 const orte = daten.orte.filter(([n]) => n !== 'Müs').map(([name, x, z, ort]) => ({ name, x, z: z + (name === 'Stockhausen' ? 260 : 0), gr: ort ? 17 : 14 }));
 const symbol = (w: Weg) => `<g fill="#fff">${w.zeichen}</g>`;
 ---
-<Basis titel="Wanderkarte" titelVoll="Wanderkarte Stockhausen – fünf Rundwege im Vogelsberg" beschreibung="Fünf Rundwanderwege ab Stockhausen (Herbstein) von 4 bis 15,3 km: Karte, Länge, Gehzeit, Höhenmeter und Original-Flyer zum Herunterladen.">
+<Basis vorschaubild={{ pfad: 'stockhausen-3d/teilen-wanderwege.jpg', breite: 1200, hoehe: 630 }} titel="Wanderkarte" titelVoll="Wanderkarte Stockhausen – fünf Rundwege im Vogelsberg" beschreibung="Fünf Rundwanderwege ab Stockhausen (Herbstein) von 4 bis 15,3 km: Karte, Länge, Gehzeit, Höhenmeter und Original-Flyer zum Herunterladen.">
   <section class="huelle seitenkopf">
     <span class="kicker">Unser Dorf</span>
     <h1>Wanderkarte</h1>

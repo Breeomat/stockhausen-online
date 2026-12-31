@@ -12,7 +12,7 @@ const neuester = alleRueckblicke()[0];
         <span class="meldung__marke">{m.marke}</span>
         <h3>{m.titel}</h3>
         <p>{m.text}</p>
-        <div class="meldung__links"><a href={url(m.href)}>{m.linkText} →</a><a href={url(m.mehr.href)}>{m.mehr.linkText} →</a></div>
+        <div class="meldung__links"><a href={url(m.href)}>{m.linkText} →</a>{m.mehr.map((l) => <a href={url(l.href)}>{l.linkText} →</a>)}</div>
       </div>
     ) : (
       <a class:list={['karte meldung', `meldung--${m.ton}`]} href={url(m.href)}>
