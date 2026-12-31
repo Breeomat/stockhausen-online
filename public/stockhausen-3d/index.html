@@ -2,6 +2,23 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<script>
+// Unverschlüsselt aufgerufen (http): auf https wechseln, sonst gibt es keinen Standort. Stempel, Einstellungen und Bestzeiten ziehen mit um (hinter #, das bleibt im Browser)
+(function () {
+  var vor = 'stockhausen3d-', h = location.hostname, l = [], k, i;
+  if (location.protocol === 'http:' && /^(www\.)?(stockhausen-online|ahne)\.de$/.test(h)) {
+    try { for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k.indexOf(vor) === 0) l.push([k.slice(vor.length), localStorage.getItem(k)]); } } catch (e) { }
+    l.sort(function (a, b) { return a[1].length - b[1].length; }); var t = ''; for (i = 1; i <= l.length; i++) { var n = encodeURIComponent(JSON.stringify(l.slice(0, i))); if (n.length > 60000) break; t = n; }
+    location.replace('https://' + h + location.pathname + location.search + (t ? '#umzug=' + t : location.hash)); return;
+  }
+  if (location.hash.indexOf('#umzug=') !== 0) return;
+  try { if (document.referrer.indexOf('http://' + h + '/') === 0) JSON.parse(decodeURIComponent(location.hash.slice(7))).forEach(function (e) {
+    var neu = JSON.parse(e[1]), alt = localStorage.getItem(vor + e[0]); // nur von der eigenen http-Seite, Vorhandenes bleibt
+    if (e[0] === 'stempel' && alt) localStorage.setItem(vor + e[0], JSON.stringify(Array.from(new Set(JSON.parse(alt).concat(neu))))); else if (alt === null) localStorage.setItem(vor + e[0], e[1]);
+  }); } catch (e) { }
+  history.replaceState(null, '', location.pathname + location.search);
+})();
+</script>
 <title>Stockhausen in 3D</title>
 <meta name="description" content="Stockhausen im Vogelsberg als 3D-Spiel im Browser: das Dorf überfliegen, zu Fuß, mit Fahrrad oder Gokart durch die Straßen, im Heißluftballon übers Dorf und Stempel an vielen Orten sammeln. Mit Gokart-Rennen: am Rechner zu zweit, am Handy auf Zeit.">
 <link rel="canonical" href="https://stockhausen-online.de/stockhausen-3d/">
@@ -45,7 +62,7 @@ button:focus-visible{outline:3px solid #1463c9;outline-offset:2px}
 #ort{display:block;font-size:18px;font-weight:600}#hoehe{display:block;white-space:nowrap;font-size:16px;margin-top:2px;font-variant-numeric:tabular-nums}#hoehe[hidden]{display:none}#h-auf::before{content:"· "}body:not(.rennen):has(#hoehe:not([hidden])) #knueppel{bottom:128px}
 #minik{position:fixed;right:16px;bottom:16px;width:168px;height:168px;border-radius:50%;border:4px solid var(--weiss);box-shadow:0 2px 12px #0006;background:#8aa35e}
 #marken button{position:fixed;left:0;top:0;min-height:28px;padding:0 9px 0 0;display:flex;align-items:center;gap:6px;background:var(--weiss);border-radius:14px;font-size:15px;font-weight:600;white-space:nowrap;box-shadow:0 2px 6px #0005;will-change:transform}
-#ich{position:fixed;left:0;top:0;min-height:30px;padding:0 11px 0 7px;display:flex;align-items:center;gap:6px;background:#1668d9;color:#fff;border-radius:15px;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px #0007;will-change:transform}#ich[hidden]{display:none}#ich i{width:14px;height:14px;border-radius:50%;background:#fff}body:is(.frei,.rennen) #ich{display:none}#gps{display:flex;align-items:center;gap:7px}
+#ich{position:fixed;left:0;top:0;min-height:30px;padding:0 11px 0 7px;display:flex;align-items:center;gap:6px;background:#1668d9;color:#fff;border-radius:15px;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px #0007;will-change:transform}#ich[hidden]{display:none}#ich i{width:14px;height:14px;border-radius:50%;background:#fff}body:is(.frei,.rennen) #ich{display:none}#lotse{position:fixed;left:50%;top:10px;transform:translateX(-50%);width:min(460px,calc(100% - 20px));display:flex;align-items:center;gap:12px;background:#1668d9;color:#fff;border-radius:12px;padding:8px 8px 8px 12px;box-shadow:0 3px 14px #0006;line-height:1.2}#lotse[hidden]{display:none}#lotse.nah{background:#0b3f8c}#lotse div{flex:1}#lotse b{display:block;font-size:25px}#lotse span{display:block;font-size:18px;font-weight:600}#lotse small{display:block;font-size:15px}#lotse svg{flex:none}#l-aus{flex:none;width:44px;min-height:44px;padding:0;background:#fff2;color:#fff;border-radius:9px;font-size:20px}body.lotse .tafel,body.lotse #zeiten,body.lotse .gruppe:has(#schnee){display:none}body.lotse .leiste{top:106px;max-width:calc(100% - 32px)}body.lotse #meldung{top:32%}#liste .zeile{display:flex;align-items:center;gap:8px;border-top:1px solid #d9d4c5}#liste .zeile button{border-top:0}#liste .zeile .hinweg{flex:none;width:auto;background:#1668d9;color:#fff;border-radius:8px;padding:0 11px;font-weight:700;min-height:40px}#a-form{display:flex;gap:8px;margin:4px 0 8px}#a-text{flex:1;font:inherit;font-size:17px;min-height:42px;padding:0 10px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink)}#liste #a-form .hinweg{width:auto;flex:none;border:0;background:#1668d9;color:#fff;border-radius:8px;padding:0 13px;font-weight:700}#liste #a-liste button{background:#e4eefc;border:0;border-radius:8px;margin-bottom:5px;padding:4px 12px;font-weight:600}#minik{cursor:pointer}#grosskarte{position:fixed;inset:10px;z-index:30;display:flex;flex-direction:column;background:var(--weiss);border-radius:12px;overflow:hidden;box-shadow:0 4px 26px #000a}#grosskarte[hidden]{display:none}#grosskarte div{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px}#gk-text{flex:1;font-size:19px}#gk-zu{width:44px;min-height:44px;padding:0;font-size:20px}#gk-bild{flex:1;min-height:0;width:100%;cursor:pointer}#mitlauf{background:#1668d9;color:#fff}#mitlauf[hidden]{display:none}#gps{display:flex;align-items:center;gap:7px}
 #marken i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2.5px solid #fff;color:#fff;font-style:normal;font-weight:700;font-size:14px}#marken span{max-width:220px;overflow:hidden;text-overflow:ellipsis}#marken .kurz{padding:0}#marken .kurz span{display:none}#marker{display:flex;align-items:center;gap:6px}
 #marken button::after{content:"";position:absolute;left:13px;top:100%;width:2px;height:14px;background:var(--weiss)}
 #marken button.da{background:var(--gelb)}
@@ -91,8 +108,8 @@ body.rennen #knueppel{bottom:30px}
 </head>
 <body>
 <canvas id="bild" tabindex="0" aria-label="3D-Ansicht von Stockhausen"></canvas>
-<div id="marken"></div><button id="ich" hidden><i></i><span>Du bist hier</span></button>
-<header class="tafel"><div><h1>Stockhausen</h1><p>in 3D</p><a href="/" style="color:inherit;font-size:14px;display:block;padding:4px 0 2px">← stockhausen-online.de</a><small id="version">Version 122 · 31.12.2026</small></div></header>
+<div id="marken"></div><div id="lotse" role="status" hidden><svg viewBox="-22 -22 44 44" width="52" height="52" aria-hidden="true"><g id="l-pfeil"><path d="M0 16V-12M-10 -3L0 -14L10 -3" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><b id="l-oben"></b><span id="l-name"></span><small id="l-rest"></small></div><button id="l-aus" aria-label="Navigation beenden" title="Navigation beenden">✕</button></div><button id="ich" hidden><i></i><span>Du bist hier</span></button>
+<header class="tafel"><div><h1>Stockhausen</h1><p>in 3D</p><a href="/" style="color:inherit;font-size:14px;display:block;padding:4px 0 2px">← stockhausen-online.de</a><small id="version">Version 123 · 31.12.2026</small></div></header>
 <nav class="leiste">
   <span class="gruppe" id="zeiten"><button id="z-tag" aria-pressed="true">Tag</button><button id="z-abend" aria-pressed="false">Abend</button><button id="z-nacht" aria-pressed="false">Nacht</button></span>
   <span class="gruppe"><button id="schnee" aria-pressed="false">Schnee</button><button id="nebel" aria-pressed="false">Nebel</button></span>
@@ -107,14 +124,14 @@ body.rennen #knueppel{bottom:30px}
   <span class="gruppe" id="fliegwahl" hidden><button id="tausch">Ins Gokart</button><button id="fliegen">Zurück / Fliegen</button></span>
 <div id="sonnenlauf" role="group" aria-label="Untergehende Sonne" hidden><b id="sl-text" role="status"></b><select id="sl-monat" aria-label="Tag im Jahr"></select><input id="sl-zeit" type="range" min="0" max="150" step="1" aria-label="Uhrzeit bis Sonnenuntergang"><button id="sl-lauf">Ablaufen</button><button id="sl-stark" aria-pressed="true">Schatten deutlich</button><small>Nur zur Anschauung, kein Schattengutachten. Wolken, Windrichtung und Berge vor der Sonne sind nicht berücksichtigt.</small></div>
 </nav>
-<section id="start"><p id="hinweis">Tippe ins Dorf, um dort zu starten.</p><div class="wahl"><span class="gruppe" role="group" aria-label="Unterwegs mit"><button id="w-rad" aria-pressed="true">Fahrrad</button><button id="w-kart" aria-pressed="false">Gokart</button><button id="w-lf" aria-pressed="false">Feuerwehr</button><button id="w-fuss" aria-pressed="false">Zu Fuß</button></span></div><div class="knoepfe"><button class="gross" id="los">Losfahren</button><button class="gross hell" id="rund">Rundfahrt ansehen</button><button class="gross hell" id="ballon">Ballonfahrt</button><button class="gross hell" id="rennen" hidden>Gokart-Rennen</button></div></section>
+<section id="start"><p id="hinweis">Tippe ins Dorf, um dort zu starten.</p><div class="wahl"><span class="gruppe" role="group" aria-label="Unterwegs mit"><button id="w-rad" aria-pressed="true">Fahrrad</button><button id="w-kart" aria-pressed="false">Gokart</button><button id="w-lf" aria-pressed="false">Feuerwehr</button><button id="w-fuss" aria-pressed="false">Zu Fuß</button></span></div><div class="knoepfe"><button class="gross" id="mitlauf" hidden>Mitlaufen</button><button class="gross" id="los">Losfahren</button><button class="gross hell" id="rund">Rundfahrt ansehen</button><button class="gross hell" id="ballon">Ballonfahrt</button><button class="gross hell" id="rennen" hidden>Gokart-Rennen</button></div></section>
 <div id="tacho" hidden><span><b id="kmh">0</b> <span id="einheit">km/h</span></span><span id="ort"></span><span id="hoehe" hidden><span id="h-nn"></span> <span id="h-auf"></span></span></div>
 <button id="u-tempo" hidden></button>
-<canvas id="minik" width="336" height="336" hidden aria-label="Übersichtskarte"></canvas>
+<canvas id="minik" width="336" height="336" hidden role="button" tabindex="0" aria-label="Große Karte öffnen"></canvas><section id="grosskarte" hidden aria-label="Karte"><div><b id="gk-text"></b><button id="gk-zu" aria-label="Karte schließen" title="Karte schließen">✕</button></div><canvas id="gk-bild"></canvas></section>
 <div id="knueppel" hidden><i></i></div>
 <button id="klingel" hidden>Klingel</button>
 <div id="ballonknoepfe" hidden><button id="sinken">Sinken</button><button id="brenner">Brenner</button></div>
-<aside id="liste" hidden><h2>Orte im Dorf</h2><p>Geh oder fahr hin und sammle den Stempel. Antippen setzt dich in die Nähe.</p><div id="listeninhalt"></div></aside>
+<aside id="liste" hidden><h2>Orte im Dorf</h2><p>Geh oder fahr hin und sammle den Stempel. Antippen setzt dich in die Nähe.</p><form id="a-form"><input id="a-text" type="text" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Adresse, z. B. Steinweg 16" aria-label="Adresse oder Ort suchen"><button class="hinweg">Navi</button></form><div id="a-liste"></div><p id="a-nix" hidden>Diese Adresse ist nicht in der Karte.</p><div id="listeninhalt"></div></aside>
 <div id="meldung" role="status"></div>
 <button id="menue" hidden>Menü</button>
 <section id="windwahl" role="dialog" aria-label="Windkraft-Simulation" hidden><div class="renntafel"><h2>Windkraft-Simulation</h2><p>Tippe auf ein Windrad oder seine Nummer, um es ein- oder auszuschalten.</p><canvas id="w-bild" role="img" aria-label="Karte mit den 16 Windrädern und den Gebieten"></canvas><div id="w-legende"><span><i></i>Gebiete aus der <a href="https://www.statkraft.de/ueber-statkraft/standorte/herbstein-windpark/" target="_blank" rel="noopener">Internetseite von Statkraft</a></span><span>Nabe 160 m · Rotor 170 m · Höhe 245 m</span><span>Karte © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a></span><span class="satz">Standorte ungefähr nach einem Planungsstand von Mitte 2025, Größe angenommen. Keine amtlichen Angaben.</span></div><div id="w-einzeln" role="group" aria-label="Windräder"></div><p id="w-zahl" role="status"></p><p class="hin">Hinfahren: Tippe auf eine Nummer, du startest kurz vor dem Windrad. 9 bis 16 liegen außerhalb der befahrbaren Karte.</p><div id="w-hin" role="group" aria-label="Hinfahren"></div><div class="knoepfe"><button id="w-alle">Alle an</button><button id="w-keine">Alle aus</button><button class="gross" id="w-zu">Im Dorf ansehen</button></div></div></section>
@@ -127,18 +144,18 @@ body.rennen #knueppel{bottom:30px}
 <section id="r-ergebnis" role="dialog" aria-label="Ergebnis" hidden><div class="renntafel"><h2 id="r-sieger"></h2><table><tr><td id="r-n0">Spieler 1</td><td><b id="r-z0"></b></td></tr><tr><td id="r-n1">Spieler 2</td><td><b id="r-z1"></b></td></tr></table><p id="r-abstand"></p><form id="z-form" class="eintrag" hidden><b id="z-info" role="status"></b><div><input id="z-name" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Spitzname" aria-label="Spitzname"><button class="topknopf">Eintragen</button></div><small>Spitzname, Gerät, Zeit und Fahrt sind für alle sichtbar und werden bei Google gespeichert. Bitte nicht den echten Namen nehmen. <a href="/datenschutz/" target="_blank" rel="noopener">Datenschutz</a></small></form><div id="z-zwei" class="eintrag" hidden><b id="z-info2"></b><form id="z-f0"><div><label for="z-n0">Spieler 1</label><input id="z-n0" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Spitzname"><button class="topknopf">Eintragen</button></div><p role="status"></p></form><form id="z-f1"><div><label for="z-n1">Spieler 2</label><input id="z-n1" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Spitzname"><button class="topknopf">Eintragen</button></div><p role="status"></p></form><small>Spitzname, Gerät, Zeit und Fahrt sind für alle sichtbar und werden bei Google gespeichert. Bitte nicht den echten Namen nehmen. <a href="/datenschutz/" target="_blank" rel="noopener">Datenschutz</a></small></div><div class="knoepfe"><button class="gross" id="r-nochmal">Nochmal</button><button class="gross hell" id="r-andere"></button><button class="gross hell nurliste" id="r-top2">Top 100</button><button class="gross hell" id="r-raus">Beenden</button></div></div></section></div>
 <div id="quelle">Karte © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a> · Gelände, Häuser, Luftbild: <a href="https://hvbg.hessen.de">HVBG</a>, bearbeitet</div>
 <div id="laden"><strong>Stockhausen</strong><span id="schritt">Karte wird geladen</span><div><i id="balken"></i></div></div>
-<script src="three.min.js?v=122"></script>
-<script src="sprache.js?v=122"></script>
-<script src="schoen.js?v=122"></script>
-<script src="genau.js?v=122"></script>
-<script src="welt.js?v=122"></script>
-<script src="gokart.js?v=122"></script>
-<script src="figuren.js?v=122"></script>
-<script src="autos.js?v=122"></script>
-<script src="klang.js?v=122"></script>
-<script src="ballon.js?v=122"></script>
-<script src="bestenliste.js?v=122"></script>
-<script src="absperrung.js?v=122"></script><script src="rennen.js?v=122"></script>
-<script src="marken.js?v=122"></script><script src="fahrt.js?v=122"></script>
+<script src="three.min.js?v=123"></script>
+<script src="sprache.js?v=123"></script>
+<script src="schoen.js?v=123"></script>
+<script src="genau.js?v=123"></script>
+<script src="welt.js?v=123"></script>
+<script src="gokart.js?v=123"></script>
+<script src="figuren.js?v=123"></script>
+<script src="autos.js?v=123"></script>
+<script src="klang.js?v=123"></script>
+<script src="ballon.js?v=123"></script>
+<script src="bestenliste.js?v=123"></script>
+<script src="absperrung.js?v=123"></script><script src="rennen.js?v=123"></script>
+<script src="marken.js?v=123"></script><script src="fahrt.js?v=123"></script>
 </body>
 </html>
