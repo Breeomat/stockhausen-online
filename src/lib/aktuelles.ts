@@ -22,7 +22,7 @@ export const meldungen: Meldung[] = [
   {
     marke: 'Neu',
     titel: 'Stockhausen in 3D',
-    text: 'Das ganze Dorf als Spiel im Browser: Stockhausen überfliegen, zu Fuß, mit dem Fahrrad oder im Gokart durch die Straßen, mit dem Heißluftballon übers Dorf und an vielen Orten Stempel sammeln. Dazu Gokart-Rennen – am Rechner zu zweit, am Handy auf Zeit. Wer sein Haus im Spiel genauer haben möchte, schickt 5 bis 10 Fotos aus allen Ansichten an marc@ahne.de.',
+    text: 'Das ganze Dorf als Spiel im Browser: Stockhausen überfliegen, zu Fuß, mit dem Quad oder im Gokart durch die Straßen, mit dem Heißluftballon übers Dorf und an vielen Orten Stempel sammeln. Dazu Gokart-Rennen – am Rechner zu zweit, am Handy auf Zeit. Wer sein Haus im Spiel genauer haben möchte, schickt 5 bis 10 Fotos aus allen Ansichten an marc@ahne.de.',
     href: 'stockhausen-3d/',
     linkText: 'Spiel starten',
     mehr: { href: 'stockhausen-3d/entstehung.html', linkText: 'So ist das Spiel entstanden' },

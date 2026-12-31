@@ -4,16 +4,22 @@
 const Gokart = {
   // Radstand und Maße in Metern, Fahrtrichtung +z, links ist +x
   R: .15, RAD: [[-.6, -.6, .2], [.6, -.6, .2], [-.57, .62, .13], [.57, .62, .13]],
-  baue(M) {
-    const V = (x, y, z) => new THREE.Vector3(x, y, z), P = Math.PI, kart = new THREE.Group(), auf = new THREE.Group(); auf.name = 'aufbau'; kart.add(auf);
-    const L = (c) => new THREE.MeshLambertMaterial({ color: c }), glanz = (c, s = 60) => new THREE.MeshPhongMaterial({ color: c, shininess: s, specular: '#555b60' });
-    const rot = M.kart = glanz('#c8321f', 80), weiss = glanz('#f4f1ea', 60), chrom = glanz('#c3c9ce', 110), dunkel = L('#2b2f34'), gummi = L('#1b1d20'), felge = glanz('#d5d9dc', 90), feder = glanz('#e0b21c', 60), motor = glanz('#8d949a', 50), visier = glanz('#20303c', 130);
+  // Bauteile: Stab, gebogenes Rohr, Körper aus Querschnitten, Kasten mit runden Ecken (auch für das Quad)
+  helfer(auf) {
+    const V = (x, y, z) => new THREE.Vector3(x, y, z), P = Math.PI;
     const add = (g, m, e = auf) => { const o = new THREE.Mesh(g, m); o.castShadow = true; e.add(o); return o; };
     const stab = (a, b, r, m, e = auf, r2 = r) => { const p = V(...a), q = V(...b), g = add(new THREE.CylinderGeometry(r2, r, 1, 14), m, e); g.position.copy(p).add(q).multiplyScalar(.5); g.scale.y = p.distanceTo(q); g.quaternion.setFromUnitVectors(V(0, 1, 0), q.sub(p).normalize()); return g; };
     const bogen = (pt, r, m, e = auf) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pt.map(p => V(...p)), false, 'catmullrom', .35), pt.length * 7, r, 12), m, e);
     // Körper aus Querschnitten entlang z: [z, Breite, Höhe, Mitte y], runde Ecken durch Potenz n
     const huelle = (q, m, x = 0, n = 3.2, e = auf) => { const N = 28, p = [], ix = [], ring = q.length; for (const [z, b, h, y] of q) for (let i = 0; i < N; i++) { const a = i / N * 2 * P, c = Math.cos(a), s = Math.sin(a); p.push(x + Math.sign(c) * Math.abs(c) ** (2 / n) * b / 2, y + Math.sign(s) * Math.abs(s) ** (2 / n) * h / 2, z); } for (let k = 0; k < ring - 1; k++) for (let i = 0; i < N; i++) { const a = k * N + i, b = k * N + (i + 1) % N, c = a + N, d = b + N; ix.push(a, b, c, b, d, c); } for (const [k, u] of [[0, 1], [ring - 1, 0]]) { const m0 = p.length / 3, [z, , , y] = q[k]; p.push(x, y, z); for (let i = 0; i < N; i++) { const a = k * N + i, b = k * N + (i + 1) % N; u ? ix.push(m0, b, a) : ix.push(m0, a, b); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return add(g, m, e); };
     const kasten = (b, h, l, x, y, z, m, r = .015, e = auf) => { const s = new THREE.Shape(), w = b / 2 - r, t = l / 2 - r; s.absarc(w, t, r, 0, P / 2); s.absarc(-w, t, r, P / 2, P); s.absarc(-w, -t, r, P, P * 1.5); s.absarc(w, -t, r, P * 1.5, P * 2); const g = new THREE.ExtrudeGeometry(s, { depth: h - .012, bevelEnabled: true, bevelThickness: .006, bevelSize: .006, bevelSegments: 2, curveSegments: 5 }); g.rotateX(-P / 2); g.translate(0, -h / 2 + .006, 0); const o = add(g, m, e); o.position.set(x, y, z); return o; };
+    return { add, stab, bogen, huelle, kasten };
+  },
+  baue(M) {
+    const V = (x, y, z) => new THREE.Vector3(x, y, z), P = Math.PI, kart = new THREE.Group(), auf = new THREE.Group(); auf.name = 'aufbau'; kart.add(auf);
+    const L = (c) => new THREE.MeshLambertMaterial({ color: c }), glanz = (c, s = 60) => new THREE.MeshPhongMaterial({ color: c, shininess: s, specular: '#555b60' });
+    const rot = M.kart = glanz('#c8321f', 80), weiss = glanz('#f4f1ea', 60), chrom = glanz('#c3c9ce', 110), dunkel = L('#2b2f34'), gummi = L('#1b1d20'), felge = glanz('#d5d9dc', 90), feder = glanz('#e0b21c', 60), motor = glanz('#8d949a', 50), visier = glanz('#20303c', 130);
+    const { add, stab, bogen, huelle, kasten } = this.helfer(auf);
     // Rahmen und Bodenblech
     kasten(.6, .02, 1.3, 0, .095, .1, dunkel); for (const s of [-1, 1]) { bogen([[s * .33, .125, -.74], [s * .34, .12, -.2], [s * .33, .12, .4], [s * .2, .125, .72], [s * .17, .13, .86]], .017, chrom); bogen([[s * .33, .12, -.42], [s * .5, .13, -.38], [s * .56, .14, -.1], [s * .5, .13, .3], [s * .32, .12, .38]], .013, chrom); } for (const z of [-.7, -.3, .36]) stab([-.33, .12, z], [.33, .12, z], .015, chrom);
     // Seitenkästen, Nase, Frontschild
@@ -90,3 +96,41 @@ const Gokart = {
   }
 };
 Gokart.A = new THREE.Vector3(); Gokart.O = new THREE.Vector3(0, 1, 0);
+
+// Quad für die Simulation der Wanderwege (31.12.2026): Stollenreifen, Federung, Gepäckträger, Fahrerfigur. Fahrtrichtung +z, links ist +x
+const Quad = {
+  R: .29, RAD: [[-.44, -.62], [.44, -.62], [-.45, .64], [.45, .64]],
+  baue(M) {
+    const V = (x, y, z) => new THREE.Vector3(x, y, z), P = Math.PI, quad = new THREE.Group(), auf = new THREE.Group(); auf.name = 'aufbau'; quad.add(auf); const { add, stab, bogen, huelle, kasten } = Gokart.helfer(auf);
+    const L = c => new THREE.MeshLambertMaterial({ color: c }), glanz = (c, s = 60) => new THREE.MeshPhongMaterial({ color: c, shininess: s, specular: '#555b60' }), lack = glanz('#1f5fa8', 80), dunkel = L('#26292d'), gummi = L('#1a1c1f'), rohr = glanz('#3a3f45', 50), chrom = glanz('#c3c9ce', 110), motor = glanz('#8d949a', 50), sitz = L('#1f2225'), feder = glanz('#e0b21c', 60), glas = new THREE.MeshBasicMaterial({ color: '#fff6d8' }), rueck = new THREE.MeshBasicMaterial({ color: '#d8261a' }); lack.side = THREE.DoubleSide;
+    // Rahmen, Motor, Auspuff, Trittbretter
+    for (const s of [-1, 1]) { bogen([[s * .15, .42, -.72], [s * .17, .34, -.3], [s * .17, .32, .3], [s * .14, .42, .74]], .022, rohr); bogen([[s * .15, .66, -.7], [s * .15, .7, -.2], [s * .13, .72, .3], [s * .13, .6, .74]], .02, rohr); kasten(.24, .03, .5, s * .32, .33, .1, dunkel, .02); for (let i = 0; i < 5; i++) kasten(.2, .012, .025, s * .32, .352, -.08 + i * .09, rohr, .004); }
+    kasten(.26, .24, .42, 0, .45, -.02, motor, .04); for (let i = 0; i < 6; i++) kasten(.24, .012, .2, 0, .585 + i * .02, .04, i % 2 ? motor : dunkel, .02); stab([.14, .45, -.05], [.18, .45, -.05], .1, chrom); bogen([[-.12, .55, .12], [-.2, .5, .02], [-.21, .5, -.3], [-.2, .55, -.55]], .022, chrom); stab([-.2, .55, -.5], [-.2, .6, -.92], .055, rohr); stab([-.2, .6, -.92], [-.2, .602, -.94], .035, dunkel); stab([-.44, .29, -.62], [.44, .29, -.62], .03, rohr); 
+    // Verkleidung: Nase, Tank, Heck, Sitzbank
+    huelle([[-.62, .2, .1, .74], [-.45, .3, .14, .74], [-.1, .28, .14, .74], [.1, .26, .2, .76], [.3, .32, .26, .78], [.52, .44, .24, .75], [.72, .42, .2, .7], [.84, .3, .12, .66], [.88, .18, .06, .645]], lack); huelle([[-.7, .18, .06, .83], [-.62, .27, .1, .84], [-.35, .29, .11, .835], [-.08, .25, .1, .83], [.12, .2, .1, .87], [.18, .12, .05, .88]], sitz); kasten(.24, .1, .03, 0, .7, .87, dunkel, .012); for (let i = 0; i < 3; i++) kasten(.2, .012, .012, 0, .67 + i * .03, .89, rohr, .003);
+    // Kotflügel: gewölbte Schalen über den Rädern, innen am Rumpf befestigt
+    for (const [x, z] of this.RAD) { const s = Math.sign(x), vorn = z > 0, r = .37, g = new THREE.CylinderGeometry(r + .02, r - .015, .34, 22, 1, true, vorn ? -1.1 : -1.25, vorn ? 2.25 : 2.3); g.rotateZ(-P / 2 * s); g.rotateX(-P / 2 * s + (s > 0 ? P : 0)); const p = g.attributes.position; let oben = 0; for (let i = 0; i < p.count; i++) oben += p.getY(i); if (oben < 0) g.rotateX(P); const o = add(g, lack); o.position.set(x - s * .04, this.R + .08, z); bogen([[s * .16, .68, z], [s * .26, .71, z]], .03, lack); }
+    // Gepäckträger, Rammschutz, Lampen, Rücklichter
+    for (const [z0, z1, y] of [[.42, .84, .94], [-.94, -.5, .93]]) { bogen([[-.3, y, z0], [-.3, y, z1], [.3, y, z1], [.3, y, z0], [-.3, y, z0]], .013, rohr); for (let i = 1; i < 5; i++) stab([-.3 + i * .12, y, z0], [-.3 + i * .12, y, z1], .009, rohr); for (const s of [-1, 1]) stab([s * .15, .72, (z0 + z1) / 2], [s * .2, y, (z0 + z1) / 2], .012, rohr); }
+    bogen([[-.17, .4, .76], [-.2, .46, .97], [-.17, .66, .99], [.17, .66, .99], [.2, .46, .97], [.17, .4, .76]], .02, rohr); stab([-.2, .52, .985], [.2, .52, .985], .014, rohr); for (const s of [-1, 1]) { const k = add(new THREE.SphereGeometry(.062, 18, 12), dunkel); k.position.set(s * .15, .77, .8); k.scale.z = .8; const l = add(new THREE.CircleGeometry(.047, 20), glas); l.position.set(s * .15, .77, .852); l.castShadow = false; kasten(.08, .035, .02, s * .13, .77, -.7, rueck, .006); }
+    // Lenker mit Griffen, dreht sich um die schräge Lenksäule
+    { const le = new THREE.Group(); le.name = 'lenker'; le.position.set(0, .9, .32); le.rotation.x = -.35; auf.add(le); stab([0, -.12, 0], [0, .13, 0], .022, rohr, le); bogen([[-.4, .2, -.07], [-.26, .2, -.02], [-.1, .14, 0], [.1, .14, 0], [.26, .2, -.02], [.4, .2, -.07]], .013, rohr, le); for (const s of [-1, 1]) { stab([s * .29, .2, -.03], [s * .41, .2, -.075], .018, gummi, le); stab([s * .27, .19, .02], [s * .39, .185, -.01], .006, chrom, le); } kasten(.13, .05, .08, 0, .165, .02, dunkel, .02, le); }
+    // Räder mit Stollen; jedes hängt an Feder und Achsschenkel
+    this.RAD.forEach(([x, z], i) => { const h = new THREE.Group(), n = new THREE.Group(), w = new THREE.Group(), R = this.R, u = z > 0 ? .1 : .125, s = Math.sign(x); h.name = 'feder' + i; n.name = 'lenk' + i; w.name = 'rad' + i; h.position.set(x, R, z); h.add(n); n.add(w); quad.add(h);
+      const r = add(new THREE.LatheGeometry([[.13, -u * .8], [.17, -u * .98], [.225, -u], [.262, -u * .85], [.272, -u * .5], [.272, u * .5], [.262, u * .85], [.225, u], [.17, u * .98], [.13, u * .8]].map(q => new THREE.Vector2(...q)), 36), gummi, w); r.rotation.z = P / 2;
+      for (let k = 0; k < 54; k++) { const q = Math.floor(k / 3), a = (q + (k % 3 === 1 ? .5 : 0)) / 18 * 2 * P, o = add(new THREE.BoxGeometry(u * .5, .026, .044), gummi, w); o.position.set((k % 3 - 1) * u * .68, Math.cos(a) * .272, Math.sin(a) * .272); o.rotation.x = a; o.rotation.z = -(k % 3 - 1) * .28; }
+      const fe = add(new THREE.CylinderGeometry(.132, .132, u * 1.3, 28), motor, w); fe.rotation.z = P / 2; const na = add(new THREE.CylinderGeometry(.05, .05, u * 1.62, 18), dunkel, w); na.rotation.z = P / 2; for (let k = 0; k < 6; k++) { const a = k / 6 * 2 * P, o = add(new THREE.CylinderGeometry(.02, .02, u * 1.36, 10), dunkel, w); o.rotation.z = P / 2; o.position.set(0, Math.cos(a) * .092, Math.sin(a) * .092); }
+      for (const [k, d, m] of [['arm', .018, rohr], ['bein', .012, chrom], ['huelse', .03, feder]]) { const g = add(new THREE.CylinderGeometry(d, d, 1, 12), m, quad); g.name = k + i; } });
+    Gokart.fasse(quad); this.bewege(this.teile(quad), {}, 0); return quad;
+  },
+  teile(q) { const t = { h: [0, 0, 0, 0], nick: 0, roll: 0, ph: 0 }; q.traverse(o => { if (o.name) t[o.name] = o; }); return t; },
+  // s: v, lenk, x/z/w, boden(x, z), y Höhe der Gruppe, helm = Vorlage für den Helm. Räder folgen dem Boden, Aufbau folgt gedämpft
+  bewege(t, s, dt) {
+    const V = (x, y, z) => new THREE.Vector3(x, y, z), kl = (v, a, b) => Math.max(a, Math.min(b, v)), v = s.v || 0, lenk = s.lenk || 0;
+    if (s.boden && dt > 0) { const sx = Math.sin(s.w), sz = Math.cos(s.w), k = Math.min(1, dt * 14); t.ph += v * dt; this.RAD.forEach(([x, z], i) => { const rau = s.fest ? 0 : .012 * Math.sin(t.ph * 3.1 + i * 2.1) * Math.sin(t.ph * 1.7 + i) * Math.min(1, v / 4); t.h[i] += (kl(s.boden(s.x + sz * x + sx * z, s.z - sx * x + sz * z) - s.y + rau, -.3, .3) - t.h[i]) * k; }); const [a, b, c, d] = t.h, l = Math.min(1, dt * 9); t.nick += (-Math.atan((c + d - a - b) / 2 / 1.26) - t.nick) * l; t.roll += (Math.atan((b + d - a - c) / 2 / .89) + kl(lenk * v * .008, -.06, .06) - t.roll) * l; }
+    const m = (t.h[0] + t.h[1] + t.h[2] + t.h[3]) / 4; t.aufbau.position.y = m; t.aufbau.rotation.set(t.nick, 0, t.roll); t.lenker.rotation.set(-.35, lenk * .45, 0); t.aufbau.updateMatrix(); t.lenker.updateMatrix(); const O = V(0, 1, 0), lege = (g, p, q) => { g.position.copy(p).add(q).multiplyScalar(.5); g.scale.y = p.distanceTo(q); g.quaternion.setFromUnitVectors(O, q.clone().sub(p).normalize()); };
+    this.RAD.forEach(([x, z], i) => { const y = this.R + t.h[i], e = Math.sign(x), n = V(x - e * .1, y, z), am = (a, b, c) => V(a, b, c).applyMatrix4(t.aufbau.matrix); t['feder' + i].position.y = y; t['feder' + i].rotation.z = t.roll; t['rad' + i].rotation.x += v * dt / this.R; if (z > 0) t['lenk' + i].rotation.y = lenk * .45; lege(t['arm' + i], am(e * .14, .36, z), n); const u = am(e * .15, .66, z), o = n.clone().lerp(am(e * .14, .36, z), .3); lege(t['bein' + i], o, u); lege(t['huelse' + i], o.clone().lerp(u, .3), o.clone().lerp(u, .85)); });
+    const p = dt > 0 ? Leute.sorge(t, Leute.figur(true), t.aufbau, dt) : null; if (!p) return; if (!p.helm && s.helm) { const h = s.helm.clone(); h.name = ''; h.position.set(0, 0, 0); h.rotation.set(0, 0, 0); h.scale.setScalar(.94); p.helm = Leute.aufKopf(p, h, 1.525, .02); }
+    Leute.sitze(p, 0, .955, -.27, .12, .2, lenk * .08, -lenk * .05 - t.roll * .4, lenk * .3, -.12); for (const e of [1, -1]) { Leute.trete(p, e, V(e * .31, .44, .1), -.05, V(e * .55, .4, 1)); const A = V(e * .29, .2, -.03).applyMatrix4(t.lenker.matrix), B = V(e * .41, .2, -.075).applyMatrix4(t.lenker.matrix); Leute.greife(p, e, A.clone().lerp(B, .5), A.sub(B), V(e * .1, -.35, 1), V(e * .85, -.55, -.35)); }
+  }
+};
