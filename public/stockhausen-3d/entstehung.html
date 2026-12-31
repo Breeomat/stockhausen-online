@@ -41,12 +41,15 @@ figcaption{font-size:17px;padding-top:7px;color:#3b4044}
 .griff::after{content:"◂ ▸";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:var(--gelb);color:var(--ink);display:grid;place-items:center;font-size:20px;white-space:nowrap}
 .teiler b{position:absolute;top:12px;background:var(--gelb);padding:2px 11px;border-radius:6px;pointer-events:none}
 .teiler b:first-of-type{left:12px}.teiler b:last-of-type{right:12px}
+ol,ul{margin:0 0 14px;padding-left:26px;max-width:66ch}li{margin-bottom:7px}.handys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px}
 footer .in{padding-top:30px;padding-bottom:40px}
+@media(max-width:760px){.handys{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}}
 @media(max-width:620px){.zwei{grid-template-columns:minmax(0,1fr)}body{font-size:18px}section{padding:34px 0}}
 </style>
 </head>
 <body>
 <header><div class="in"><a class="knopf" href="index.html">Zum Spiel</a> <a class="knopf" href="https://stockhausen-online.de/" target="_blank" rel="noopener">stockhausen-online.de</a>
+<a class="knopf" href="#navi">Anleitung zum Navi</a>
 <h1>So ist Stockhausen in 3D entstanden</h1>
 <p>Aus einer Frage an Heiligabend 2026 wurde in einer Woche ein ganzes Dorf im Browser.</p>
 <figure><div class="teiler"><img src="doku-dorf-2.webp" width="1264" height="705" alt="Das Dorf heute von oben, mit echtem Luftbild, vielen Bäumen und roten Dächern"><img class="vor" src="doku-dorf-1.webp" width="1264" height="705" alt="Die erste Fassung von oben, mit einfachen grünen Flächen und kleinen Häusern"><b>Vorher</b><b>Nachher</b><input type="range" min="0" max="100" value="50" aria-label="Vorher und nachher vergleichen: das Dorf von oben"><span class="griff"></span></div>
@@ -116,8 +119,35 @@ footer .in{padding-top:30px;padding-bottom:40px}
 <figcaption>Der Springbrunnen im Schlosspark: am Anfang nur Wiese</figcaption></figure>
 <figure><img loading="lazy" src="doku-nacht.webp" width="1264" height="705" alt="Angestrahlter Kirchturm bei Nacht"><figcaption>Der Kirchturm bei Nacht</figcaption></figure></div></section>
 
-<section class="gelb"><div class="in"><h2>Wie gebaut wurde</h2>
-<p>Programmiert hat Claude. Die Wünsche, Fotos und Korrekturen kamen aus dem Dorf, oft vom Handy: „Die Autos vor dem Schloss stehen ineinander“, „Die Pappeln wurden gefällt“ oder „Hier geht die Brücke zu weit“. Danach wurde gebaut, geprüft, ein Bild gezeigt und erst nach einem Ja veröffentlicht. So kamen in einer Woche über 110 Versionen zusammen. <a href="versionen.html">Alle Versionen ansehen</a></p>
+<section class="gelb" id="navi"><div class="in"><span class="tag">31. Dezember</span><h2>Das Navi: so funktioniert es</h2>
+<p>Man geht in echt durch Stockhausen und sieht den Weg dabei im Spiel. Die eigene Figur läuft mit, eine blaue Linie führt zum Ziel.</p>
+<ol>
+<li><b>Navi antippen.</b> Der blaue Knopf ist auf dem Startbildschirm.</li>
+<li><b>Ziel wählen.</b> Oben eine Adresse eingeben oder in der Liste bei einem Ort auf „Navi“ tippen. Beim Tippen erscheinen Vorschläge.</li>
+<li><b>Standort erlauben.</b> Das Handy fragt beim ersten Mal nach. Das iPhone fragt zusätzlich nach der Bewegung, damit die Figur in die richtige Richtung schaut.</li>
+<li><b>Losgehen.</b> Oben stehen der nächste Abzweig und der Rest des Weges. Bitte auf den Verkehr achten.</li>
+</ol>
+<div class="handys"><figure><img loading="lazy" src="doku-navi-1.webp" width="600" height="1298" alt="Startbildschirm am Handy mit dem blauen Knopf Navi"><figcaption>1. Der Knopf auf dem Startbildschirm</figcaption></figure><figure><img loading="lazy" src="doku-navi-2.webp" width="600" height="1298" alt="Liste der Orte mit Feld für die Adresse und einem Knopf Navi je Ort"><figcaption>2. Adresse eingeben oder Ort wählen</figcaption></figure><figure><img loading="lazy" src="doku-navi-3.webp" width="600" height="1298" alt="Figur von hinten auf der Straße, blaue Linie und oben der nächste Abzweig"><figcaption>3. Der blauen Linie folgen</figcaption></figure><figure><img loading="lazy" src="doku-navi-4.webp" width="600" height="1298" alt="Große Karte mit dem ganzen Weg als blaue Linie"><figcaption>4. Der ganze Weg auf der großen Karte</figcaption></figure></div>
+<h3>Gut zu wissen</h3>
+<ul>
+<li><b>Ganzer Weg:</b> Ein Tipp auf die kleine runde Karte zeigt die komplette Strecke. Das gelaufene Stück wird grau.</li>
+<li><b>Ansage:</b> Ist „Ton“ an, sagt das Handy die Abzweige an, sofern es eine passende Stimme hat.</li>
+<li><b>Umsehen:</b> Mit einem Finger wischen dreht den Blick, mit zwei Fingern kommt man näher heran.</li>
+<li><b>Falsch abgebogen:</b> Das Navi sucht nach ein paar Sekunden einen neuen Weg.</li>
+<li><b>Beenden:</b> Das Kreuz im blauen Feld schaltet das Navi aus. „Zurück / Fliegen“ führt zum Startbildschirm.</li>
+<li><b>Ohne Standort:</b> Am Rechner oder von zu Hause führt das Navi mit Fahrrad, Gokart, Feuerwehr oder zu Fuß ans Ziel.</li>
+<li><b>Nur herumlaufen:</b> Das geht auch ohne Ziel. Erst auf den Zielkreis „Wo bin ich?“ tippen, dann auf „Mitlaufen“.</li>
+</ul>
+<h3>Wenn etwas nicht klappt</h3>
+<ul>
+<li><b>Kein Standort:</b> Im Browser den Standort für diese Seite erlauben und am besten draußen neu versuchen.</li>
+<li><b>Figur etwas daneben:</b> GPS ist oft einige Meter ungenau, vor allem zwischen Häusern. Die Figur steht deshalb immer mitten auf der nächsten Straße.</li>
+<li><b>Hausnummer fehlt:</b> Die Adressen kommen von OpenStreetMap. Fehlt eine Nummer, führt das Navi zur nächsten und sagt das dazu.</li>
+</ul>
+<p>Standort, Blickrichtung und Ziel bleiben im Handy. Sie werden weder gespeichert noch übertragen.</p></div></section>
+
+<section><div class="in"><h2>Wie gebaut wurde</h2>
+<p>Programmiert hat Claude. Die Wünsche, Fotos und Korrekturen kamen aus dem Dorf, oft vom Handy: „Die Autos vor dem Schloss stehen ineinander“, „Die Pappeln wurden gefällt“ oder „Hier geht die Brücke zu weit“. Danach wurde gebaut, geprüft, ein Bild gezeigt und erst nach einem Ja veröffentlicht. So kamen in einer Woche über 120 Versionen zusammen. <a href="versionen.html">Alle Versionen ansehen</a></p>
 <h3>Technik</h3>
 <p>Das Spiel läuft ohne Installation im Browser, am Handy und am Rechner. Gezeichnet wird mit der freien Bibliothek Three.js. Die Menschen stammen aus der freien Sammlung Microsoft Rocketbox.</p></div></section>
 <footer><div class="in"><a class="knopf" href="index.html">Zum Spiel</a> <a class="knopf" href="versionen.html">Alle Versionen</a> <a class="knopf" href="https://stockhausen-online.de/" target="_blank" rel="noopener">stockhausen-online.de</a><p style="margin:18px 0 0;font-size:16px">Karte: © OpenStreetMap-Mitwirkende. Gelände, Häuser und Luftbild: HVBG, bearbeitet. Die Bilder auf dieser Seite sind im Spiel aufgenommen, bis auf die drei Drohnenfotos unter „Foto und Nachbau“.</p></div></footer>
