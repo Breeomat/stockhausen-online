@@ -18,11 +18,11 @@ const profil = (h: number[]) => {
 const orte = daten.orte.filter(([n]) => n !== 'Müs').map(([name, x, z, ort]) => ({ name, x, z: z + (name === 'Stockhausen' ? 260 : 0), gr: ort ? 17 : 14 }));
 const symbol = (w: Weg) => `<g fill="#fff">${w.zeichen}</g>`;
 ---
-<Basis vorschaubild={{ pfad: 'stockhausen-3d/teilen-wanderwege.jpg', breite: 1200, hoehe: 630 }} titel="Wanderkarte" titelVoll="Wanderkarte Stockhausen – fünf Rundwege im Vogelsberg" beschreibung="Fünf Rundwanderwege ab Stockhausen (Herbstein) von 4 bis 15,3 km: Karte, Länge, Gehzeit, Höhenmeter und Original-Flyer zum Herunterladen.">
+<Basis vorschaubild={{ pfad: 'vorschau/wanderkarte.jpg', breite: 1200, hoehe: 630 }} titel="Wanderkarte" titelVoll="Wanderkarte Stockhausen – zu Fuß rund ums Dorf" beschreibung="Lust auf eine Runde an der frischen Luft? Such dir deinen Weg auf dem Luftbild aus, schau, wie steil er wird, und nimm den Flyer mit.">
   <section class="huelle seitenkopf">
     <span class="kicker">Unser Dorf</span>
     <h1>Wanderkarte</h1>
-    <p>Fünf Rundwege starten an der Infotafel im Ort. Der kürzeste ist 4 Kilometer lang, der längste gut 15. Alle sind mit Symbolen ausgeschildert. Tippe auf einen Weg, um ihn auf der Karte zu sehen.</p>
+    <p>Eine kurze Runde nach Feierabend oder eine große Waldtour am Sonntag? Los geht es immer an der Infotafel im Ort, danach folgst du dem Symbol deines Wegs. Tippe auf einen Weg, dann siehst du ihn auf dem Luftbild.</p>
   </section>
 
   <section class="huelle wk">
