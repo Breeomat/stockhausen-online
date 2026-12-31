@@ -26,7 +26,7 @@ section:first-of-type{border-top:0}
 .tag{display:inline-block;background:var(--ink);color:#fff;font-weight:700;border-radius:6px;padding:3px 11px;margin-bottom:12px}
 a{color:inherit;font-weight:700}
 a:focus-visible,input:focus-visible+.griff{outline:3px solid #1c4fe0;outline-offset:3px}
-.knopf{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;background:var(--ink);color:#fff;border-radius:8px;text-decoration:none}
+.knopf{margin:0 4px 8px 0;display:inline-flex;align-items:center;min-height:46px;padding:0 18px;background:var(--ink);color:#fff;border-radius:8px;text-decoration:none}
 .url{font-weight:500;font-size:16px;overflow-wrap:anywhere}
 figure{margin:22px 0 0}
 img{display:block;width:100%;height:auto;border-radius:8px;background:#dfe5e2}
@@ -46,7 +46,7 @@ footer .in{padding-top:30px;padding-bottom:40px}
 </style>
 </head>
 <body>
-<header><div class="in"><a class="knopf" href="index.html">Zum Spiel</a>
+<header><div class="in"><a class="knopf" href="index.html">Zum Spiel</a> <a class="knopf" href="https://stockhausen-online.de/" target="_blank" rel="noopener">stockhausen-online.de</a>
 <h1>So ist Stockhausen in 3D entstanden</h1>
 <p>Aus einer Frage an Heiligabend 2026 wurde in einer Woche ein ganzes Dorf im Browser.</p>
 <figure><div class="teiler"><img src="doku-dorf-2.webp" width="1264" height="705" alt="Das Dorf heute von oben, mit echtem Luftbild, vielen Bäumen und roten Dächern"><img class="vor" src="doku-dorf-1.webp" width="1264" height="705" alt="Die erste Fassung von oben, mit einfachen grünen Flächen und kleinen Häusern"><b>Vorher</b><b>Nachher</b><input type="range" min="0" max="100" value="50" aria-label="Vorher und nachher vergleichen: das Dorf von oben"><span class="griff"></span></div>
@@ -120,7 +120,7 @@ footer .in{padding-top:30px;padding-bottom:40px}
 <p>Programmiert hat Claude. Die Wünsche, Fotos und Korrekturen kamen aus dem Dorf, oft vom Handy: „Die Autos vor dem Schloss stehen ineinander“, „Die Pappeln wurden gefällt“ oder „Hier geht die Brücke zu weit“. Danach wurde gebaut, geprüft, ein Bild gezeigt und erst nach einem Ja veröffentlicht. So kamen in einer Woche über 110 Versionen zusammen. <a href="versionen.html">Alle Versionen ansehen</a></p>
 <h3>Technik</h3>
 <p>Das Spiel läuft ohne Installation im Browser, am Handy und am Rechner. Gezeichnet wird mit der freien Bibliothek Three.js. Die Menschen stammen aus der freien Sammlung Microsoft Rocketbox.</p></div></section>
-<footer><div class="in"><a class="knopf" href="index.html">Zum Spiel</a> <a class="knopf" href="versionen.html">Alle Versionen</a><p style="margin:18px 0 0;font-size:16px">Karte: © OpenStreetMap-Mitwirkende. Gelände, Häuser und Luftbild: HVBG, bearbeitet. Die Bilder auf dieser Seite sind im Spiel aufgenommen, bis auf die drei Drohnenfotos unter „Foto und Nachbau“.</p></div></footer>
+<footer><div class="in"><a class="knopf" href="index.html">Zum Spiel</a> <a class="knopf" href="versionen.html">Alle Versionen</a> <a class="knopf" href="https://stockhausen-online.de/" target="_blank" rel="noopener">stockhausen-online.de</a><p style="margin:18px 0 0;font-size:16px">Karte: © OpenStreetMap-Mitwirkende. Gelände, Häuser und Luftbild: HVBG, bearbeitet. Die Bilder auf dieser Seite sind im Spiel aufgenommen, bis auf die drei Drohnenfotos unter „Foto und Nachbau“.</p></div></footer>
 <script>
 for (const e of document.querySelectorAll('.teiler input')) { const stelle = () => e.parentNode.style.setProperty('--x', e.value + '%'); e.addEventListener('input', stelle); stelle(); }
 </script>
