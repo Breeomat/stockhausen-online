@@ -23,6 +23,7 @@ export const stand: Record<string, string> = {
   'dorf/karte/drohnenflug/': '2026-10',
   'dorf/suehnekreuz-stickelstein/': '2026-10',
   'dorf/saba-weg/': '2026-10',
+  'dorf/wanderkarte/': '2026-12',
   'dorf/schloss/': '2026-12',
   'altfellhalle/': '2026-12',
   'tante-enso/': '2026-11',

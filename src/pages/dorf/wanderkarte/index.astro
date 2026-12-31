@@ -1,0 +1,209 @@
+---
+import { readFileSync } from 'node:fs';
+import Basis from '../../../layouts/Basis.astro';
+import { url } from '../../../lib/site';
+
+// Wanderkarte: Wege, Texte und Flyer-Zahlen kommen aus dem 3D-Spiel (public/stockhausen-3d/wander.json, Quelle siehe CLAUDE.md)
+interface Weg { name: string; farbe: string; zeichen: string; text: string; flyer: { km: number; std: number; auf: number; hoch: number; tief: number }; prof: number[]; p: number[] }
+const daten = JSON.parse(readFileSync('public/stockhausen-3d/wander.json', 'utf8')) as { orte: [string, number, number, number?][]; start: [number, number]; wege: Record<string, Weg> };
+const spiel = (rest: string) => url(`stockhausen-3d/${rest}`);
+const wege = Object.entries(daten.wege).map(([id, w]) => ({ id, ...w }));
+const zahl = (v: number) => String(v).replace('.', ',');
+const stunden = (w: Weg) => `${zahl(w.flyer.std)} ${w.flyer.std === 1 ? 'Stunde' : 'Stunden'}`;
+const punkte = (p: number[]) => p.reduce((a, v, i) => a + (i % 2 ? ',' : ' ') + v, '').trim();
+const profil = (h: number[]) => {
+  const lo = Math.min(...h) - 12, hi = Math.max(...h) + 8;
+  return h.map((v, i) => `${((i * 600) / (h.length - 1)).toFixed(1)},${(150 - ((v - lo) / (hi - lo)) * 140).toFixed(1)}`).join(' ');
+};
+const orte = daten.orte.filter(([n]) => n !== 'Müs').map(([name, x, z, ort]) => ({ name, x, z: z + (name === 'Stockhausen' ? 260 : 0), gr: ort ? 17 : 14 }));
+const symbol = (w: Weg) => `<g fill="#fff">${w.zeichen}</g>`;
+---
+<Basis titel="Wanderkarte" titelVoll="Wanderkarte Stockhausen – fünf Rundwege im Vogelsberg" beschreibung="Fünf Rundwanderwege ab Stockhausen (Herbstein) von 4 bis 15,3 km: Karte, Länge, Gehzeit, Höhenmeter und Original-Flyer zum Herunterladen.">
+  <section class="huelle seitenkopf">
+    <span class="kicker">Unser Dorf</span>
+    <h1>Wanderkarte</h1>
+    <p>Fünf Rundwege starten an der Infotafel im Ort. Der kürzeste ist 4 Kilometer lang, der längste gut 15. Alle sind mit Symbolen ausgeschildert. Tippe auf einen Weg, um ihn auf der Karte zu sehen.</p>
+  </section>
+
+  <section class="huelle wk">
+    <div class="wk__wahl" role="group" aria-label="Weg auf der Karte zeigen">
+      <button type="button" class="ohne" data-zeig="" aria-pressed="true">Alle</button>
+      {wege.map((w) => (
+        <button type="button" data-zeig={w.id} data-info={`${w.name}: ${zahl(w.flyer.km)} km, etwa ${stunden(w)}`} aria-pressed="false">
+          <svg class="zeichen" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" style={`background:${w.farbe}`} set:html={symbol(w)} />{w.name}
+        </button>
+      ))}
+      <button type="button" class="ohne" id="wk-ort" aria-pressed="false" hidden>Wo bin ich?</button>
+    </div>
+    <p class="wk__melde" id="wk-melde" role="status"></p>
+    <div class="wk__karte" id="karte">
+      <svg id="wk-svg" viewBox="-3750 -3750 8100 6000" role="img" aria-label="Luftbild rund um Stockhausen mit den fünf Wanderwegen">
+        <image href={spiel('umland.jpg')} x="-3750" y="-3750" width="8100" height="6000" preserveAspectRatio="none" />
+        <rect x="-3750" y="-3750" width="8100" height="6000" fill="#fff" opacity=".2" />
+        {[...wege].reverse().map((w) => (
+          <g class="linie" data-linie={w.id} fill="none" stroke-linejoin="round" stroke-linecap="round">
+            <polyline points={punkte(w.p)} stroke="#fff" stroke-width="9" vector-effect="non-scaling-stroke" />
+            <polyline points={punkte(w.p)} stroke={w.farbe} stroke-width="5.5" vector-effect="non-scaling-stroke" />
+          </g>
+        ))}
+        <g id="wk-namen" text-anchor="middle" fill="#16181a" stroke="#fff" stroke-width="28" paint-order="stroke" font-weight="700">
+          {orte.map((o) => <text x={o.x} y={o.z} font-size={o.gr * 7} data-gr={o.gr}>{o.name}</text>)}
+          <text id="wk-tafel" x={daten.start[0]} y={daten.start[1] - 90} font-size="105" data-gr="15">Infotafel</text>
+        </g>
+        <circle class="punkt" cx={daten.start[0]} cy={daten.start[1]} r="49" fill="#16181a" stroke="#fff" stroke-width="20" />
+        <circle class="punkt" id="wk-ich" r="49" fill="#1668d9" stroke="#fff" stroke-width="20" visibility="hidden" />
+      </svg>
+    </div>
+    <p class="wk__quelle">Wege © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap-Mitwirkende</a> · Luftbild und Gelände: <a href="https://hvbg.hessen.de" rel="noopener">HVBG</a>, bearbeitet</p>
+    <p class="wk__gewaehr"><strong>Alle Angaben ohne Gewähr, Benutzung auf eigene Gefahr.</strong> Wenn sich jemand verläuft, etwas passiert oder das Navi ausfällt, wird keine Haftung übernommen. Es gelten die Schilder am Weg. Die Simulation mit dem Quad gibt es nur im Spiel: In echt sind die Wege zum Wandern da, bitte dort nicht mit dem Quad fahren.</p>
+
+    <div class="wk__liste">
+      {wege.map((w) => (
+        <article class="karte weg" id={w.id}>
+          <div>
+            <h2><svg class="zeichen" viewBox="0 0 24 24" width="44" height="44" aria-hidden="true" style={`background:${w.farbe}`} set:html={symbol(w)} />{w.name}</h2>
+            <p>{w.text}</p>
+            <dl><div><dt>Länge</dt><dd>{zahl(w.flyer.km)} km</dd></div><div><dt>Gehzeit</dt><dd>etwa {stunden(w)}</dd></div><div><dt>Bergauf</dt><dd>{w.flyer.auf} m</dd></div></dl>
+          </div>
+          <div>
+            <figure>
+              <svg viewBox="0 0 600 152" role="img" aria-label={`Höhenprofil von ${w.flyer.tief} bis ${w.flyer.hoch} Meter`}>
+                <polygon points={`0,152 ${profil(w.prof)} 600,152`} fill={w.farbe} opacity=".3" />
+                <polyline points={profil(w.prof)} fill="none" stroke={w.farbe} stroke-width="4" stroke-linejoin="round" />
+              </svg>
+              <figcaption>Höhe zwischen {w.flyer.tief} und {w.flyer.hoch} Metern über dem Meer, im Uhrzeigersinn</figcaption>
+            </figure>
+            {w.flyer.km >= 5 && <p class="weg__netz"><strong>Langer Weg:</strong> Im Wald gibt es nicht überall Internet. Dort kann das Navi ausfallen. Öffne es am besten schon im Ort und lade dir vorher den Flyer herunter.</p>}
+          </div>
+          <p class="weg__knoepfe">
+            <a class="knopf" href="#karte" data-zeig={w.id}>Auf der Karte</a>
+            <a class="knopf knopf--leise" href={spiel(`wanderweg-${w.id}.pdf`)} target="_blank" rel="noopener">Original-Flyer (PDF)</a>
+            <a class="knopf knopf--leise" href={spiel(`?weg=${w.id}`)}>Mit dem Navi laufen</a>
+            <a class="knopf knopf--leise" href={spiel(`?weg=${w.id}&sim=1`)}>Im Spiel mit dem Quad simulieren</a>
+          </p>
+        </article>
+      ))}
+    </div>
+
+    <div class="wk__verein">
+      <h2>Wer die Wege gemacht hat</h2>
+      <p>Die Wanderwege sind ein Projekt für Stockhausen, umgesetzt durch<br /><strong>Leben am Weinberg e. V.</strong><br />Am Weinberg 4, 36358 Herbstein-Stockhausen<br /><a href="tel:+4966479193301">06647 9193301</a> · <a href="mailto:info@leben-am-weinberg.de">info@leben-am-weinberg.de</a></p>
+      <p>Diese Karte, das Navi und das 3D-Spiel sind nicht vom Verein. Bei Fragen dazu bitte nicht dort melden.</p>
+      <p>Auch zum Laufen: <a href={url('dorf/saba-weg/')}>der SaBa-Erlebnisweg nach Schadges →</a></p>
+    </div>
+  </section>
+</Basis>
+
+<script>
+  const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
+  const svg = $<SVGSVGElement>('#wk-svg'), karte = $<HTMLElement>('#karte'), melde = $<HTMLElement>('#wk-melde'), namen = $<SVGGElement>('#wk-namen'), tafel = $<SVGTextElement>('#wk-tafel'), ich = $<SVGCircleElement>('#wk-ich'), ort = $<HTMLButtonElement>('#wk-ort');
+  const B = { x: -3750, z: -3750, b: 8100, h: 6000 };
+  const linien = [...document.querySelectorAll<SVGGElement>('.linie')];
+  const knoepfe = [...document.querySelectorAll<HTMLButtonElement>('button[data-zeig]')];
+  const startZ = Number(document.querySelector('.punkt')!.getAttribute('cy'));
+  let ausschnitt: number[] | null = null, wahl = '', uhr = 0;
+
+  // Ausschnitt setzen; Schrift und Punkte bleiben auf dem Bildschirm gleich groß
+  const setze = (v: number[]) => {
+    ausschnitt = v;
+    svg.setAttribute('viewBox', v.map((q) => q.toFixed(1)).join(' '));
+    const m = v[2] / (svg.clientWidth || 800);
+    for (const t of namen.querySelectorAll('text')) {
+      t.setAttribute('font-size', String(Number(t.dataset.gr) * m));
+      t.setAttribute('visibility', t.dataset.gr === '14' && m > 9 ? 'hidden' : 'visible');
+    }
+    namen.setAttribute('stroke-width', String(4 * m));
+    tafel.setAttribute('y', String(startZ - 13 * m));
+    for (const c of document.querySelectorAll('.punkt')) { c.setAttribute('r', String(7 * m)); c.setAttribute('stroke-width', String(3 * m)); }
+  };
+  const rahmen = (id: string) => {
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (const l of linien) {
+      if (id && l.dataset.linie !== id) continue;
+      const k = l.getBBox();
+      x0 = Math.min(x0, k.x); x1 = Math.max(x1, k.x + k.width); z0 = Math.min(z0, k.y); z1 = Math.max(z1, k.y + k.height);
+    }
+    const v = (svg.clientWidth || 13) / (svg.clientHeight || 10);
+    let b = (x1 - x0) * 1.12, h = (z1 - z0) * 1.12;
+    if (b / h < v) b = h * v; else h = b / v;
+    const k = Math.min(1, B.b / b, B.h / h);
+    b *= k; h *= k;
+    const mitte = (a: number, g: number, c: number, d: number) => Math.max(c, Math.min(c + d - g, a - g / 2));
+    return [mitte((x0 + x1) / 2, b, B.x, B.b), mitte((z0 + z1) / 2, h, B.z, B.h), b, h];
+  };
+  const fahre = (ziel: number[]) => {
+    cancelAnimationFrame(uhr);
+    if (!ausschnitt || matchMedia('(prefers-reduced-motion: reduce)').matches) return setze(ziel);
+    const von = ausschnitt, t0 = performance.now();
+    const f = (t: number) => {
+      const k = Math.max(0, Math.min(1, (t - t0) / 450)), e = 1 - (1 - k) ** 3;
+      setze(von.map((q, i) => q + (ziel[i] - q) * e));
+      if (k < 1) uhr = requestAnimationFrame(f);
+    };
+    uhr = requestAnimationFrame(f);
+  };
+  const zeige = (id: string, sofort = false) => {
+    wahl = id;
+    for (const b of knoepfe) b.setAttribute('aria-pressed', String(b.dataset.zeig === id));
+    karte.classList.toggle('eins', !!id);
+    for (const l of linien) l.classList.toggle('an', l.dataset.linie === id);
+    const l = linien.find((q) => q.dataset.linie === id);
+    if (l) svg.insertBefore(l, namen);
+    melde.textContent = knoepfe.find((b) => b.dataset.zeig === id)?.dataset.info ?? '';
+    if (sofort) setze(rahmen(id)); else fahre(rahmen(id));
+  };
+  for (const e of document.querySelectorAll<HTMLElement>('[data-zeig]')) e.addEventListener('click', () => zeige(e.dataset.zeig!));
+  for (const l of linien) l.addEventListener('click', () => zeige(l.dataset.linie!));
+  const anfang = location.hash.slice(1);
+  zeige(linien.some((l) => l.dataset.linie === anfang) ? anfang : '', true);
+  addEventListener('resize', () => setze(rahmen(wahl)));
+
+  // Eigener Standort: bleibt im Browser, wird nicht übertragen
+  let wache: number | null = null;
+  const aus = () => { if (wache !== null) navigator.geolocation.clearWatch(wache); wache = null; ich.setAttribute('visibility', 'hidden'); ort.setAttribute('aria-pressed', 'false'); };
+  if ('geolocation' in navigator && isSecureContext) ort.hidden = false;
+  ort.addEventListener('click', () => {
+    if (wache !== null) { aus(); melde.textContent = ''; return; }
+    ort.setAttribute('aria-pressed', 'true');
+    melde.textContent = 'Standort wird gesucht.';
+    wache = navigator.geolocation.watchPosition((p) => {
+      const x = (p.coords.longitude - 9.4445) * 111320 * Math.cos((50.5615 * Math.PI) / 180), z = (50.5615 - p.coords.latitude) * 111250;
+      if (x < B.x || x > B.x + B.b || z < B.z || z > B.z + B.h) { aus(); melde.textContent = 'Du bist gerade außerhalb dieser Karte.'; return; }
+      ich.setAttribute('cx', String(x)); ich.setAttribute('cy', String(z)); ich.setAttribute('visibility', 'visible');
+      melde.textContent = 'Der blaue Punkt bist du.';
+    }, (f) => {
+      aus();
+      melde.textContent = f.code === 1 ? 'Der Standort ist nicht erlaubt. Bitte im Browser für diese Seite freigeben.' : 'Der Standort wurde nicht gefunden. Am besten draußen neu versuchen.';
+    }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 25000 });
+  });
+</script>
+
+<style>
+  .wk { padding-bottom: clamp(3rem, 7vw, 5rem); }
+  .zeichen { border-radius: 7px; flex: none; }
+  .wk__wahl { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .wk__wahl button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 46px; padding: 0 1rem 0 0.55rem; border: 1.5px solid var(--linie); border-radius: 12px; background: var(--flaeche); color: var(--text); font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer; }
+  .wk__wahl button.ohne { padding: 0 1rem; }
+  .wk__wahl button[aria-pressed='true'] { background: var(--meer); border-color: var(--meer); color: var(--bg); }
+  .wk__melde { min-height: 1.6em; margin: 0.6rem 0 0.4rem; font-weight: 600; }
+  .wk__karte { max-width: calc(78vh * 1.3); border: 1px solid var(--linie); border-radius: var(--radius); overflow: hidden; background: #8aa35e; box-shadow: var(--schatten); }
+  .wk__karte svg { display: block; width: 100%; aspect-ratio: 13 / 10; }
+  .linie { cursor: pointer; transition: opacity 0.25s ease; }
+  .eins .linie:not(.an) { opacity: 0.22; }
+  .wk__quelle { margin-top: 0.6rem; font-size: 0.9rem; color: var(--text-leise); }
+  .wk__gewaehr { max-width: 75ch; padding: 0.9rem 1.1rem; border: 1.5px solid var(--warnung-rand); border-radius: 12px; background: var(--warnung); color: var(--warnung-text); font-size: 1rem; }
+  .wk__liste { display: grid; gap: 1.25rem; margin-top: 2rem; }
+  .weg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 2.5rem; padding: clamp(1.2rem, 3vw, 2rem); }
+  .weg h2 { display: flex; align-items: center; gap: 0.8rem; font-size: 1.7rem; }
+  .weg dl { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: 0 0 1rem; }
+  .weg dt { font-size: 0.9rem; color: var(--text-leise); }
+  .weg dd { margin: 0; font-weight: 700; }
+  .weg figure { margin: 0 0 1rem; }
+  .weg figure svg { display: block; width: 100%; height: auto; }
+  .weg figcaption { font-size: 0.9rem; color: var(--text-leise); padding-top: 0.3rem; }
+  .weg__netz { padding: 0.8rem 1rem; border-radius: 12px; background: var(--warnung); color: var(--warnung-text); font-size: 0.98rem; }
+  .weg__knoepfe { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; }
+  .wk__verein { margin-top: 2.5rem; max-width: 65ch; }
+  .wk__verein h2 { font-size: 1.7rem; }
+  @media (max-width: 760px) { .weg { grid-template-columns: minmax(0, 1fr); } }
+</style>
