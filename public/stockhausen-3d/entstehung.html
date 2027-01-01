@@ -42,6 +42,8 @@ figcaption{font-size:17px;padding-top:7px;color:#3b4044}
 .teiler b{position:absolute;top:12px;background:var(--gelb);padding:2px 11px;border-radius:6px;pointer-events:none}
 .teiler b:first-of-type{left:12px}.teiler b:last-of-type{right:12px}
 ol,ul{margin:0 0 14px;padding-left:26px;max-width:66ch}li{margin-bottom:7px}.handys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px}
+.zahlen{list-style:none;margin:18px 0 22px;padding:0;max-width:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.zahlen li{margin:0;border-top:4px solid var(--ink);padding-top:8px;line-height:1.3}.zahlen b{display:block;font-size:clamp(30px,4.4vw,44px);line-height:1.1}
+@media(max-width:760px){.zahlen{grid-template-columns:repeat(2,minmax(0,1fr))}}
 footer .in{padding-top:30px;padding-bottom:40px}
 @media(max-width:760px){.handys{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}}
 @media(max-width:620px){.zwei{grid-template-columns:minmax(0,1fr)}body{font-size:18px}section{padding:34px 0}}
@@ -49,7 +51,7 @@ footer .in{padding-top:30px;padding-bottom:40px}
 </head>
 <body>
 <header><div class="in"><a class="knopf" href="index.html">Zum Spiel</a> <a class="knopf" href="https://stockhausen-online.de/" target="_blank" rel="noopener">stockhausen-online.de</a>
-<a class="knopf" href="#navi">Anleitung zum Navi</a> <a class="knopf" href="#wandern">Wanderwege</a>
+<a class="knopf" href="#zahlen">Das Dorf in Zahlen</a> <a class="knopf" href="#navi">Anleitung zum Navi</a> <a class="knopf" href="#wandern">Wanderwege</a>
 <h1>So ist Stockhausen in 3D entstanden</h1>
 <p>Aus einer Frage an Heiligabend 2026 wurde in einer Woche ein ganzes Dorf im Browser.</p>
 <figure><div class="teiler"><img src="doku-dorf-2.webp" width="1264" height="705" alt="Das Dorf heute von oben, mit echtem Luftbild, vielen Bäumen und roten Dächern"><img class="vor" src="doku-dorf-1.webp" width="1264" height="705" alt="Die erste Fassung von oben, mit einfachen grünen Flächen und kleinen Häusern"><b>Vorher</b><b>Nachher</b><input type="range" min="0" max="100" value="50" aria-label="Vorher und nachher vergleichen: das Dorf von oben"><span class="griff"></span></div>
@@ -77,6 +79,23 @@ footer .in{padding-top:30px;padding-bottom:40px}
 <figure><div class="teiler"><img loading="lazy" src="doku-foto3-2.webp" width="1264" height="705" alt="Dieselbe Ansicht im Spiel bei Nacht, mit Laternen, hellen Fenstern und angestrahlter Kirche"><img loading="lazy" class="vor" src="doku-foto3-1.webp" width="1264" height="705" alt="Drohnenfoto vom Dorf am späten Abend, mit beleuchteter Hauptstraße, Brücke und Schlosshof"><b>Foto</b><b>Nachbau</b><input type="range" min="0" max="100" value="50" aria-label="Foto und Nachbau vergleichen: das Dorf bei Nacht"><span class="griff"></span></div>
 <figcaption>Schloss, Brücke und Hauptstraße bei Nacht: ein Ausschnitt aus einem Rundumbild der Drohne. Nach diesem Bild wurden die Laternen gesetzt.</figcaption></figure>
 </div></section>
+
+<section class="gelb" id="zahlen"><div class="in"><h2>Das Dorf in Zahlen</h2>
+<p>So viel steckt im Spiel, Stand 31. Dezember 2026:</p>
+<ul class="zahlen">
+<li><b>2.143</b>Gebäude, davon 1.209 in und um Stockhausen und 934 in der weiteren Umgebung</li>
+<li><b>86 km</b>Straßen und Zufahrten</li>
+<li><b>227 km</b>Feld-, Wald- und Fußwege</li>
+<li><b>174.000</b>Bäume, davon rund 24.000 in und um Stockhausen</li>
+<li><b>49 km²</b>Landschaft, rund 8 mal 6 Kilometer</li>
+<li><b>323</b>Adressen in 37 Straßen, die das Navi kennt</li>
+<li><b>5</b>Wanderwege mit zusammen 48 Kilometern</li>
+<li><b>133</b>Straßenlaternen, die nachts leuchten</li>
+</ul>
+<h3>Wer hier unterwegs ist</h3>
+<p>20 Menschen, 20 Katzen, 42 Kühe mit 10 Kälbern, 8 Pferde und ein Storchenpaar mit 3 Jungen. Dazu kommen Schwalben, Spatzen und andere Vögel.</p>
+<h3>So wurde gezählt</h3>
+<p>Die Zahlen sind aus den Daten des Spiels gezählt und zum Teil gerundet. Zu den Gebäuden gehören auch Scheunen, Garagen, Anbauten und Schuppen. In und um Stockhausen heißt: der genau nachgebaute Teil, rund 3,1 mal 2,5 Kilometer. In der weiteren Umgebung sind die Häuser einfacher, und die Bäume stehen dort ungefähr, nicht einzeln vermessen. Am Handy werden weniger Bäume gezeigt, damit es flüssig läuft.</p></div></section>
 
 <section><div class="in"><span class="tag">24. Dezember</span><h2>Das Dorf steht am ersten Tag</h2>
 <p>Schon um 10:41 Uhr, 18 Minuten nach der Frage, war die erste Fassung gespeichert. Knapp 20 Minuten später kamen die amtlichen Vermessungsdaten dazu, um 11:21 Uhr die ersten Häuser nach Drohnenfotos. Am Nachmittag, kurz nach halb drei, ging das Dorf online.</p>
@@ -154,7 +173,7 @@ footer .in{padding-top:30px;padding-bottom:40px}
 <p style="margin-top:20px"><a class="knopf" href="wanderwege-doku.html">Doku zu den Wanderwegen</a> <a class="knopf" href="wanderwege.html">Alle Wege mit Karte</a></p></div></section>
 
 <section class="gelb"><div class="in"><h2>Wie gebaut wurde</h2>
-<p>Programmiert hat Claude. Die Wünsche, Fotos und Korrekturen kamen aus dem Dorf, oft vom Handy: „Die Autos vor dem Schloss stehen ineinander“, „Die Pappeln wurden gefällt“ oder „Hier geht die Brücke zu weit“. Danach wurde gebaut, geprüft, ein Bild gezeigt und erst nach einem Ja veröffentlicht. So kamen in einer Woche über 120 Versionen zusammen. <a href="versionen.html">Alle Versionen ansehen</a></p>
+<p>Programmiert hat Claude. Die Wünsche, Fotos und Korrekturen kamen aus dem Dorf, oft vom Handy: „Die Autos vor dem Schloss stehen ineinander“, „Die Pappeln wurden gefällt“ oder „Hier geht die Brücke zu weit“. Danach wurde gebaut, geprüft, ein Bild gezeigt und erst nach einem Ja veröffentlicht. So kamen in einer Woche über 130 Versionen zusammen. <a href="versionen.html">Alle Versionen ansehen</a></p>
 <h3>Technik</h3>
 <p>Das Spiel läuft ohne Installation im Browser, am Handy und am Rechner. Gezeichnet wird mit der freien Bibliothek Three.js. Die Menschen stammen aus der freien Sammlung Microsoft Rocketbox.</p></div></section>
 <footer><div class="in"><a class="knopf" href="index.html">Zum Spiel</a> <a class="knopf" href="versionen.html">Alle Versionen</a> <a class="knopf" href="https://stockhausen-online.de/" target="_blank" rel="noopener">stockhausen-online.de</a><p style="margin:18px 0 0;font-size:16px">Karte: © OpenStreetMap-Mitwirkende. Gelände, Häuser und Luftbild: HVBG, bearbeitet. Die Bilder auf dieser Seite sind im Spiel aufgenommen, bis auf die drei Drohnenfotos unter „Foto und Nachbau“.</p></div></footer>
